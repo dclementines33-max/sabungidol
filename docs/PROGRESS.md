@@ -9,7 +9,7 @@ file only when the task touches it. Keep this file current: update it at the end
 - The user writes Indonesian; answer in Indonesian. Plan a phase, wait for approval, then build step by
   step; the user said "run several steps in a row, efficiently" â€” stop only for real decisions.
 
-## ▶ SABUNG DECK PHASE 1 BUILT (2026-12-01) — WAITING FOR THE USER (gate + tuning decision)
+## ▶ SABUNG DECK PHASE 1 DONE — GATE APPROVED (2026-12-01). NEXT: write the Phase 2 plan (Career world)
 
 Plan `docs/superpowers/plans/2026-12-01-sabung-deck.md` Tasks 1–9 done, commits 0f1fa64..808777b on main (one per
 task; spec + plan committed with Task 1). Gate: `pnpm --filter @sabung/gwent test` 77 pass + 1 skipped (BALANCE),
@@ -17,8 +17,7 @@ typecheck clean, `pnpm --filter @sabung/engine test` 193 pass (engine untouched)
 `docs/superpowers/plans/2026-12-01-balance.md` (re-run: `BALANCE=1 pnpm --filter @sabung/gwent test balance`, ~2 min).
 USER PICKED (2026-12-01) the balance fix: each new game both draw 1 + YG keeps at most 2× per series (spec §6.1.6;
 round.ts "gameDraw", factions.ts keptUnit). Re-run: HYBE 60.7%, YG 56.6% still > 55%, The Idols 35.8%; ties 7.3%, out
-of cards 0%. Further options in the report (e.g. The Idols firing at every deciding game) — WAITING for the user;
-nothing more tuned. USER CONFIRMED: in the career world only the player's own matches are Gwent; every other match uses
+of cards 0%. USER ACCEPTED this balance as is (2026-12-01): no more tuning; Phase 1 gate approved. USER CONFIRMED: in the career world only the player's own matches are Gwent; every other match uses
 the normal rating engine (spec §5.1). Phases 2–3 not started.
 
 Code map `packages/gwent/src` (pure, no I/O; every random choice = `matchRng`; cards are never mutated — `cloneState`
