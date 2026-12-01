@@ -1,5 +1,6 @@
 // What a side may do now: problemOf() explains why an action is refused; legalActions() lists every allowed one.
 import type { Action, GameState, Row, Side, UnitCard } from "../types";
+import { specialOptions, specialProblem } from "../effects/specials";
 import { revivable } from "../effects/units";
 
 export function problemOf(s: GameState, a: Action): string | null {
@@ -19,7 +20,7 @@ export function problemOf(s: GameState, a: Action): string | null {
   if (a.type === "leader") return "Leader abilities come later";
   const card = sd.hand.find((c) => c.id === a.cardId);
   if (!card) return "That card is not in your hand";
-  if (card.kind !== "unit") return "Special cards come later";
+  if (card.kind !== "unit") return specialProblem(s, a.side, card, a.row, a.targetId);
   if (a.row ? !card.rows.includes(a.row) : card.rows.length > 1) return `Pick a row: ${card.rows.join(" or ")}`;
   if (a.targetId !== undefined && !(card.abilities.includes("comeback") && sd.discard.some((c) => c.id === a.targetId && revivable(c))))
     return "Comeback brings back a unit card from your discard, not a hero or special";
@@ -41,7 +42,7 @@ function candidates(s: GameState, side: Side): Action[] {
     return [[], ...ids.map((x) => [x]), ...pairs].map((cardIds) => ({ type: "mulligan", side, cardIds }));
   }
   const plays = sd.hand.flatMap((c): Action[] =>
-    c.kind === "unit" ? c.rows.flatMap((row: Row) => targetsOf(s, side, c).map((targetId) => ({ type: "play", side, cardId: c.id, row, targetId }))) : []);
+    c.kind === "unit" ? c.rows.flatMap((row: Row) => targetsOf(s, side, c).map((targetId) => ({ type: "play", side, cardId: c.id, row, targetId }))) : specialOptions(s, side, c).map((o) => ({ type: "play", side, cardId: c.id, ...o })));
   return [...plays, { type: "pass", side }];
 }
 
