@@ -9,6 +9,130 @@ file only when the task touches it. Keep this file current: update it at the end
 - The user writes Indonesian; answer in Indonesian. Plan a phase, wait for approval, then build step by
   step; the user said "run several steps in a row, efficiently" â€” stop only for real decisions.
 
+## ▶ SABUNG DECK PHASE 1 BUILT (2026-12-01) — WAITING FOR THE USER (gate + tuning decision)
+
+Plan `docs/superpowers/plans/2026-12-01-sabung-deck.md` Tasks 1–9 done, commits 0f1fa64..808777b on main (one per
+task; spec + plan committed with Task 1). Gate: `pnpm --filter @sabung/gwent test` 77 pass + 1 skipped (BALANCE),
+typecheck clean, `pnpm --filter @sabung/engine test` 193 pass (engine untouched). Balance report:
+`docs/superpowers/plans/2026-12-01-balance.md` (re-run: `BALANCE=1 pnpm --filter @sabung/gwent test balance`, ~2 min).
+GATE FLAGS: YG 81.7% and SM 55.1% overall (> 55%); Bo7 out of cards 15.9% (ok). Cause: late 0–0 games with only dead
+specials in hand → YG's kept unit / SM's tie rule win them. Variants measured in the report; NOTHING tuned — the user
+decides (options: YG keep max 2× per series, SM not winning 0–0, draw 1 per new game, …). Phases 2–3 not started.
+
+Code map `packages/gwent/src` (pure, no I/O; every random choice = `matchRng`; cards are never mutated — `cloneState`
+copies the containers and shares card objects):
+- `types.ts` all shared types (+ `UnitCard.standIn`, `SideState.field` = played Fanchants/incidents until round end).
+- `data/sabungConfig.ts` heroes, hero abilities, 18 leaders (with faction), NOT_CARDS, faction/special display names.
+- `cards/` strength (tier table), rows (role words), abilities (seeded per faction), pool (`buildCardPool`,
+  `factionOfLeague`); `fixtureIdols.json` = 287 idols from the 21 Nov backup (name/group/rating/role/league only).
+- `deck/` validate (readable problems), aiDeck (`buildAiDeck`, `pickRandomFaction`, `FACTIONS`).
+- `game/` series (`createSeries`, `HAND_SIZE`), apply (dispatcher, turns), legal (`problemOf` = the ONE place that says
+  what is allowed; `legalActions` = candidates filtered by it), round (round end, tie rule incl. SM), score (W3 order),
+  state (clone/rand/draw helpers), testGame (test helpers + `randomGame`).
+- `effects/` units (Collab/Full unit/Comeback/Savage + `scorchRow`), specials, factions (series start, HYBE draw,
+  YG keep, The Idols deciding game), leaders (`applyLeader`, `leaderOptions`, `leaderProblem`).
+- `ai/` level (`levelForRating`), ai (`aiAction`; hard/expert read the rival hand for pass decisions).
+- `balance/simulate.ts` (`simulateMatchups`, `balanceReport`).
+Easy to break: Karina's cancelLeader is PASSIVE (W3 White Flame); a leader action that would do nothing is not legal;
+a Stand-in on the board = 0-strength hero-flagged unit; Comeback without a target revives the strongest.
+
+## ▶ GWENT CAREER (brainstorm, 2026-12-01)
+
+User wants Witcher 3 Gwent (rules: `Riset dan Prompt Produksi Gwent The Witcher 3.docx` in Downloads, not in git) playable
+inside Sabung Idol, re-themed (terms, photos, assets) with a FIFA-career-mode style hub. Brainstorm only, NO code. First
+idea sent: idols = unit cards (strength from rating, S+ = Hero), rows from the idol `role` field (Vocal / Dance / Rap; 242
+idols: vocal-ish ~180, dance ~95, rap ~85), Leader role = Morale Boost, Muster = same girl group, weather = stage incidents,
+board = the 15 arenas. Open question 1: career world separate (own save) or tied to the real Sabung season.
+USER DECISIONS (2026-12-01): NO producer/agency gimmick in the career — agencies only as Gwent factions. The user plays
+as ONE idol (an existing one or a custom/fake one), shown in database, brackets etc. A whole separate Sabung world (own
+seasons + ALL stats identical to the normal ones, own category); everything simulates as usual except the user's idol's
+matches = Gwent vs AI, difficulty from the opponent idol's rating. User owns ALL cards for now; later: credits per win +
+a gacha panel. Hero and Leader cards: user names them (Claude says how many). Combos (Tight Bond etc.) by simple sensible
+rules (e.g. same group), never from career stats. Next open: how one Sabung match maps to Gwent (1 match = 1 Gwent?).
+User wants each series game decided by Gwent. Offered (2026-12-01): A each game = a full 3-round Gwent (~120–170 Gwent
+per season, hours of play) or B the series = ONE long Gwent, each game = one round, hand size by BoN (Bo3 10, Bo4 12,
+Bo5 14, Bo7 18; no draw between rounds) — Claude's pick. "Heavy" = play time, not storage.
+USER PICKED B (2026-12-01). Also: a "Simulate this match" button for the user's own matches = yes; AI turns at NORMAL
+speed (no speed-up); every animation/visual must be attractive; the board is a NEW arena made for this theme (NOT a
+marble-race arena); mockups of every screen first, before any code.
+MOCKUPS DONE (2026-12-01): Design canvas https://claude.ai/artifact/QTLQ4yDKJK2km1yLDqaeHy (11 artboards: board,
+redraw, game end, series result, career home, pick/create idol, before the match, deck builder, cards & terms, motion
+storyboard, phone). Proposed names (user to confirm): game "Sabung Deck", arena "Gelanggang", rows Vocal/Dance/Rap,
+Fanchant (Horn), Dispatch (Scorch), Stand-in (Decoy), incidents Mic feedback/Smoke machine/Power cut/Sound check,
+abilities Leader aura/Full unit/Chemistry/Collab feature/Comeback/All-rounder/Savage, lightstick = game won, 5 factions
+Crimson House/Ice Monarchy/Neon Syndicate/Street Pit/Gold Dynasty, strength by tier (S+ hero 11–15 … F 1).
+Local copy (user could not see the canvas): `design/mockups/sabung-deck/` (static HTML + 12 gallery photos, NOT committed;
+launch.json "mockups" → http://localhost:5192, index.html shows all 11). Made from the canvas files by a scratchpad
+script (sc-for/sc-if/{{holes}} expanded) — after changing the canvas, regenerate or edit both.
+USER (2026-12-01): ALL special cards (incl. Dispatch and incidents) use an IDOL PHOTO — Claude's warning that a real
+face on the scandal card reads like a real scandal was heard; user chose photos anyway. Mockup style: photo washed in the
+effect colour + effect icon badge top-left. USER PICKED DYNAMIC photos (2026-12-01). Rule in the mockups (Claude's call, user may change): in hand = an idol from
+your deck (Dispatch = live preview of who it would hit); on stage Fanchant = the row's strongest idol, Stand-in = the
+idol it swapped out, incident = the idol it hit hardest, Sound check = the idol who gained most, Dispatch = the idol it
+knocked out. FIXED: Collab feature (Spy) and Comeback (Medic) are IDOL cards with an ability, not specials (as in W3).
+True specials: Fanchant, Dispatch, Stand-in, 4 incidents.
+User OK'd option B as is (2026-12-01): the only W3 deviations are the series format (up to 7 rounds, hand 12/14/18,
+first-to-N wins, Bo4 2–2 draw, Skellige ability in the deciding game); every card/ability rule stays W3. CORRECTION:
+W3's 22-unit minimum counts neutral cards too, so a faction does NOT need 22 own idols (Cards board text is wrong).
+Data: 282 idols in 47 groups (tripleS 24, WJSN 10, TWICE 9, fromis_9 9, A2O LITE 9, Hearts2Hearts 8 …, 6 soloists).
+Next open: groups → factions (A: 5 big agencies, rest neutral; B: every group placed in a faction).
+USER IDEA (2026-12-01): factions from HIS league split. Read from Downloads/sabung-base-2026-11-21.sabung (base backup;
+live data is only in his browser): D1A East Nation League (IVE, KiiiKiii, tripleS…), D1B Hybe.Co, D1C SM Entertainment,
+D1D JYP Entertainment, D1E YG Entertainment, D1F West Nation League; D2X is paired with D1X (promotion stays in the
+pair, so a letter = a stable faction, 40 idols each). 47 idols in no league (inactive + 5 custom: Ian Augusta Maximilan,
+Danica Bellasovski, Serafina Stratovski, Carmen Clementine, Tamara Lynn). Offered: 5 factions = HYBE, SM, JYP, YG +
+East&West Nation merged (Skellige), non-league idols neutral (Claude's pick) vs 4 agencies only + both Nations neutral.
+USER DECIDED FACTIONS (2026-12-01): 5 factions = THE IDOLS (East Nation, D1A+D2A), HYBE (B), SM (C), JYP (D), YG (E).
+NEUTRAL = West Nation (D1F+D2F) + every idol in no league. The user's custom idols are NOT cards at all (not playable as
+cards; a custom idol is only the player's own idol). Ability mapping proposed (not confirmed): SM = Northern Realms,
+HYBE = Nilfgaard, JYP = Scoia'tael, YG = Monsters, The Idols = Skellige. Mockups still show the old invented faction
+names (Crimson House …) — update them in one batch later. Hero/leader counts: verify W3's real numbers before the
+user names cards (earlier 24/15 was Claude's guess).
+USER (2026-12-01): HYBE = Northern Realms (so SM takes Nilfgaard; JYP Scoia'tael, YG Monsters, The Idols Skellige).
+Player idol: a CUSTOM idol → user picks the league, she replaces the lowest-rated idol there (career world only; that
+idol becomes a reserve); an EXISTING idol → stays in her own league.
+W3 CARD COUNTS (fextralife, 2026-12-01; gamerguides/game8 blocked): heroes 4 per base faction (NR, Nilf, Scoia,
+Monsters), Skellige 3 + Neutral 5 (those two from an unverified summary) = 24. Leaders 4 per base faction + Skellige 2
+= 18 (some guides say 5 per base faction with an expansion — unconfirmed). So the user names: heroes 4 HYBE, 4 SM, 4 JYP,
+4 YG, 3 The Idols, 5 neutral; leaders 4 HYBE, 4 SM, 4 JYP, 4 YG, 2 The Idols. Leader abilities = W3's, re-skinned
+(Frost=Mic feedback/Vocal, Fog=Smoke machine/Dance, Rain=Power cut/Rap, Horn=Fanchant, Clear=Sound check). Claude's
+call: a hero's strength follows her rating tier but is at least 10.
+USER NAMED CARDS (2026-12-01; matched to the 21 Nov backup). Hero strength min 10 (user); W3 also has a 0-strength hero
+SPY (which hero: open). HEROES — The Idols: Liz, Jang Wonyoung, Ahn Yujin (IVE) · HYBE: Kim Chaewon (LE SSERAFIM),
+Iroha, Pham Hanni, Haerin · SM: Carmen, Ian (Hearts2Hearts, NOT the custom idols), Winter, Karina · JYP: Kim Jiwoo,
+Kyujin, Yeji, Ryujin · YG: Ella Gross, Gawon, Sasha, Kim Yuna · Neutral: Umji (VIVIZ), Chanelle Moon (FIFTY FIFTY) +
+Danielle (HYBE), Juun (SM), Haewon (JYP) — USER: these 3 STAY in their factions (HYBE 5, SM 5, JYP 5, YG 4, The Idols
+3 heroes); NEUTRAL heroes = 2: Umji = hero SPY (strength 0), Chanelle Moon = hero with a free skill (Claude proposes
+Medic/Comeback like Yennefer). Balance answer: mild edge for HYBE/SM/JYP, W3 itself is uneven; check with AI-vs-AI
+series per faction pair during the build. Default leader abilities = list order per faction (user may swap).
+USER RULE: the AI plays the faction of the opponent idol's league (her Gwent faction). USER (2026-12-01): a West
+Nation / no-league opponent gets a RANDOM faction per match (neutral is not a playable faction, it has no leaders); the
+player picks any faction freely; APPROACH A = a second database for the career world (world switch reloads); the career
+world must have every panel (Hall of Champions, Records, etc.) — A gives them for free.
+DESIGN DOC written: `docs/superpowers/specs/2026-12-01-gwent-career-design.md` (not committed). Tied-round rule
+APPROVED. LEADERS RE-PICKED by the user (doc §6.5 is current; old list above is void): The Idols Liz, Wonyoung · HYBE
+Kim Chaewon, Danielle, Pham Hanni, Lee Chaeyoung · SM Seulgi, Juun, Karina, Irene · JYP Yeji, Haewon, Jihyo, Sullyoon
+· YG Gawon, Jennie, Asa, Ella Gross; leader idols keep their own cards. HERO ABILITIES = W3 pattern, one per faction,
+ability heroes fixed at 10 (doc §6.4): Kim Chaewon + Carmen (user), Yeji, Ella Gross, Ahn Yujin (Claude). Next: user
+approves the doc → superpowers:writing-plans.
+DOC APPROVED (2026-12-01). PLAN written: `docs/superpowers/plans/2026-12-01-sabung-deck.md` (Phase 1 = new package
+packages/gwent, 9 tasks, gate = balance report; Phases 2–3 get their own plans after each gate). Not committed.
+Waiting for: user review of the plan + execution method.
+LEADERS (abilities per leader not assigned yet) — The Idols: Heejin, Gaeul · HYBE: Solar, Moka, Kazuha, Nagyung ·
+SM: Irene, Seulgi, Wendy, Giselle · JYP: Jihyo, Sana, Chaeryoung, Mina · YG: Chuu, Asa, Jennie, Natty.
+Still open: groups → factions (agencies), where the player idol starts (league, who she replaces), hero (24) and leader
+(15) names from the user, leader powers.
+
+## ▶ KIT (2026-11-18, kit session)
+
+The next project is **UnzureGP**: a marble race of 20 idols inspired by F1, F1 Manager and MotoGP. Results and stats
+are saved per season, and each girl group may have at most 2 idols per season (the rest are inactive). Some data comes
+from Sabung Idol, and it has its own theme. To reuse code, there is the user skill `idol-app-kit`
+(`C:\Users\danim\.claude\skills\idol-app-kit`). It maps which files to copy from the local tag **`kit-v1`** (= 81569e9,
+not pushed). Don't move or delete that tag without updating the kit map. If a Sabung change is worth reusing, tag it
+`kit-v2` and update the map. Graphify is connected, but no repository is enabled yet (the user does that at
+app.graphify.com).
+
 ## ▶ HANDOVER (2026-11-18, router-5 → the user's next session)
 
 Production = **524d335d** (Marble Race in the app, below). Everything committed (HEAD 8c063ca); nothing in flight; only
