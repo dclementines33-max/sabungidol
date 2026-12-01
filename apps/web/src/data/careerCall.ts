@@ -10,12 +10,12 @@ export type CareerCall =
   | { kind: "saveDeck"; faction: string; deck: Deck }
   | { kind: "saveLive"; live: LiveSeries | null }
   | { kind: "acceptGwent"; matchId: string; rounds: RoundResult[] };
-type Results = {
+export type CareerResults = {
   source: BackupTables; start: Awaited<ReturnType<typeof startCareer>>; state: Awaited<ReturnType<typeof careerState>>; saveDeck: void; saveLive: void;
   acceptGwent: Awaited<ReturnType<typeof acceptGwent>>;
 };
 
-export async function careerCall<C extends CareerCall>(db: Db, database: string, call: C, storePhoto: (image: Blob) => Promise<{ id: string }>): Promise<Results[C["kind"]]> {
+export async function careerCall<C extends CareerCall>(db: Db, database: string, call: C, storePhoto: (image: Blob) => Promise<{ id: string }>): Promise<CareerResults[C["kind"]]> {
   if (call.kind !== "source" && database !== CAREER_DATABASE) throw new Error("This only works in the Career world");
   const c = call as CareerCall;
   switch (c.kind) {

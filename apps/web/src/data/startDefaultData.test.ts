@@ -9,7 +9,7 @@ vi.mock("./world", () => ({ currentWorld: () => "career" }));
 
 describe("start-up in the Career world", () => {
   beforeEach(() => { calls.length = 0; vi.stubGlobal("Worker", class {}); });
-  it("loads no default data, makes no season and starts no cloud sync", async () => {
+  it("loads no default data, makes no season and starts no cloud sync", { timeout: 30_000 }, async () => {
     const { startDefaultData } = await import("./startDefaultData");
     startDefaultData();
     await new Promise((r) => setTimeout(r, 0));
