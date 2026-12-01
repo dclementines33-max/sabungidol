@@ -3,6 +3,7 @@
 // fact, leaders and the last backup.
 import { topNews } from "@sabung/engine";
 import { useQuery } from "@tanstack/react-query";
+import { Suspense, lazy } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { AllTimeTop } from "../components/home/AllTimeTop";
 import { HomeFact } from "../components/home/HomeFact";
@@ -12,16 +13,24 @@ import { HomeSeason } from "../components/home/HomeSeason";
 import { SectionBoundary } from "../components/SectionBoundary";
 import { OnThisDay } from "../components/home/OnThisDay";
 import { Welcome } from "../components/home/Welcome";
+import { currentWorld } from "../data/world";
 import { engine } from "../data/engineClient";
 import { IDOLS_QUERY } from "../data/IdolDataProvider";
 import { useCurrentSeason, useLeagueRosters } from "../data/seasonQuery";
 
 export const Route = createFileRoute("/")({ component: Home });
 
+// The Career world has its own home (spec §5): your idol and her matches (its own chunk: the main bundle stays as it was).
+const CareerHome = lazy(() => import("../components/career/CareerHome").then((m) => ({ default: m.CareerHome })));
+function Home() {
+  if (currentWorld() !== "career") return <SabungHome />;
+  return <Suspense fallback={<p className="text-text-secondary">Loading your career…</p>}><CareerHome /></Suspense>;
+}
+
 const on = typeof Worker !== "undefined";
 const daysAgo = (iso: string) => Math.floor((Date.now() - Date.parse(iso)) / 86_400_000);
 
-function Home() {
+function SabungHome() {
   const season = useCurrentSeason();
   const rosters = useLeagueRosters(season?.id) ?? {};
   const first = season?.status === "draft" && season.number === 1;

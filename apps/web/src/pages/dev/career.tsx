@@ -6,7 +6,7 @@ import { Button } from "@sabung/ui";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { StartCareerCheck } from "../../components/careerCheck/StartCareerCheck";
+import { PickIdol } from "../../components/career/PickIdol";
 import { career } from "../../data/careerClient";
 import { engine, onProgress } from "../../data/engineClient";
 import { queryClient } from "../../data/queryClient";
@@ -24,7 +24,7 @@ function CareerCheck() {
       <p data-testid="world">World: {world === "career" ? "Career" : "Sabung Idol"}</p>
       <Button onClick={() => switchWorld(world === "career" ? "sabung" : "career")}>Switch to {world === "career" ? "Sabung Idol" : "Career"}</Button>
       <Fingerprint />
-      {world === "career" && state && (state.started ? <PlayerMatches playerId={state.player!.id} name={state.player!.name} league={state.player!.league} /> : <StartCareerCheck />)}
+      {world === "career" && state && (state.started ? <PlayerMatches playerId={state.player!.id} name={state.player!.name} league={state.player!.league} /> : <PickIdol />)}
     </div>
   );
 }

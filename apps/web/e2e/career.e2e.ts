@@ -74,7 +74,7 @@ test("Career world: own database, pending player matches, Gwent result, New care
   await page.waitForLoadState("load");
   await careerReady(page); // wiped and created again
   await page.goto("/dev/career");
-  await page.getByLabel("Custom idol").check();
+  await page.getByRole("group", { name: "Your idol" }).getByRole("button", { name: "Create your own" }).click();
   await page.getByLabel("Name").fill("Nadia Test");
   await page.getByLabel("Position").fill("Main Vocalist");
   await page.getByLabel("Nationality (e.g. KR)").fill("ID");
