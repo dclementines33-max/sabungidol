@@ -55,8 +55,8 @@ Race (`pages/studio/marble.tsx`, `components/marble/*`), reference chosen (level
 - [ ] practice panel — a Studio page: `PageHeader tag/title/note` + `<section className="studio-section"
       aria-labelledby>` with an `h2.font-display` — the reference (`studio/marble.tsx`); menu item in `shell/nav.ts`
       Studio space beside "Marble Race"
-- [ ] option rows — the `Choice` chips (`components/marble/Choice.tsx`), moved to `components/Choice.tsx` because a second
-      area now uses it (extraction: shared piece in the page's own app, level 4) — ASK the user before moving (see below)
+- [ ] option rows — the `Choice` chips, MOVED from `components/marble/Choice.tsx` to `components/Choice.tsx` (user,
+      2026-12-02: a second area uses it); the Marble Race imports it from there — as asked
 - [ ] idol pickers — `SearchableIdolSelect` + `IdolPhoto` from `@sabung/ui` — the shared pieces (TestRace)
 - [ ] labels and numbers — the shared classes `kicker`, `tag`, `score`, `chip` (86 files use them) — level 4
 - [ ] primary action — `Button variant="primary"` from `@sabung/ui` (132 files import `@sabung/ui`); stage buttons use
@@ -69,8 +69,7 @@ Race (`pages/studio/marble.tsx`, `components/marble/*`), reference chosen (level
 - [ ] not copied from the Marble Race: its 3D canvas, speed/camera controls, F1 points and marble colours; and nothing of
       the mockups' `sd.css` literals (matched to tokens instead)
 
-Open question for the user (asked once, before Task 5): move `Choice` to `components/Choice.tsx` (shared) — or copy it
-into `components/gwent/`. Default until answered: import it from `components/marble/Choice.tsx` as is (no move).
+Decided by the user (2026-12-02): move `Choice` to `components/Choice.tsx` (Task 5); execution: Native.
 
 ---
 
