@@ -6,13 +6,13 @@ import { and, eq, sql } from "drizzle-orm";
 import { type BackupTables, TABLE_ORDER, type TableName } from "./backupRead";
 import { applySetup, setupOpen, upsertIdols } from "./backupSetup";
 import type { Db, Tx } from "./openDb";
-import { achievements, competitions, entries, groups, idols, matches, photos, placements, ratingHistory, seasons, statsCache } from "./schema";
+import { achievements, career, competitions, entries, groups, gwentRounds, idols, matches, photos, placements, ratingHistory, seasons, statsCache } from "./schema";
 
 export type ImportMode = "merge" | "replace";
 export type ImportResult = { added: number; replaced: number; conflicts: string[]; unknown: string[] };
 type Row = Record<string, unknown>;
 
-const TABLES = { groups, photos, idols, seasons, competitions, entries, matches, placements, rating_history: ratingHistory, achievements } as const;
+const TABLES = { groups, photos, idols, seasons, competitions, entries, matches, placements, rating_history: ratingHistory, achievements, career, gwent_rounds: gwentRounds } as const;
 const IDOL_FIELDS = ["idolId", "idolA", "idolB"];
 const DRY_RUN = new Error("dry run");
 const key = (name: unknown, group: unknown) => `${String(name).toLowerCase()}|${String(group ?? "").toLowerCase()}`;
@@ -63,7 +63,8 @@ async function replace(tx: Tx, tables: BackupTables): Promise<ImportResult> {
   // A single-season backup replaces that season only; the others replace whole tables.
   const seasonId = !tables.groups && tables.seasons?.length === 1 && tables.matches ? (tables.seasons[0]!.id as string) : null;
   let replaced = 0;
-  for (const name of [...names].reverse()) {
+  // A full backup replaces every table, also the ones an older file does not have (career rows point at idols).
+  for (const name of seasonId ? [...names].reverse() : [...TABLE_ORDER].reverse()) {
     const table = TABLES[name];
     const scope = seasonId ? eq(name === "seasons" ? seasons.id : (table as typeof matches).seasonId, seasonId) : undefined;
     replaced += (await tx.delete(table).where(scope).returning()).length;

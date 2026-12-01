@@ -23,3 +23,4 @@ export * from "./stats";
 export * from "./matchQuery";
 export * from "./sync";
 export * from "./arenaMatches";
+export * from "./career";

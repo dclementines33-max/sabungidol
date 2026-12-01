@@ -3,14 +3,14 @@
 // import. stats_cache and event_log are never backed up (a cache, and this browser's own log).
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "./openDb";
-import { achievements, competitions, entries, groups, idols, matches, photos, placements, ratingHistory, seasons } from "./schema";
+import { achievements, career, competitions, entries, groups, gwentRounds, idols, matches, photos, placements, ratingHistory, seasons } from "./schema";
 
 import type { BackupSection } from "@sabung/shared";
 export type { BackupSection };
 export type BackupTables = Record<string, Record<string, unknown>[]>;
 
 // Parents before children: inserts go in this order, deletes in the reverse.
-export const TABLE_ORDER = ["groups", "photos", "idols", "seasons", "competitions", "entries", "matches", "placements", "rating_history", "achievements"] as const;
+export const TABLE_ORDER = ["groups", "photos", "idols", "seasons", "competitions", "entries", "matches", "placements", "rating_history", "achievements", "career", "gwent_rounds"] as const;
 export type TableName = (typeof TABLE_ORDER)[number];
 
 export const SECTION_TABLES: Record<BackupSection, TableName[]> = {
@@ -40,6 +40,8 @@ export async function readBackupTables(db: Db, section: BackupSection, seasonId?
       .orderBy(asc(ratingHistory.at), asc(ratingHistory.id))).map(({ id: _id, ...row }) => row),
     achievements: () => db.select().from(achievements).where(one ? eq(achievements.seasonId, seasonId) : undefined)
       .orderBy(asc(achievements.seasonId), asc(achievements.idolId), asc(achievements.badge)),
+    career: () => db.select().from(career),
+    gwent_rounds: () => db.select().from(gwentRounds).where(one ? eq(gwentRounds.seasonId, seasonId) : undefined).orderBy(asc(gwentRounds.matchId)),
   };
   // Who each idol id is (name + group), so another install can find its own ids for them.
   const tables: BackupTables = {

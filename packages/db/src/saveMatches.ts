@@ -14,7 +14,7 @@ export type PlayedMatch = {
 
 const CHUNK = 500; // rows per INSERT, well under Postgres' parameter limit
 
-export async function saveMatches(db: Db, seasonId: string, batch: PlayedMatch[], method: "sim" | "manual" | "wheel" | "marble" = "sim") {
+export async function saveMatches(db: Db, seasonId: string, batch: PlayedMatch[], method: "sim" | "manual" | "wheel" | "marble" | "gwent" = "sim") {
   const rows = batch.map((m) => ({
     id: m.id, seasonId, comp: m.comp, stage: m.stage, round: m.round, idolA: m.idolA, idolB: m.idolB,
     games: gamesToMask(m.games), scoreA: m.scoreA, scoreB: m.scoreB, result: m.result, method,

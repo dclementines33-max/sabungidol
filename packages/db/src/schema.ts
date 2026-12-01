@@ -86,7 +86,7 @@ export const matches = pgTable("matches", {
   scoreA: smallint().notNull(),
   scoreB: smallint().notNull(),
   result: text().notNull(), // A / B / D
-  method: text().notNull(), // sim / manual / wheel / marble
+  method: text().notNull(), // sim / manual / wheel / marble / gwent
   arenas: text().array(), // 2026-11-18: arena ids (one; a grand final one per game); null = played before arenas existed
   ratingA: smallint().notNull(),
   ratingB: smallint().notNull(),
@@ -140,4 +140,21 @@ export const eventLog = pgTable("event_log", {
   message: text().notNull(),
   context: jsonb(),
   at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+// Sabung Deck career world (spec §9): one row — the player's idol, her decks per faction, the series being played.
+export const career = pgTable("career", {
+  id: integer().primaryKey().default(1), // always 1: one career per database
+  playerIdolId: text().notNull().references(() => idols.id),
+  custom: boolean().notNull().default(false), // a custom idol is never a card
+  decks: jsonb().notNull().default({}), // faction → { leaderId, cardIds }
+  live: jsonb(), // { matchId, state } while a Gwent series is open; null otherwise
+  startedAt: timestamp({ mode: "string", withTimezone: true }).notNull().defaultNow(),
+});
+
+// Per-round Gwent scores of a match played as Gwent, in match orientation (A = matches.idolA).
+export const gwentRounds = pgTable("gwent_rounds", {
+  matchId: text().primaryKey().references(() => matches.id, { onDelete: "cascade" }),
+  seasonId: text().notNull(),
+  rounds: jsonb().notNull(), // { A: number; B: number }[]
 });
