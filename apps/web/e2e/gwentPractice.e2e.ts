@@ -40,3 +40,27 @@ test("Practice match: a whole Bo3 against the AI through the board", async ({ pa
   await result.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("button", { name: "Start practice" })).toBeVisible();
 });
+
+test("Practice board on a phone (375 px): no sideways page scroll, hand and Pass in reach, the played card's sheet; reduced motion = fades", async ({ page }) => {
+  test.setTimeout(300_000);
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.getByTestId("season-chip")).toHaveText("Season 1 · Draft", { timeout: 150_000 });
+  await page.goto("/studio/deck");
+  await page.getByRole("button", { name: "Start practice" }).click({ timeout: 60_000 });
+  await page.getByRole("button", { name: "Keep all" }).click({ timeout: 60_000 });
+  await expect(page.getByRole("status").filter({ hasText: /Your turn|thinking/ })).toBeVisible({ timeout: 30_000 });
+  const stage = page.locator(".gw-stage");
+  expect(await stage.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await expect(page.getByRole("button", { name: "Pass" })).toBeInViewport();
+  await expect(page.getByRole("group", { name: /^Your hand/ })).toBeInViewport();
+  await expect(page.getByRole("status").filter({ hasText: "Your turn" })).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("group", { name: /^Your hand/ }).locator("button:enabled").first().click();
+  await expect(page.getByRole("list", { name: "Ways to play it" }).getByRole("button").first()).toBeInViewport();
+  await page.screenshot({ path: "test-results/gwent-board-phone.png" });
+  await page.getByRole("list", { name: "Ways to play it" }).getByRole("button").first().click();
+  const landed = page.locator(".gw-land").first();
+  await expect(landed).toBeVisible();
+  expect(await landed.evaluate((el) => getComputedStyle(el).animationName)).toBe("gw-fade");
+});

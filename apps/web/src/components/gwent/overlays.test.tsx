@@ -42,7 +42,7 @@ describe("overlays", () => {
     // Both rows empty, the rival passed: your Pass ends the game 0–0 and SM (you) wins the tie.
     const tied: GameState = { ...s, phase: "turn", turn: "A", sides: { A: { ...s.sides.A, mulliganDone: true }, B: { ...s.sides.B, mulliganDone: true, passed: true } } };
     show(tied);
-    fireEvent.click(screen.getByRole("button", { name: "Pass" }));
+    fireEvent.click(within(screen.getByRole("complementary", { name: "Corners and series" })).getByRole("button", { name: "Pass" }));
     expect(screen.getByRole("heading", { name: "You take it" })).toBeTruthy();
     expect(screen.getByText("Tied game: SM wins its ties")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Next game" }));

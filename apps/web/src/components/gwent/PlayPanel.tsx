@@ -34,9 +34,9 @@ export function PlayPanel({ state, you, rival, card, choices, names, onAct, onCa
         <p className="m-0 mt-1 text-sm text-text-secondary">{state.incidents.length ? state.incidents.map((r) => ROW_NAMES[r]).join(", ") + " rows hit" : "None"}</p>
       </section>
       {(card || leader) && (
-        <section aria-label={leader ? "Your leader" : "Selected card"} className="space-y-3">
+        <section aria-label={leader ? "Your leader" : "Selected card"} className="space-y-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:max-h-[70vh] max-md:overflow-auto max-md:bg-bg-raised max-md:p-4">
           <p className="kicker m-0">{leader ? "Your leader" : "Selected card"}</p>
-          {card && <CardView card={card} size="lg" photo={card.kind === "special" ? specialPhoto(state, you, card, "hand") : undefined} />}
+          {card && <CardView card={card} size={"lg"} photo={card.kind === "special" ? specialPhoto(state, you, card, "hand") : undefined} />}
           <p className="m-0 text-sm">{leader ? state.sides[you].leader.name : card && cardHelp(card)}</p>
           <ul aria-label="Ways to play it" className="m-0 list-none space-y-2 p-0">
             {choices.map((a, i) => (

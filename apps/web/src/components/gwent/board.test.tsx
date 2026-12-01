@@ -54,11 +54,11 @@ describe("Gelanggang board", () => {
 
   it("Pass waits for your turn; the leader is offered until used", () => {
     const { unmount } = show(game({}, {}, "B"));
-    expect((screen.getByRole("button", { name: "Pass" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((within(screen.getByRole("complementary", { name: "Corners and series" })).getByRole("button", { name: "Pass" }) as HTMLButtonElement).disabled).toBe(true);
     unmount();
     show(game());
-    fireEvent.click(screen.getByRole("button", { name: "Use leader" }));
+    fireEvent.click(within(screen.getByRole("complementary", { name: "Corners and series" })).getByRole("button", { name: "Use leader" }));
     fireEvent.click(screen.getByRole("button", { name: "Use the leader" }));
-    expect((screen.getByRole("button", { name: "Use leader" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((within(screen.getByRole("complementary", { name: "Corners and series" })).getByRole("button", { name: "Use leader" }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

@@ -6,10 +6,10 @@ import { type ReactNode, useState } from "react";
 import { specialPhoto } from "../../gwent/specialPhoto";
 import { CardView } from "./CardView";
 
-function Layer({ label, children }: { label: string; children: ReactNode }) {
+function Layer({ label, burst, children }: { label: string; burst?: boolean; children: ReactNode }) {
   return (
     <div className="fixed inset-0 z-10 grid place-items-center overflow-auto bg-bg-base/90 p-4">
-      <section aria-live="polite" aria-label={label} className="stage w-full max-w-3xl rounded-card p-6 text-center">{children}</section>
+      <section aria-live="polite" aria-label={label} className={`stage w-full max-w-3xl rounded-card p-6 text-center ${burst ? "gw-burst" : ""}`}>{children}</section>
     </div>
   );
 }
@@ -62,7 +62,7 @@ export function Overlays({ state, you, names, act, cardOf, endActions }: {
     return (
       <Layer label={`Game ${n} won`}>
         <p className="kicker m-0">Game {n} · Gelanggang</p>
-        <h2 className="m-0 mt-2 font-gothic text-headline uppercase">{w === you ? "You take it" : "They take it"}</h2>
+        <h2 className="gw-strobe m-0 mt-2 font-gothic text-headline uppercase">{w === you ? "You take it" : "They take it"}</h2>
         <p className="score m-0 my-2 text-hero">{Math.max(r.A, r.B)} vs {Math.min(r.A, r.B)}</p>
         {why && <p className="m-0 text-accent-bright">{why}</p>}
         <p className="m-0 mt-2 text-text-secondary">Series {wins(you)}–{wins(ai)}{state.phase !== "over" ? ` · Game ${n + 1}: ${who(state.turn)} ${state.turn === you ? "start" : "starts"}` : ""}</p>
@@ -75,7 +75,7 @@ export function Overlays({ state, you, names, act, cardOf, endActions }: {
       .sort((a, b) => (b.kind === "unit" ? b.strength : 0) - (a.kind === "unit" ? a.strength : 0))[0];
     const title = state.result === "D" ? "A draw" : state.result === you ? "You win the series" : `${names.ai} wins the series`;
     return (
-      <Layer label="Series result">
+      <Layer label="Series result" burst={state.result === you}>
         <p className="kicker m-0">Full time · Best of {state.bestOf}</p>
         <h2 className="m-0 mt-2 font-gothic text-headline">{title}</h2>
         <p className="score m-0 my-2 text-hero">{wins(you)} – {wins(ai)}</p>
