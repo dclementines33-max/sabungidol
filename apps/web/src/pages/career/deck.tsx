@@ -3,7 +3,6 @@ import { buildCardPool } from "@sabung/gwent";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { PageHeader } from "../../components/PageHeader";
 import { DeckBuilder } from "../../components/career/DeckBuilder";
 import { CAREER_STATE, career } from "../../data/careerClient";
 import { engine } from "../../data/engineClient";
@@ -28,8 +27,7 @@ function CareerDecks() {
   if (state && !state.started) return <p className="text-text-secondary">Start a career first.</p>;
   if (!pool || !state) return <p className="text-text-secondary">Loading the cards…</p>;
   return (
-    <div className="space-y-8">
-      <PageHeader tag="Decks" title="Build your deck" note="One deck per faction: your faction's idols plus neutral ones. Before the match uses it when it is legal." />
+    <div>
       <DeckBuilder pool={pool} saved={state.decks} onSave={(faction, deck) => {
         career({ kind: "saveDeck", faction, deck })
           .then(() => { notify({ level: "success", message: "Deck saved" }); return queryClient.invalidateQueries({ queryKey: CAREER_STATE }); })

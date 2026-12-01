@@ -9,7 +9,21 @@ file only when the task touches it. Keep this file current: update it at the end
 - The user writes Indonesian; answer in Indonesian. Plan a phase, wait for approval, then build step by
   step; the user said "run several steps in a row, efficiently" â€” stop only for real decisions.
 
-## ▶ SABUNG DECK PHASE 3 BUILT — PLAYABLE, VISUAL POLISH PENDING (2026-12-02). Waiting for the user.
+## ▶ SABUNG DECK PHASE 3 — MOCKUP POLISH DONE (2026-12-02). Waiting for the user (Phase 3 gate).
+
+NEW RULE (user 2026-12-02, in CLAUDE.md + design/NOTES.md): a screen that has its own mockup is built EXACTLY like it
+(layout, colours, sizes, type, decoration) — the mockups were made from the theme tokens. How: `components/gwent/
+sabungDeck.css` = sd.css ported with an `sd-` prefix, variables on `.sd`, wrapped in `@layer components` (so Tailwind
+utilities on the same element still win — unlayered CSS would beat them). `deckIcons.tsx` = the mockup line icons and
+effect colours. Screens: board = Main (GwentStage: CornerPanel left, arena with crowd/ghostword/pit/LED, HandFan,
+PlayPanel right), phone = Phone (PhoneStrip, compact lanes, `.sd-dock` sticky hand + Pass; all in the one @media),
+Redraw = Mulligan, GameWon.tsx = GameEnd (row by row comes from the `gameWon` log detail `rows`, added in
+packages/gwent round.ts — data only), SeriesResult.tsx = Result, BeforeMatch = PreMatch (full-screen Radix dialog),
+CareerHome = Hub, PickIdol = PickIdol, DeckBuilder = Deck. Practice panel has no mockup → app look. Key moments per
+game: `gwent/gameLog.ts`. Not built (no data yet): Hub league table, form chips and news card; Result points and
+league-move chips. Easy to break: `.sd-portrait > span/div` fills the portrait (put chips beside it, not inside).
+
+## Phase 3 build (before the polish)
 
 Plan `docs/superpowers/plans/2026-12-02-sabung-deck-phase3.md` Tasks 1–9 done (commits 0f7e8b3..), gate run: all unit
 tests + typecheck green, full e2e 60/3 skipped/1 flaky (wiki Season Progression axe — pre-existing IdolTelemetry.tsx:60
