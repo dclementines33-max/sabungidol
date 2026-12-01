@@ -8,17 +8,18 @@ import { BoardRows } from "./BoardRows";
 import { cardName } from "./CardView";
 import { CornerPanel } from "./CornerPanel";
 import { HandFan } from "./HandFan";
+import { Overlays } from "./Overlays";
 import { PlayPanel } from "./PlayPanel";
 
 export type StageProps = {
   start: GameState; you: Side; level: AiLevel; names: { you: string; ai: string };
-  onAction?: (s: GameState) => void; overlay?: (s: GameState, act: ReturnType<typeof useGwentSession>["act"]) => ReactNode; onLeave: () => void;
+  onAction?: (s: GameState) => void; endActions?: () => ReactNode; onLeave: () => void;
   thinkMs?: [number, number];
 };
 
 const STAGE_BTN = "-skew-x-12 cursor-pointer bg-stage-hi/95 px-3 py-2 text-xs font-extrabold tracking-[0.1em] uppercase hover:text-text-primary focus-visible:outline-2 focus-visible:outline-accent-bright [&>span]:inline-block [&>span]:skew-x-12";
 
-export default function GwentStage({ start, you, level, names, onAction, overlay, onLeave, thinkMs }: StageProps) {
+export default function GwentStage({ start, you, level, names, onAction, endActions, onLeave, thinkMs }: StageProps) {
   const session = useGwentSession({ start, you, level, onAction, thinkMs });
   const { state, legal, selected, select, options, act, yourMove, thinking } = session;
   const [leaderOpen, setLeaderOpen] = useState(false);
@@ -51,7 +52,7 @@ export default function GwentStage({ start, you, level, names, onAction, overlay
         <div className="flex justify-end px-2 pb-2"><button type="button" className={STAGE_BTN} onClick={onLeave}><span>Leave</span></button></div>
       </section>
       <PlayPanel state={state} you={you} rival={names.ai} card={card} choices={choices} names={names_} onAct={doAct} onCancel={() => { select(null); setLeaderOpen(false); }} />
-      {overlay?.(state, act)}
+      <Overlays state={state} you={you} names={names} act={doAct} cardOf={(id) => cards.get(id)} endActions={endActions} />
     </div>
   );
 }
