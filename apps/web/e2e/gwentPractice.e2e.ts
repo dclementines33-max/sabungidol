@@ -15,13 +15,21 @@ test("Practice match: a whole Bo3 against the AI through the board", async ({ pa
   expect(await axe(page)).toEqual([]);
   await page.getByRole("group", { name: "AI level" }).getByRole("button", { name: "easy" }).click();
   await page.getByRole("button", { name: "Start practice" }).click();
-  await page.getByRole("button", { name: "Keep all" }).click({ timeout: 60_000 });
+  await expect(page.getByRole("button", { name: "Keep all" })).toBeVisible({ timeout: 60_000 });
+  await page.screenshot({ path: "test-results/gwent-redraw.png" });
+  expect(await axe(page)).toEqual([]);
+  await page.getByRole("button", { name: "Keep all" }).click();
 
+  let wonShot = false;
   const result = page.getByRole("region", { name: "Series result" });
   let shot = false;
   for (let step = 0; step < 400 && !(await result.isVisible()); step++) {
     const next = page.getByRole("button", { name: /^(Next game|See the result)$/ });
-    if (await next.isVisible()) { await next.click(); continue; }
+    if (await next.isVisible()) {
+      if (!wonShot) { await page.screenshot({ path: "test-results/gwent-game-won.png" }); expect(await axe(page)).toEqual([]); wonShot = true; }
+      await next.click();
+      continue;
+    }
     if (!(await page.getByRole("status").filter({ hasText: "Your turn" }).isVisible())) { await page.waitForTimeout(300); continue; }
     const card = page.getByRole("group", { name: /^Your hand/ }).locator("button:enabled").first();
     if (await card.count()) {

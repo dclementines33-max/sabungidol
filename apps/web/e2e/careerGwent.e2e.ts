@@ -1,7 +1,11 @@
 // Sabung Deck Phase 3 Task 8: the Career world through its own screens — switch worlds, start a career, start the season,
 // play the league phase, then play her next match as Sabung Deck: leave mid-game (reload) and Resume the same series,
 // finish it (the result is saved), and Simulate the next one.
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+
+const axe = async (page: Page) =>
+  (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(" ")}`);
 
 const careerReady = (page: Page) => expect.poll(() => page.evaluate(async () => {
   const root = await navigator.storage.getDirectory();
@@ -29,7 +33,11 @@ test("Career: start through the screens, play her match as Sabung Deck, resume a
   await expect(page.getByTestId("season-chip")).toHaveText("Season 1 · Draft", { timeout: 150_000 });
   await page.getByRole("group", { name: "World" }).getByRole("button", { name: "Career" }).click();
   await careerReady(page);
+  await expect(page.getByRole("group", { name: "World" }).getByRole("button", { name: "Career" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("link", { name: "Start your career" }).click({ timeout: 60_000 });
+  await expect(page.getByRole("button", { name: "Start career" })).toBeVisible();
+  await page.screenshot({ path: "test-results/career-start.png" });
+  expect(await axe(page)).toEqual([]);
   await page.getByRole("combobox", { name: /^Idol/ }).selectOption({ label: "Jang Wonyoung (IVE)" });
   await page.getByRole("button", { name: "Start career" }).click();
   await expect(page.getByRole("heading", { name: "Jang Wonyoung" })).toBeVisible({ timeout: 60_000 });
@@ -45,8 +53,13 @@ test("Career: start through the screens, play her match as Sabung Deck, resume a
   // Her next match → Before the match → Play.
   await page.goto("/");
   const coming = page.getByRole("region", { name: "Coming up" }).getByRole("listitem");
+  await expect(coming.first()).toBeVisible({ timeout: 60_000 });
+  await page.screenshot({ path: "test-results/career-home.png" });
+  expect(await axe(page)).toEqual([]);
   await coming.first().getByRole("button", { name: "Play" }).click({ timeout: 60_000 });
-  await expect(page.getByRole("dialog", { name: "Before the match" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("dialog", { name: "Before the match" }).getByRole("button", { name: "Simulate" })).toBeVisible({ timeout: 30_000 });
+  await page.screenshot({ path: "test-results/career-before-match.png" });
+  expect(await axe(page)).toEqual([]);
   await page.getByRole("button", { name: "Play" }).last().click();
   await page.getByRole("button", { name: "Keep all" }).click({ timeout: 60_000 });
   await playTurns(page, async () => (await log(page)).length > 5);
@@ -72,4 +85,18 @@ test("Career: start through the screens, play her match as Sabung Deck, resume a
   await coming.first().getByRole("button", { name: "Play" }).click();
   await page.getByRole("dialog", { name: "Before the match" }).getByRole("button", { name: "Simulate" }).click({ timeout: 30_000 });
   await expect(page.getByText("Match simulated")).toBeVisible({ timeout: 60_000 });
+
+  // The deck builder, then both screens at phone width.
+  await page.getByRole("link", { name: "Your decks" }).click();
+  await expect(page.getByRole("button", { name: "Save deck" })).toBeVisible({ timeout: 60_000 });
+  await page.screenshot({ path: "test-results/career-decks.png" });
+  expect(await axe(page)).toEqual([]);
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const [path, shot] of [["/career/deck", "career-decks-phone"], ["/", "career-home-phone"]] as const) {
+    await page.goto(path);
+    await careerReady(page);
+    await page.waitForTimeout(2000);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: `test-results/${shot}.png` });
+  }
 });
