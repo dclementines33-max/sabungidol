@@ -43,7 +43,7 @@ test("Practice match: a whole Bo3 against the AI through the board", async ({ pa
     } else await page.getByRole("button", { name: "Pass" }).click();
   }
   await expect(result).toBeVisible();
-  await expect(result.getByRole("heading")).toHaveText(/wins the series|You win the series/);
+  await expect(result.getByRole("heading", { level: 2 })).toHaveText(/wins the series|You win the series/);
   await page.screenshot({ path: "test-results/gwent-result.png" });
   await result.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("button", { name: "Start practice" })).toBeVisible();

@@ -1,6 +1,7 @@
-// The Gelanggang on the whole screen (spec §7, mockup Main; lazy-loaded with @sabung/gwent): the AI's rows on top, the
-// centre bar, your rows, your hand; the corners on the left, the selected card and play-by-play on the right. It owns one
-// series through the session store; `onAction` sees every applied action (Career saves the live series there).
+// The Gelanggang on the whole screen (spec §7), built like the mockup (design/mockups/sabung-deck/Main.html; lazy-loaded
+// with @sabung/gwent): corners and series on the left; the arena (the AI's lanes, the LED ribbon, your lanes) with your
+// hand fanned under it; the incident, selected card and play-by-play on the right. It owns one series through the session
+// store; `onAction` sees every applied action (Career saves the live series there).
 import { type AiLevel, type Card, type GameState, scoreOf, type Side } from "@sabung/gwent";
 import { type ReactNode, useMemo, useState } from "react";
 import { useGwentSession } from "../../gwent/session";
@@ -9,21 +10,24 @@ import { cardName } from "./CardView";
 import { CornerPanel, PassLeader } from "./CornerPanel";
 import { HandFan } from "./HandFan";
 import { Overlays } from "./Overlays";
+import { PhoneStrip } from "./PhoneStrip";
 import { PlayPanel } from "./PlayPanel";
+import { LEADER_TEXT } from "../../gwent/cardText";
 import "./gwent.css";
+import "./sabungDeck.css";
 
 export type StageProps = {
   start: GameState; you: Side; level: AiLevel; names: { you: string; ai: string };
+  faces?: { you?: string | null; ai?: string | null };
   onAction?: (s: GameState) => void; endActions?: () => ReactNode; onLeave: () => void;
   thinkMs?: [number, number];
 };
 
 // The big word slammed over the board for a moment (motion storyboard).
 const FLASH: Record<string, string> = { pass: "Pass", dispatch: "Exposed", savage: "Exposed", leaderScorch: "Exposed", tieFlip: "Spotlight" };
+const LED_LABEL = "text-[11px] font-extrabold tracking-[.2em] text-[var(--text2)] uppercase";
 
-const STAGE_BTN = "-skew-x-12 cursor-pointer bg-stage-hi/95 px-3 py-2 text-xs font-extrabold tracking-[0.1em] uppercase hover:text-text-primary focus-visible:outline-2 focus-visible:outline-accent-bright [&>span]:inline-block [&>span]:skew-x-12";
-
-export default function GwentStage({ start, you, level, names, onAction, endActions, onLeave, thinkMs }: StageProps) {
+export default function GwentStage({ start, you, level, names, faces, onAction, endActions, onLeave, thinkMs }: StageProps) {
   const session = useGwentSession({ start, you, level, onAction, thinkMs });
   const { state, legal, selected, select, options, act, yourMove, thinking } = session;
   const [leaderOpen, setLeaderOpen] = useState(false);
@@ -41,29 +45,40 @@ export default function GwentStage({ start, you, level, names, onAction, endActi
   const flash = FLASH[state.log.at(-1)?.kind ?? ""];
   const openLeader = () => { select(null); setLeaderOpen(true); };
   const pass = legal.find((a) => a.type === "pass");
+  const face = { you: faces?.you ?? state.sides[you].leader.idolId, ai: faces?.ai ?? state.sides[ai].leader.idolId };
 
   return (
-    <div className="gw-stage fixed inset-0 z-50 grid overflow-auto bg-bg-base text-text-primary md:grid-cols-[16rem_1fr_18rem]">
-      <CornerPanel state={state} you={you} names={names} legal={legal} thinking={thinking} onAct={doAct} onLeader={openLeader} />
-      <section aria-label="Gelanggang" className="flex min-w-0 flex-col">
-        <BoardRows state={state} side={ai} owner={names.ai} mirrored />
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-accent/20 px-4 py-2">
-          <p className="m-0 flex items-baseline gap-2"><span className="score text-3xl">{score[ai].total}</span><span className="kicker no-slash">{names.ai}</span></p>
-          <p className="kicker m-0 no-slash">Gelanggang · Game {state.games.length + 1} of up to {state.bestOf}</p>
-          <p role="status" className="chip m-0 bg-brand-gold text-on-fill"><span>{state.phase === "over" ? "Series over" : yourMove ? "Your turn" : thinking ? `${names.ai} is thinking…` : ""}</span></p>
-          <p className="m-0 flex items-baseline gap-2"><span className="kicker no-slash">You</span><span className="score text-3xl text-accent-bright">{score[you].total}</span></p>
+    <div className="sd sd-board sd-grain gw-stage">
+      <CornerPanel state={state} you={you} names={names} faces={face} level={level} legal={legal} thinking={thinking} onAct={doAct} onLeader={openLeader} />
+      <section aria-label="Gelanggang" className="sd-arena flex min-w-0 flex-col overflow-clip">
+        <div className="sd-crowd" style={{ top: 0, ["--dir" as string]: "180deg" }} />
+        <div className="sd-ghostword" aria-hidden="true">GELANGGANG</div>
+        <PhoneStrip state={state} side={ai} name={names.ai} face={face.ai} level={level} />
+        <div className="sd-pit-wrap">
+          <div className="sd-pit flex flex-col px-3.5 py-2">
+            <BoardRows state={state} side={ai} owner={names.ai} mirrored />
+            <div className="sd-led">
+              <p className="m-0 flex items-baseline gap-3"><span className="sd-score text-[38px]" style={{ color: "var(--cool)" }}>{score[ai].total}</span><span className={`${LED_LABEL} led-name`}>{names.ai}</span></p>
+              <div className="flex flex-col items-center gap-1">
+                <span className="led-game font-[family-name:var(--display)] text-[11px] font-extrabold tracking-[.4em] text-[var(--hot)] [font-stretch:125%]">GELANGGANG · GAME {state.games.length + 1} OF {state.bestOf}</span>
+                <p role="status" className="sd-chip gold m-0"><span>{state.phase === "over" ? "Series over" : yourMove ? "Your turn" : thinking ? `${names.ai} is thinking…` : "…"}</span></p>
+              </div>
+              <p className="m-0 flex items-baseline gap-3"><span className={`${LED_LABEL} led-name`}>You</span><span className="sd-score text-[38px]" style={{ color: "var(--hot)", textShadow: "0 0 18px rgb(255 77 99 / .6)" }}>{score[you].total}</span></p>
+            </div>
+            <BoardRows state={state} side={you} owner="You" mine />
+          </div>
         </div>
-        <BoardRows state={state} side={you} owner="You" />
-        <div className="sticky bottom-0 z-10 bg-bg-base md:static">
-          <HandFan state={state} you={you} selected={selected} onSelect={(id) => { setLeaderOpen(false); select(id); }}
-            canPlay={(id) => legal.some((a) => a.type === "play" && a.cardId === id)} />
-          <PassLeader pass={pass} leaderReady={legal.some((a) => a.type === "leader")} onAct={doAct} onLeader={openLeader} className="flex gap-2 px-2 pb-2 md:hidden" />
+        <div className="sd-dock">
+        <p className="m-0 flex items-center justify-between md:hidden"><span className="sd-kick text-[9px]">Your hand · {state.sides[you].hand.length}</span><span className="sd-cap text-[10px]">Tap a card to see it</span></p>
+        <HandFan state={state} you={you} selected={selected} onSelect={(id) => { setLeaderOpen(false); select(id); }}
+          canPlay={(id) => legal.some((a) => a.type === "play" && a.cardId === id)} />
+        <PassLeader pass={pass} leaderReady={legal.some((a) => a.type === "leader")} leaderText={LEADER_TEXT[state.sides[you].leader.ability]} onAct={doAct} onLeader={openLeader} className="flex gap-2 md:hidden" />
         </div>
-        <div className="flex justify-end px-2 pb-2"><button type="button" className={STAGE_BTN} onClick={onLeave}><span>Leave</span></button></div>
+        <div className="relative flex justify-end px-3 pb-3"><button type="button" className="sd-btn ghost small" onClick={onLeave}><span>Leave</span></button></div>
       </section>
       <PlayPanel state={state} you={you} rival={names.ai} card={card} choices={choices} names={names_} onAct={doAct} onCancel={() => { select(null); setLeaderOpen(false); }} />
-      {flash && <p key={state.log.length} aria-hidden="true" className="gw-flash pointer-events-none fixed inset-0 z-20 m-0 grid place-items-center font-gothic text-ornament uppercase">{flash}</p>}
-      <Overlays state={state} you={you} names={names} act={doAct} cardOf={(id) => cards.get(id)} endActions={endActions} />
+      {flash && <p key={state.log.length} aria-hidden="true" className="gw-flash pointer-events-none fixed inset-0 z-20 m-0 grid place-items-center font-[family-name:var(--display)] text-[clamp(64px,12vw,180px)] font-black text-[var(--hot)] uppercase [font-stretch:125%]">{flash}</p>}
+      <Overlays state={state} you={you} names={names} faces={face} act={doAct} cardOf={(id) => cards.get(id)} endActions={endActions} />
     </div>
   );
 }

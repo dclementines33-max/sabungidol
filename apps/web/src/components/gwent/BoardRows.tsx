@@ -1,35 +1,45 @@
-// One side's three rows on the Gelanggang (spec §6: Vocal / Dance / Rap): row name, stage incident, the row score, the
-// Fanchant slot and the idols with their current strength. The rival's rows read Rap → Vocal (top of the board).
-import { type GameState, type Row, rowStrengths, type Side, SPECIAL_NAMES } from "@sabung/gwent";
+// One side's three lanes on the Gelanggang, as in the mockup (Main.html .lane): row name + icon (and the incident or
+// Fanchant on it), the Fanchant slot, the row score, the idols at their current strength. The AI's lanes read Rap → Vocal.
+import { type GameState, type Row, rowStrengths, type Side, SPECIAL_NAMES, type SpecialCard } from "@sabung/gwent";
+import type { CSSProperties } from "react";
 import { ROW_NAMES } from "../../gwent/cardText";
 import { CardView } from "./CardView";
+import { rowIcon, slotIcon } from "./deckIcons";
 
 const INCIDENT: Record<Row, string> = { vocal: SPECIAL_NAMES.micFeedback, dance: SPECIAL_NAMES.smokeMachine, rap: SPECIAL_NAMES.powerCut };
 
-export function BoardRows({ state, side, owner, mirrored }: { state: GameState; side: Side; owner: string; mirrored?: boolean }) {
+// The Fanchant card on a row: the one this side played there (from its play-by-play), else a stand-in for a leader's double.
+function fanchantOn(state: GameState, side: Side, row: Row): SpecialCard {
+  const e = [...state.log].reverse().find((x) => x.kind === "fanchant" && x.side === side && x.detail?.row === row);
+  return state.sides[side].field.find((c) => c.id === e?.cardId) ?? { kind: "special", id: `horn-${side}-${row}`, special: "fanchant" };
+}
+
+export function BoardRows({ state, side, owner, mirrored, mine }: { state: GameState; side: Side; owner: string; mirrored?: boolean; mine?: boolean }) {
   const rows: Row[] = mirrored ? ["rap", "dance", "vocal"] : ["vocal", "dance", "rap"];
   return (
-    <div className="space-y-1">
+    <>
       {rows.map((row) => {
         const cards = state.sides[side].board[row];
         const str = rowStrengths(state, side, row);
         const total = str.reduce((a, b) => a + b, 0);
         const horn = state.sides[side].horns[row];
         const incident = state.incidents.includes(row);
+        const strongest = [...cards].filter((c) => !c.standIn).sort((a, b) => b.strength - a.strength)[0]?.idolId ?? null;
+        const colour = horn ? "var(--gold)" : incident ? "var(--hot)" : total === 0 ? "var(--muted)" : undefined;
         return (
-          <section key={row} aria-label={`${owner}: ${ROW_NAMES[row]} row, ${total}`} className={`flex min-h-24 items-center gap-3 px-2 py-1 max-md:min-h-20 max-md:gap-2 ${incident ? "gw-incident bg-danger/10" : "bg-stage/60"} ${horn ? "gw-horn" : ""}`}>
-            <p aria-hidden="true" className="score m-0 w-10 shrink-0 text-center text-2xl">{total}</p>
-            <div className="w-24 shrink-0 max-md:w-20">
-              <p className="kicker m-0">{ROW_NAMES[row]}</p>
-              {incident && <p className="m-0 text-xs text-danger">{INCIDENT[row]}</p>}
-              {horn && <p className="chip m-0 mt-1 bg-brand-gold text-on-fill"><span>Fanchant ×2</span></p>}
-            </div>
-            <ol aria-label={`${ROW_NAMES[row]} idols`} className="m-0 flex list-none flex-wrap gap-1 p-0">
-              {cards.map((c, i) => <li key={c.id} className="gw-land"><CardView card={c} strength={str[i]} size="sm" /></li>)}
+          <section key={row} aria-label={`${owner}: ${ROW_NAMES[row]} row, ${total}`} className={`sd-lane ${incident ? "smoke gw-incident" : ""} ${horn ? "chant gw-horn" : ""}`}
+            style={{ "--side": mine ? "var(--hot)" : "var(--cool)" } as CSSProperties}>
+            <span className="rowname" style={horn ? { color: "var(--gold)" } : undefined}>
+              {rowIcon(row)}{ROW_NAMES[row]}{incident ? ` · ${INCIDENT[row]}` : ""}{horn ? " · fanchant ×2" : ""}
+            </span>
+            {horn ? <CardView card={fanchantOn(state, side, row)} w={50} photo={strongest} /> : <span className="slot" aria-hidden="true">{slotIcon()}</span>}
+            <p aria-hidden="true" className="rs m-0" style={{ color: colour }}><span>{total}</span></p>
+            <ol aria-label={`${ROW_NAMES[row]} idols`} className="cards">
+              {cards.map((c, i) => <li key={c.id} className="gw-land"><CardView card={c} strength={str[i]} w={66} /></li>)}
             </ol>
           </section>
         );
       })}
-    </div>
+    </>
   );
 }

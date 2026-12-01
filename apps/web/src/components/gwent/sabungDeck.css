@@ -1,0 +1,163 @@
+/* Sabung Deck look, copied from the mockups (design/mockups/sabung-deck/sd.css; user 2026-12-02: build exactly like the
+   mockup). Classes carry an `sd-` prefix and the mockup's variables live on `.sd`, so the app's own tokens and its
+   .chip/.score classes stay untouched. */
+@layer components { /* a layer, so Tailwind utilities on the same element still win (as fightNight.css) */
+.sd {
+  --bg: #010003; --raised: #0b0306; --surface: #1a0609; --hover: #340a13;
+  --stage: #14040a; --stage-hi: #2a0912;
+  --text: #b9d3e2; --text2: #87a4b5; --muted: #6b8a9e;
+  --accent: #7d0018; --hot: #ff4d63; --cool: #b9d3e2; --navy: #25435d; --steel: #4c6c81;
+  --gold: #f0c75e;
+  --display: "Archivo Variable", "Archivo", system-ui, sans-serif; --sd-score: "Bungee", system-ui, sans-serif;
+  position: relative; box-sizing: border-box; background: var(--bg); color: var(--text); font-family: var(--display);
+}
+.sd *, .sd *::before, .sd *::after { box-sizing: border-box; }
+.sd-grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+  background: repeating-radial-gradient(circle at 17% 31%, #fff 0 .6px, transparent .6px 3px), repeating-radial-gradient(circle at 71% 64%, #fff 0 .5px, transparent .5px 2.4px); }
+.sd-score { font-family: var(--sd-score); font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: .02em; }
+.sd-kick { font-size: 11px; font-weight: 700; font-stretch: 120%; letter-spacing: .18em; text-transform: uppercase; color: var(--hot); }
+.sd-kick::before { content: ""; display: inline-block; width: .5em; height: .85em; margin-right: .55em; vertical-align: -.1em; background: currentColor; transform: skewX(-20deg); }
+.sd-chip { display: inline-flex; align-items: center; gap: .4em; padding: 3px 10px; font-size: 10px; font-weight: 800; font-stretch: 115%; letter-spacing: .1em; text-transform: uppercase; transform: skewX(-12deg); background: var(--hover); color: var(--text); }
+.sd-chip > span { display: inline-block; transform: skewX(12deg); }
+.sd-chip.hot { background: var(--accent); } .sd-chip.gold { background: var(--gold); color: var(--bg); } .sd-chip.cool { background: var(--navy); }
+.sd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 28px; border: 0; transform: skewX(-12deg); background: linear-gradient(180deg, #a3001f, var(--accent)); color: var(--text); font: 800 15px/1 var(--display); font-stretch: 120%; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; cursor: pointer; box-shadow: 0 10px 30px -12px var(--hot), inset 0 1px 0 rgb(255 255 255 / .18); }
+.sd-btn > span { display: inline-block; transform: skewX(12deg); }
+.sd-btn.ghost { background: transparent; box-shadow: inset 0 0 0 2px var(--steel); }
+.sd-btn.gold { background: linear-gradient(180deg, #ffe08a, var(--gold)); color: var(--bg); box-shadow: 0 10px 30px -12px var(--gold); }
+.sd-btn.small { min-height: 42px; padding: 0 12px; font-size: 13px; }
+.sd-btn:disabled { opacity: .4; cursor: default; }
+.sd-btn:focus-visible, .sd-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.sd-vs { font-family: var(--sd-score); color: var(--hot); font-style: italic; text-shadow: 0 0 14px color-mix(in oklab, var(--hot) 60%, transparent); }
+.sd-ic { width: 1em; height: 1em; flex: none; }
+.sd-cap { font-size: 12px; line-height: 1.45; color: var(--text2); }
+.sd-panel { background: linear-gradient(180deg, rgb(42 9 18 / .7), rgb(11 3 6 / .8)); }
+.sd-rule { border-top: 1px solid rgb(185 211 226 / .08); }
+
+/* ---------- Cards ---------- */
+.sd-card { --w: 104px; --frame: linear-gradient(155deg, #e6f1f8, #87a4b5 50%, #b9d3e2); position: relative; flex: none; display: block; width: var(--w); aspect-ratio: 5 / 7; border: 0; border-radius: calc(var(--w) * .07); padding: calc(var(--w) * .035); background: var(--frame); color: var(--text); text-align: left; box-shadow: 0 8px 22px -10px #000, 0 0 0 1px rgb(0 0 0 / .6); }
+.sd-card .art { position: absolute; inset: calc(var(--w) * .035); border-radius: calc(var(--w) * .05); overflow: hidden; background: var(--raised); }
+.sd-card .art img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0; }
+.sd-card .art > span, .sd-card .art > div { width: 100%; height: 100%; }
+.sd-card .art > div:not(:has(img)) { background: var(--raised) !important; color: var(--muted); } /* no photo: dark like the mockup, not the group colour */
+.sd-card .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(1 0 3 / .55), transparent 28%, transparent 52%, rgb(1 0 3 / .95) 82%); }
+.sd-card .pw { position: absolute; z-index: 2; left: calc(var(--w) * .07); top: calc(var(--w) * .07); min-width: calc(var(--w) * .3); padding: calc(var(--w) * .03) calc(var(--w) * .05); transform: skewX(-10deg); background: var(--bg); color: var(--text); font: calc(var(--w) * .2)/1 var(--sd-score); text-align: center; box-shadow: inset 0 0 0 1.5px var(--frame-line, #87a4b5); }
+.sd-card .pw.up { color: var(--gold); } .sd-card .pw.down { color: var(--hot); }
+.sd-card .ric { position: absolute; z-index: 2; right: calc(var(--w) * .07); top: calc(var(--w) * .07); width: calc(var(--w) * .24); height: calc(var(--w) * .24); display: grid; place-items: center; border-radius: 50%; background: rgb(1 0 3 / .75); color: var(--text); font-size: calc(var(--w) * .13); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); }
+.sd-card .plate { position: absolute; z-index: 2; left: calc(var(--w) * .08); right: calc(var(--w) * .08); bottom: calc(var(--w) * .08); display: flex; flex-direction: column; gap: 1px; }
+.sd-card .grp { font-size: max(7px, calc(var(--w) * .07)); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-card .nm { font-size: max(9px, calc(var(--w) * .115)); font-weight: 900; font-stretch: 112%; text-transform: uppercase; line-height: 1; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-card .abl { margin-top: 3px; align-self: flex-start; display: inline-flex; align-items: center; gap: 3px; padding: 1px 5px; font-size: max(7px, calc(var(--w) * .062)); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; transform: skewX(-12deg); background: var(--accent); color: var(--text); }
+.sd-card.t-sp { --frame: conic-gradient(from 210deg, #f0c75e, #ff8a7a, #d98bd9, #8fa3f5, #5fc4b8, #f0c75e, #ffe9a8, #f0c75e); --frame-line: #f0c75e; }
+.sd-card.t-s { --frame: linear-gradient(150deg, #ffe0a0, #f0c75e 30%, #8a6420 60%, #f0c75e); --frame-line: #f0c75e; }
+.sd-card.t-a { --frame: linear-gradient(155deg, #ff4d63, #7d0018 45%, #4a0010 70%, #ff4d63); --frame-line: #ff4d63; }
+.sd-card.t-b { --frame: linear-gradient(155deg, #e6f1f8, #87a4b5 50%, #b9d3e2); --frame-line: #b9d3e2; }
+.sd-card.t-c { --frame: linear-gradient(155deg, #87a4b5, #4c6c81); --frame-line: #87a4b5; }
+.sd-card.hero::before { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / .35) 45%, transparent 55%); mix-blend-mode: screen; }
+.sd-card.hero .pw { background: var(--gold); color: var(--bg); box-shadow: 0 0 14px -2px var(--gold); }
+.sd-card .herotag { position: absolute; z-index: 4; left: 50%; top: calc(var(--w) * -.04); transform: translateX(-50%) skewX(-12deg); padding: 1px 7px; background: var(--gold); color: var(--bg); font: 900 max(7px, calc(var(--w) * .07))/1.3 var(--display); letter-spacing: .2em; }
+.sd-card.special { --frame: linear-gradient(160deg, #2a0912, #010003 60%, #340a13); }
+.sd-card.special .art { background: #0b0306; }
+.sd-card.special .art img { filter: grayscale(.5) contrast(1.15) brightness(.9); }
+.sd-card.special .art::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--fx, #ff4d63); mix-blend-mode: color; opacity: .55; }
+.sd-card.special .art::after { z-index: 1; background: linear-gradient(180deg, color-mix(in oklab, var(--fx, #ff4d63) 40%, transparent), transparent 34%, transparent 50%, rgb(1 0 3 / .95) 82%); }
+.sd-card.special .glyph { position: absolute; z-index: 2; left: 7%; top: 6%; width: 34%; height: auto; aspect-ratio: 1; margin: 0; padding: 6%; border-radius: 50%; background: rgb(1 0 3 / .82); color: var(--fx, #ff4d63); box-shadow: 0 0 0 1.5px var(--fx, #ff4d63), 0 0 16px -2px var(--fx, #ff4d63); }
+.sd-card.incident { --frame: linear-gradient(160deg, #4c6c81, #25435d 50%, #87a4b5); }
+.sd-card.leader { --frame: linear-gradient(150deg, #ffe0a0, #7d0018 40%, #010003 60%, #f0c75e); }
+.sd-card.standin { --frame: linear-gradient(155deg, #a99bf0, #340a13); }
+button.sd-card { cursor: pointer; transition: transform .18s; }
+button.sd-card:disabled { cursor: default; filter: saturate(.7) brightness(.85); }
+.sd-card.picked { box-shadow: 0 0 0 3px var(--hot), 0 0 40px 2px rgb(255 77 99 / .6), 0 18px 30px -8px #000; }
+
+/* ---------- Arena ---------- */
+.sd-arena { position: relative; background:
+    radial-gradient(60% 40% at 50% 50%, color-mix(in oklab, var(--accent) 34%, transparent), transparent 70%),
+    radial-gradient(30% 50% at 18% -10%, rgb(255 77 99 / .22), transparent 70%),
+    radial-gradient(30% 50% at 82% -10%, rgb(185 211 226 / .16), transparent 70%),
+    radial-gradient(30% 50% at 18% 110%, rgb(255 77 99 / .2), transparent 70%),
+    radial-gradient(30% 50% at 82% 110%, rgb(185 211 226 / .14), transparent 70%),
+    #0a0205; }
+.sd-crowd { position: absolute; left: 0; right: 0; height: 46px; opacity: .9; pointer-events: none; background:
+    radial-gradient(circle, #ff4d63 0 1.6px, transparent 2.2px) 0 0 / 14px 11px,
+    radial-gradient(circle, #b9d3e2 0 1.3px, transparent 2px) 7px 5px / 17px 13px,
+    radial-gradient(circle, #f0c75e 0 1.2px, transparent 1.8px) 3px 2px / 23px 15px;
+  -webkit-mask: linear-gradient(var(--dir, 180deg), #000, transparent); mask: linear-gradient(var(--dir, 180deg), #000, transparent); }
+.sd-pit-wrap { position: relative; margin: 10px; padding: 2px; clip-path: polygon(3% 0, 97% 0, 100% 6%, 100% 94%, 97% 100%, 3% 100%, 0 94%, 0 6%); background: linear-gradient(90deg, var(--hot), var(--accent) 30%, #f0c75e 50%, var(--accent) 70%, var(--hot)); filter: drop-shadow(0 0 18px rgb(255 77 99 / .5)); }
+.sd-pit { position: relative; clip-path: polygon(3% 0, 97% 0, 100% 6%, 100% 94%, 97% 100%, 3% 100%, 0 94%, 0 6%); background:
+    repeating-linear-gradient(90deg, rgb(185 211 226 / .035) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(0deg, rgb(185 211 226 / .03) 0 1px, transparent 1px 52px),
+    linear-gradient(180deg, rgb(20 4 10 / .92), rgb(42 9 18 / .9) 50%, rgb(20 4 10 / .92)); }
+.sd-ghostword { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 900 210px/1 var(--display); font-stretch: 125%; letter-spacing: .02em; color: transparent; -webkit-text-stroke: 1.5px rgb(255 77 99 / .12); white-space: nowrap; pointer-events: none; }
+.sd-lane { position: relative; display: grid; grid-template-columns: 58px 54px 1fr; align-items: center; gap: 10px; height: 104px; padding: 0 14px; }
+.sd-lane + .sd-lane { border-top: 1px solid rgb(185 211 226 / .07); }
+.sd-lane .slot { width: 50px; height: 70px; border-radius: 6px; display: grid; place-items: center; color: var(--muted); background: rgb(1 0 3 / .5); box-shadow: inset 0 0 0 1px rgb(185 211 226 / .12); font-size: 20px; }
+.sd-lane .rs { display: grid; place-items: center; width: 50px; height: 50px; transform: skewX(-10deg); background: var(--bg); font: 22px/1 var(--sd-score); box-shadow: inset 0 0 0 2px var(--side, var(--hot)); color: #fff; }
+.sd-lane .rs > span { transform: skewX(10deg); }
+.sd-lane .cards { display: flex; gap: 6px; align-items: center; justify-content: center; min-width: 0; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+.sd-lane .rowname { position: absolute; left: 136px; top: 6px; display: flex; align-items: center; gap: 5px; font-size: 9px; font-weight: 800; letter-spacing: .2em; color: var(--muted); text-transform: uppercase; }
+.sd-lane.smoke::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(40% 70% at 30% 60%, rgb(185 211 226 / .22), transparent 70%), radial-gradient(35% 80% at 70% 40%, rgb(185 211 226 / .18), transparent 70%), radial-gradient(25% 60% at 52% 70%, rgb(135 164 181 / .22), transparent 70%); }
+.sd-lane.chant { background: linear-gradient(90deg, rgb(240 199 94 / .12), transparent 70%); }
+.sd-led { position: relative; min-height: 62px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 4px -2px; padding: 0 22px; overflow: hidden; background: repeating-linear-gradient(90deg, rgb(255 77 99 / .08) 0 2px, transparent 2px 4px), linear-gradient(90deg, #010003, #2a0912 30%, #2a0912 70%, #010003); box-shadow: 0 0 0 1px rgb(255 77 99 / .35), 0 0 40px -6px rgb(255 77 99 / .5); }
+.sd-pip { width: 10px; height: 30px; border-radius: 5px 5px 2px 2px; background: #1a0609; box-shadow: inset 0 0 0 1px rgb(185 211 226 / .2); }
+.sd-pip.on { background: linear-gradient(180deg, #fff, var(--hot) 40%, var(--accent)); box-shadow: 0 0 14px var(--hot); }
+.sd-pip.on.cool { background: linear-gradient(180deg, #fff, var(--cool) 40%, var(--navy)); box-shadow: 0 0 14px var(--cool); }
+.sd-portrait { position: relative; flex: none; width: 72px; height: 88px; overflow: hidden; clip-path: polygon(12% 0, 100% 0, 88% 100%, 0 100%); background: radial-gradient(circle at 50% 35%, #340a13, #0b0306 70%); }
+.sd-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0; }
+.sd-portrait > span, .sd-portrait > div { width: 100%; height: 100%; }
+.sd-silhouette { position: absolute; inset: 0; display: grid; place-items: center; color: rgb(185 211 226 / .35); }
+.sd-name { font-weight: 900; font-stretch: 118%; font-size: 22px; text-transform: uppercase; line-height: 1; }
+.sd-count { padding: 8px 4px; text-align: center; }
+.sd-preview { padding: 10px 12px; background: rgb(125 0 24 / .35); box-shadow: inset 3px 0 0 var(--hot); }
+
+/* ---------- Board layout: left panel · arena + hand · right panel (1440×900 mockup; scrolls when smaller) ---------- */
+.sd-board { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-columns: 272px minmax(0, 1fr) 252px; overflow: auto; }
+.sd-left { padding: 22px 20px; display: flex; flex-direction: column; gap: 18px; box-shadow: 1px 0 0 rgb(255 77 99 / .15); }
+.sd-right { padding: 22px 18px; display: flex; flex-direction: column; gap: 16px; box-shadow: -1px 0 0 rgb(255 77 99 / .15); }
+.sd-hand { position: relative; z-index: 1; display: flex; justify-content: safe center; align-items: flex-start; min-height: 148px; margin-top: -36px; padding: 44px 16px 8px; overflow-x: auto; }
+.sd-hand > .sd-card { margin-right: -14px; }
+.sd-hand > .sd-card:last-child { margin-right: 0; }
+@media (max-width: 1023px) { /* the phone board, as in the mockup Phone.html */
+  .sd-board { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .sd-left { display: none; }
+  .sd-right { padding: 0; gap: 0; box-shadow: none; background: none; }
+  .sd-ghostword { display: none; }
+  .sd-pit-wrap { margin: 0; padding: 0; clip-path: none; filter: none; background: none; }
+  .sd-pit { clip-path: none; padding: 0 !important; gap: 0 !important; background: none; }
+  .sd-lane { grid-template-columns: 34px minmax(0, 1fr); gap: 8px; height: 64px; padding: 0 10px; background-color: rgb(20 4 10 / .85); }
+  .sd-lane > .slot, .sd-lane > .sd-card, .sd-lane .rowname { display: none; }
+  .sd-lane .rs { width: 32px; height: 32px; font-size: 15px; box-shadow: inset 0 0 0 1.5px var(--side, var(--hot)); }
+  .sd-lane .cards { justify-content: flex-start; flex-wrap: nowrap; gap: 4px; overflow: hidden; }
+  .sd-lane .cards .sd-card { --w: 40px !important; }
+  .sd-lane .cards .pw { font-size: 10px; min-width: 16px; }
+  .sd-lane .cards .plate { display: none; }
+  .sd-led { min-height: 46px; margin: 0; padding: 0 14px; flex-wrap: nowrap; }
+  .sd-led .sd-score { font-size: 24px !important; }
+  .sd-led .led-name { display: none; }
+  .sd-led .led-game { font-size: 9px !important; letter-spacing: .3em !important; }
+  .sd-led .sd-chip { font-size: 9px; padding: 2px 8px; }
+  .sd-dock { position: sticky; bottom: 0; z-index: 10; display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 16px; background: linear-gradient(180deg, rgb(20 4 10 / .96), rgb(42 9 18 / .98)); }
+  .sd-hand { justify-content: flex-start; min-height: 0; margin-top: 0; padding: 14px 0 0; gap: 6px; }
+  .sd-hand .sd-card { --w: 64px !important; }
+  .sd-hand .sd-card .plate, .sd-hand .sd-card .ric { display: none; }
+  .sd-hand span.block { transform: none !important; margin-right: 0 !important; }
+  .sd-hand span.block:has(.picked) { transform: translateY(-14px) !important; }
+  .sd-mull .sd-card { --w: 100px !important; }
+}
+/* Overlays (mockups Mulligan, GameEnd, Result). */
+.sd-stage { background:
+  radial-gradient(40rem 22rem at 50% -6rem, color-mix(in oklab, var(--hot) 22%, transparent), transparent 70%),
+  conic-gradient(from 165deg at 50% -4rem, transparent 0deg, rgb(255 255 255 / .05) 15deg, transparent 30deg),
+  radial-gradient(50rem 14rem at 50% 105%, color-mix(in oklab, var(--accent) 45%, transparent), transparent 70%),
+  repeating-linear-gradient(-55deg, rgb(255 255 255 / .02) 0 2px, transparent 2px 10px), var(--stage); }
+.sd-h-sec { margin: 0; display: flex; align-items: center; gap: .45em; font-weight: 800; font-stretch: 115%; text-transform: uppercase; line-height: 1; letter-spacing: -.01em; }
+.sd-h-sec::before { content: ""; flex: none; width: .32em; height: .95em; background: linear-gradient(180deg, var(--hot), var(--accent)); transform: skewX(-14deg); box-shadow: 0 0 18px -2px color-mix(in oklab, var(--hot) 70%, transparent); }
+.sd-table { width: 100%; border-collapse: separate; border-spacing: 0 3px; font-variant-numeric: tabular-nums; font-size: 13px; }
+.sd-table th { padding: 4px 8px; font-size: 10px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--text2); text-align: left; }
+.sd-table td { padding: 6px 8px; background: rgb(42 9 18 / .45); }
+.sd-table td.pts { font-family: var(--sd-score); background: rgb(125 0 24 / .55); text-align: center; }
+.sd-table td.rk { font-family: var(--sd-score); text-align: center; }
+.sd-rays { position: absolute; inset: 0; pointer-events: none; background: conic-gradient(from 180deg at 50% 38%, transparent 0 20deg, rgb(255 77 99 / .12) 26deg, transparent 32deg 70deg, rgb(255 77 99 / .1) 76deg, transparent 82deg 278deg, rgb(255 77 99 / .1) 284deg, transparent 290deg 328deg, rgb(255 77 99 / .12) 334deg, transparent 340deg); }
+.sd-confetti { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(45% 55% at 30% 40%, rgb(240 199 94 / .16), transparent 70%), radial-gradient(circle, rgb(240 199 94 / .55) 0 1.5px, transparent 2px) 0 0 / 38px 31px, radial-gradient(circle, rgb(255 77 99 / .5) 0 1.5px, transparent 2px) 13px 9px / 47px 37px; -webkit-mask: linear-gradient(180deg, #000, transparent 60%); mask: linear-gradient(180deg, #000, transparent 60%); }
+.sd-layer { position: fixed; inset: 0; z-index: 30; overflow: auto; }
+.sd-big { font: 900 clamp(56px, 10vw, 150px)/.9 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -.02em; color: #fff; text-shadow: 0 0 60px rgb(255 77 99 / .7); }
+.sd-bar { height: 6px; background: #1a0609; } .sd-bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--hot)); }
+}

@@ -1,13 +1,16 @@
-// One Sabung Deck card: the idol photo, her strength in her tier's fill (with a raise/drop mark when effects change it),
-// HERO and ability marks; a special card shows the idol photo spec §6.2 picks, washed, with its name. A card you can
-// pick is a button (pressed while selected); a card on the board is a list item for reading.
+// One Sabung Deck card, built like the mockups (design/mockups/sabung-deck, .card): tier frame, the idol photo, the
+// strength badge (gold when effects raise it, red when they lower it), name plate with group and ability, HERO tag; a
+// special card shows its idol photo (spec §6.2) washed in the effect colour with the effect icon. A card you can pick is a
+// button (pressed while selected); a card on the board reads as an image with its label.
 import { type Card, SPECIAL_NAMES } from "@sabung/gwent";
-import type { Tier } from "@sabung/shared";
-import { IdolPhoto, TIER_FILL } from "@sabung/ui";
-import { ABILITY_TEXT, SPECIAL_TEXT } from "../../gwent/cardText";
+import { IdolPhoto } from "@sabung/ui";
+import type { CSSProperties } from "react";
+import { ABILITY_TEXT, ROW_NAMES, SPECIAL_TEXT } from "../../gwent/cardText";
+import { FX, rowIcon, specialIcon } from "./deckIcons";
 
-const TIER_OF = (s: number): Tier => (s >= 11 ? "S+" : s >= 10 ? "S" : s >= 8 ? "A" : s >= 6 ? "B" : s >= 4 ? "C" : s >= 2 ? "D" : "F");
-const SIZE = { sm: "w-14", md: "w-20", lg: "w-40" } as const;
+const TIER = (s: number) => (s >= 11 ? "t-sp" : s >= 10 ? "t-s" : s >= 8 ? "t-a" : s >= 6 ? "t-b" : "t-c");
+const ABILITY_LABEL: Record<string, string> = { leaderAura: "Leader aura", fullUnit: "Full unit", chemistry: "Chemistry", collab: "Collab feature", comeback: "Comeback", savage: "Savage" };
+const INCIDENT_ROW: Record<string, string> = { micFeedback: "Vocal", smokeMachine: "Dance", powerCut: "Rap" };
 
 export function cardName(card: Card): string {
   return card.kind === "unit" ? card.name : SPECIAL_NAMES[card.special];
@@ -19,36 +22,40 @@ export function cardHelp(card: Card): string {
   return parts.filter(Boolean).join(" · ");
 }
 
-export function CardView({ card, strength, photo, size = "md", selected, onClick, disabled }: {
-  card: Card; strength?: number; photo?: string | null; size?: keyof typeof SIZE; selected?: boolean; onClick?: () => void; disabled?: boolean;
+export function CardView({ card, strength, photo, w = 104, sub, rowMark, selected, onClick, disabled }: {
+  card: Card; strength?: number; photo?: string | null; w?: number; sub?: string; rowMark?: boolean;
+  selected?: boolean; onClick?: () => void; disabled?: boolean;
 }) {
-  const base = card.kind === "unit" ? card.strength : null;
+  const unit = card.kind === "unit" ? card : null;
+  const special = card.kind === "special" ? card : null;
+  const standIn = !!unit?.standIn;
+  const base = unit ? unit.strength : null;
   const now = strength ?? base;
-  const change = base !== null && now !== null && !(card.kind === "unit" && card.hero) ? Math.sign(now - base) : 0;
-  const face = card.kind === "unit" ? (card.standIn ? null : card.idolId) : photo ?? null;
-  const name = cardName(card);
-  const label = `${name}${now !== null ? `, strength ${now}` : ""}${card.kind === "unit" && card.hero ? ", hero" : ""}`;
-  // DOM order = what a screen reader says for a button: "Lily, strength 10, Hero" (the marks are placed by CSS).
+  const change = unit && !unit.hero && base !== null && now !== null ? Math.sign(now - base) : 0;
+  const face = unit ? (standIn ? null : unit.idolId) : photo ?? null;
+  const name = standIn ? "Stand-in" : cardName(card);
+  const label = `${name}${now !== null ? `, strength ${now}` : ""}${unit?.hero ? ", hero" : ""}`;
+  const kind = special ? `special ${special.special in INCIDENT_ROW || special.special === "soundCheck" ? "incident" : ""}` : standIn ? "standin" : `${TIER(now ?? 0)} ${unit?.hero ? "hero" : ""}`;
+  const style = { "--w": `${w}px`, ...(special ? { "--fx": FX[special.special] } : {}) } as CSSProperties;
+  const group = special ? sub ?? (INCIDENT_ROW[special.special] ? `Incident · ${INCIDENT_ROW[special.special]}` : special.special === "soundCheck" ? "Incident" : "Special") : sub ?? unit?.group;
   const body = (
     <>
-      <span aria-hidden="true" className="block">{face ? <IdolPhoto idolId={face} size={256} className="aspect-[5/7] w-full object-cover" /> : <span className="block aspect-[5/7] w-full bg-stage-hi" />}</span>
-      {card.kind === "special" && <span aria-hidden="true" className="absolute inset-0 bg-accent/45 mix-blend-multiply" />}
-      <span className="absolute inset-x-0 bottom-0 truncate bg-bg-base/85 px-1 text-xs font-extrabold tracking-wide uppercase">{name}</span>
-      {now !== null && (
-        <>
-          <span className="sr-only">, strength</span>{" "}
-          <span className={`score absolute top-1 left-1 grid min-w-6 place-items-center px-1 text-sm ${TIER_FILL[TIER_OF(now)]} ${change > 0 ? "ring-2 ring-cool" : change < 0 ? "ring-2 ring-danger" : ""}`}>{now}</span>
-        </>
+      {unit?.hero && <span aria-hidden="true" className="herotag">HERO</span>}
+      <span aria-hidden="true" className="art">{face && <IdolPhoto idolId={face} size={256} className="" />}{special && specialIcon(special.special)}</span>
+      {rowMark && unit && !standIn && <span aria-hidden="true" className="ric">{rowIcon(unit.rows[0]!)}</span>}
+      <span className="plate">
+        {group && w >= 80 && <span aria-hidden="true" className="grp">{group}</span>}
+        <span className="nm">{name}</span>
+        {unit && !unit.hero && unit.abilities[0] && w >= 80 && <span aria-hidden="true" className="abl">{ABILITY_LABEL[unit.abilities[0]]}</span>}
+        {unit && unit.rows.length > 1 && w >= 80 && <span aria-hidden="true" className="abl">{`${ROW_NAMES.vocal} / ${ROW_NAMES.dance}`}</span>}
+      </span>
+      {now !== null && !special && (
+        <><span className="sr-only">, strength</span>{" "}<span className={`pw ${change > 0 ? "up" : change < 0 ? "down" : ""}`}>{now}</span></>
       )}
-      {card.kind === "unit" && card.hero && <><span className="sr-only">,</span>{" "}<span className="chip absolute bottom-5 left-0 bg-brand-gold px-1 text-on-fill"><span>Hero</span></span></>}
+      {unit?.hero && <span className="sr-only">, hero</span>}
     </>
   );
-  const frame = `relative block shrink-0 overflow-hidden rounded-card ${SIZE[size]} ${selected ? "-translate-y-3 ring-2 ring-brand-gold" : ""}`;
-  if (!onClick) return <span role="img" aria-label={label} title={cardHelp(card)} className={frame}>{body}</span>;
-  return (
-    <button type="button" aria-pressed={!!selected} title={cardHelp(card)} disabled={disabled} onClick={onClick}
-      className={`${frame} cursor-pointer transition-transform hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-bright disabled:cursor-default`}>
-      {body}
-    </button>
-  );
+  const cls = `sd-card ${kind} ${selected ? "picked" : ""}`;
+  if (!onClick) return <span role="img" aria-label={label} title={cardHelp(card)} className={cls} style={style}>{body}</span>;
+  return <button type="button" aria-pressed={!!selected} title={cardHelp(card)} disabled={disabled} onClick={onClick} className={cls} style={style}>{body}</button>;
 }

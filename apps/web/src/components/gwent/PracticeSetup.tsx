@@ -67,7 +67,7 @@ export function PracticeSetup() {
       <Button variant="primary" onClick={start}>Start practice</Button>
       <GwentDialog open={run > 0} onOpenChange={(o) => { if (!o) setRun(0); }} label="Sabung Deck · practice" run={run}
         stage={game && { start: game.start, you: "A", level, names: { you: "You", ai: game.ai },
-          endActions: () => <><Button variant="primary" onClick={start}>Play again</Button><Button onClick={() => setRun(0)}>Close</Button></> }} />
+          endActions: () => <><button type="button" className="sd-btn gold" onClick={start}><span>Play again</span></button><button type="button" className="sd-btn ghost" onClick={() => setRun(0)}><span>Close</span></button></> }} />
     </div>
   );
 }

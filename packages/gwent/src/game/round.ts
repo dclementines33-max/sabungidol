@@ -36,7 +36,7 @@ export function endRound(s: GameState) {
   s.roundScores.push({ A: A.total, B: B.total });
   const winner: Side = A.total === B.total ? tieWinner(s) : A.total > B.total ? "A" : "B";
   s.games.push(winner);
-  log(s, { kind: "gameWon", side: winner, detail: { A: A.total, B: B.total } });
+  log(s, { kind: "gameWon", side: winner, detail: { A: A.total, B: B.total, rows: { A, B } } }); // rows: for the Game won screen
   onRoundWon(s, winner);
   clearBoards(s);
   const { result } = seriesState(s.bestOf, s.games);
