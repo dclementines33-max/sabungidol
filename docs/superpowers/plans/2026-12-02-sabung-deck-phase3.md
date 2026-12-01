@@ -20,7 +20,8 @@ the mockups' old names. Phases 1–2 are done (`packages/gwent`, Career world).
 
 ## Global Constraints
 
-- UI text English; colours/sizes only from `packages/ui/src/tokens.css` (+ `fightNight.css`); type scale stops at
+- Screens with a mockup are built exactly like it — layout, colours, sizes, type, decoration copied (user, 2026-12-02).
+- UI text English; elsewhere colours/sizes only from `packages/ui/src/tokens.css` (+ `fightNight.css`); type scale stops at
   `text-3xl` plus the theme's `text-section/headline/hero/ornament`; no outlined boxes (design brief: fills and lines only).
 - The game is a lazy chunk: the main bundle must not grow beyond Phase 2's 206.1 KB gzip (`pnpm --filter @sabung/web budget`).
 - Works at 375 px (mockup Phone) and at sm 640 / md 1024 / lg 1440. Reduced motion: short fades only.

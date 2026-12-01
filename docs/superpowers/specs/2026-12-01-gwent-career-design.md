@@ -37,7 +37,9 @@ Anti-goals (a failure even if it "works")
 
 - Project rules (CLAUDE.md): screens in `pages/`, pieces in `components/`, saving/loading in `data/`, one job per file,
   ≤ 300 lines per file, minimal code, test every change, ask instead of guessing.
-- Colours/sizes only from `packages/ui/src/tokens.css` + `fightNight.css`; type scale stops at text-3xl.
+- Colours/sizes only from `packages/ui/src/tokens.css` + `fightNight.css`; type scale stops at text-3xl. EXCEPTION (user,
+  2026-12-02): the Sabung Deck screens are built exactly like their mockups (`design/mockups/sabung-deck/`): layout,
+  colours, sizes, type and decoration copied as they are.
 - UI text English; news headlines/kickers stay Indonesian.
 - One OPFS database per Worker; never delete a database automatically; cloud is optional.
 - Breakpoints sm 640 / md 1024 / lg 1440; must work at 375 px (phone mockup).

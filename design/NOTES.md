@@ -8,6 +8,10 @@ The design system itself (colours, type, spacing, components) lives in code:
 tokens disagree, the reference says *what* the page shows; its colours and sizes are matched to the
 tokens, not copied.
 
+**Exception — mockups (user, 2026-12-02):** a page that has its own mockup (`design/mockups/…`, e.g. the
+Sabung Deck screens in `design/mockups/sabung-deck/`) is built exactly like the mockup: layout, colours,
+sizes, type and decoration are copied as they are. The mockups were made from the theme tokens already.
+
 ## How to add a reference
 
 1. Save the file in `design/refs/`, named after the page or component, e.g. `idol-profile-hero.png`.
