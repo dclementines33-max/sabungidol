@@ -7,6 +7,7 @@ import { Button } from "@sabung/ui";
 import { ROW_NAMES } from "../../gwent/cardText";
 import { eventLine } from "../../gwent/gwentText";
 import { previewOf } from "../../gwent/preview";
+import { specialPhoto } from "../../gwent/specialPhoto";
 import { CardView, cardHelp } from "./CardView";
 
 function choiceLabel(a: Action, card: Card | undefined, names: (id: string) => string): string {
@@ -35,7 +36,7 @@ export function PlayPanel({ state, you, rival, card, choices, names, onAct, onCa
       {(card || leader) && (
         <section aria-label={leader ? "Your leader" : "Selected card"} className="space-y-3">
           <p className="kicker m-0">{leader ? "Your leader" : "Selected card"}</p>
-          {card && <CardView card={card} size="lg" />}
+          {card && <CardView card={card} size="lg" photo={card.kind === "special" ? specialPhoto(state, you, card, "hand") : undefined} />}
           <p className="m-0 text-sm">{leader ? state.sides[you].leader.name : card && cardHelp(card)}</p>
           <ul aria-label="Ways to play it" className="m-0 list-none space-y-2 p-0">
             {choices.map((a, i) => (

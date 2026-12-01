@@ -1,4 +1,4 @@
-// A row of skewed chips, one pressed (the KindSwitch look): best of, camera, quality, speed on the Marble Race panel.
+// A row of skewed chips, one pressed (the KindSwitch look): best of, camera, quality, speed (Marble Race); factions, AI level, best of (Sabung Deck).
 export function Choice<T extends string | number>({ label, value, options, onChange }: {
   label: string; value: T; options: readonly { id: T; label: string }[]; onChange: (v: T) => void;
 }) {

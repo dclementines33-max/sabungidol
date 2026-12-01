@@ -36,7 +36,7 @@ export default function GwentStage({ start, you, level, names, onAction, endActi
   const doAct = (a: Parameters<typeof act>[0]) => { setLeaderOpen(false); act(a); };
 
   return (
-    <div className="fixed inset-0 z-50 grid overflow-auto bg-bg-base text-text-primary lg:grid-cols-[18rem_1fr_20rem]">
+    <div className="fixed inset-0 z-50 grid overflow-auto bg-bg-base text-text-primary md:grid-cols-[16rem_1fr_18rem]">
       <CornerPanel state={state} you={you} names={names} legal={legal} onAct={doAct} onLeader={() => { select(null); setLeaderOpen(true); }} />
       <section aria-label="Gelanggang" className="flex min-w-0 flex-col">
         <BoardRows state={state} side={ai} owner={names.ai} mirrored />

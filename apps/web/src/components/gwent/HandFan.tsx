@@ -8,7 +8,7 @@ export function HandFan({ state, you, selected, onSelect, canPlay }: {
 }) {
   const hand = state.sides[you].hand;
   return (
-    <div role="group" aria-label={`Your hand, ${hand.length} cards`} className="flex gap-1 overflow-x-auto px-2 pt-4 pb-2">
+    <div role="group" tabIndex={0} aria-label={`Your hand, ${hand.length} cards`} className="flex gap-1 overflow-x-auto px-2 pt-4 pb-2 focus-visible:outline-2 focus-visible:outline-accent-bright">
       {hand.length === 0 && <p className="m-0 text-sm text-text-secondary">No cards left in your hand.</p>}
       {hand.map((c) => (
         <CardView key={c.id} card={c} photo={c.kind === "special" ? specialPhoto(state, you, c, "hand") : undefined} selected={selected === c.id}

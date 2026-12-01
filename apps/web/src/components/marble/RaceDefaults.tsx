@@ -1,7 +1,7 @@
 // Marble Race panel · Race night: how every race starts (camera, speed, picture quality) and how much a rating edge
 // counts. The edge is a small push along the run and a little less drag for the higher-rated marble; 0 = pure physics.
 import { useArenaSettings } from "../../data/arenaSettings";
-import { Choice } from "./Choice";
+import { Choice } from "../Choice";
 
 export function RaceDefaults() {
   const { setup, setSetup } = useArenaSettings();

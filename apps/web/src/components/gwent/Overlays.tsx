@@ -3,11 +3,12 @@
 import type { Action, Card, GameState, Side } from "@sabung/gwent";
 import { Button } from "@sabung/ui";
 import { type ReactNode, useState } from "react";
+import { specialPhoto } from "../../gwent/specialPhoto";
 import { CardView } from "./CardView";
 
 function Layer({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="absolute inset-0 z-10 grid place-items-center overflow-auto bg-bg-base/90 p-4">
+    <div className="fixed inset-0 z-10 grid place-items-center overflow-auto bg-bg-base/90 p-4">
       <section aria-live="polite" aria-label={label} className="stage w-full max-w-3xl rounded-card p-6 text-center">{children}</section>
     </div>
   );
@@ -42,7 +43,7 @@ export function Overlays({ state, you, names, act, cardOf, endActions }: {
         <h2 className="m-0 mt-2 font-gothic text-headline">Your {state.sides[you].hand.length} for the whole series</h2>
         <p className="m-0 mt-2 text-sm text-text-secondary">Pick up to 2 cards to send back and draw again. No cards are drawn between games.</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
-          {state.sides[you].hand.map((c) => <CardView key={c.id} card={c} selected={picked.includes(c.id)} onClick={() => toggle(c.id)} />)}
+          {state.sides[you].hand.map((c) => <CardView key={c.id} card={c} photo={c.kind === "special" ? specialPhoto(state, you, c, "hand") : undefined} selected={picked.includes(c.id)} onClick={() => toggle(c.id)} />)}
         </div>
         <div className="mt-5 flex justify-center gap-3">
           <Button variant="primary" disabled={!picked.length} onClick={() => act({ type: "mulligan", side: you, cardIds: picked })}>{`Redraw ${picked.length} & start`}</Button>

@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { arenaPool, useArenaName, useArenaSettings } from "../../data/arenaSettings";
 import { COLORS } from "../../marble/colors";
 import { useEntries } from "../ranking/useEntries";
-import { Choice } from "./Choice";
+import { Choice } from "../Choice";
 import { RaceDialog } from "./RaceDialog";
 
 const BEST_OF = [3, 4, 5, 7].map((n) => ({ id: n, label: `Bo${n}` }));
