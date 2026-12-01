@@ -12,3 +12,4 @@ export * from "./game/legal";
 export * from "./game/score";
 export { GwentError } from "./game/state";
 export * from "./ai/ai";
+export * from "./balance/simulate";
