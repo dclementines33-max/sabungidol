@@ -9,7 +9,13 @@ file only when the task touches it. Keep this file current: update it at the end
 - The user writes Indonesian; answer in Indonesian. Plan a phase, wait for approval, then build step by
   step; the user said "run several steps in a row, efficiently" â€” stop only for real decisions.
 
-## ▶ SABUNG DECK PHASE 1 DONE — GATE APPROVED (2026-12-01). NEXT: write the Phase 2 plan (Career world)
+## ▶ SABUNG DECK PHASE 1 DONE — GATE APPROVED (2026-12-01). PHASE 2 PLAN WRITTEN, waiting for user review
+
+Phase 2 plan: `docs/superpowers/plans/2026-12-01-sabung-deck-phase2.md` (6 tasks: world → database name, career +
+gwent_rounds tables, photos read from the normal folder, start a career from the "base" backup tables, player matches
+pending + acceptGwent, /dev/career + gate e2e). Open question to the user: an existing idol in no league — default = she
+picks a league and replaces its lowest-rated idol. Not started.
+
 
 Plan `docs/superpowers/plans/2026-12-01-sabung-deck.md` Tasks 1–9 done, commits 0f1fa64..808777b on main (one per
 task; spec + plan committed with Task 1). Gate: `pnpm --filter @sabung/gwent test` 77 pass + 1 skipped (BALANCE),
