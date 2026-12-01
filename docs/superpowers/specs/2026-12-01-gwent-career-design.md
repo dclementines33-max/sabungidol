@@ -58,7 +58,8 @@ Anti-goals (a failure even if it "works")
   ratings, the CURRENT season's league rosters (12 leagues; The Idols is picked at season start as usual), season
   settings (BoN, tuning, competitions on/off) and league names/branding. Photos are read from the normal database's
   photo folder (no copy). The career starts at its own Season 1 (draft).
-- **The player's idol**: an existing idol (she keeps her league) OR a custom idol made in a form (name, group or
+- **The player's idol**: an existing idol (she keeps her league; one in no league picks a league and replaces its
+  lowest-rated idol — user, 2026-12-01) OR a custom idol made in a form (name, group or
   soloist, position, nationality, rating 45–98, photo) — the user picks a league and she replaces that league's
   lowest-rated idol, who becomes a reserve (career world only). The player idol id is stored in the career database.
 - **New career** = wipe the career database only after a typed confirmation (Danger Zone pattern, never automatic).
@@ -189,6 +190,11 @@ won (03, why it was won, cards left), Series result (04), Cards & terms (09, ref
 Mockup faction names (Crimson House…) are outdated: use §6.3 names. Motion (10): play-card arc + gold ring, Fanchant
 wave, Dispatch flash + EXPOSED stamp, incident smoke/feedback, AI think + PASS slam, game won LED strobe + lightstick,
 series won gold burst (reuse the Grand Final celebration). Reduced motion: short fades only.
+
+### 7.1 Practice match (user, 2026-12-01)
+
+A panel to test the game without a season or a set match: pick your faction + leader, the AI's faction + leader, AI
+level and Bo3/4/5/7, then play on the normal board. Nothing is saved. Built first in Phase 3, right after the board.
 
 ## 8. Code layout
 

@@ -41,10 +41,12 @@ page drives the gate; Phase 3 builds the real screens on these APIs.
 5. A full backup made in the career world and restored into a fresh career database — the player idol, decks and Gwent
    round scores come back. Test: Task 2.
 
-## Open question for the user (default used until he answers)
+## Decided by the user (2026-12-01)
 
-An EXISTING idol who is in no league (inactive / reserve): spec §5 says an existing idol keeps her league. Default in
-this plan: she must also pick a league and replaces its lowest-rated idol, exactly like a custom idol.
+- An EXISTING idol who is in no league (inactive / reserve) picks a league and replaces its lowest-rated idol, exactly
+  like a custom idol. Execution: Native (superpowers:executing-plans).
+- A Practice match panel (free factions, leaders, AI level, Bo3/4/5/7, nothing saved, no season needed) is Phase 3's
+  FIRST task, right after the board exists — not part of Phase 2 (it needs the board to be playable).
 
 ---
 
