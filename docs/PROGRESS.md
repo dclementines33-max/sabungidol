@@ -9,7 +9,7 @@ file only when the task touches it. Keep this file current: update it at the end
 - The user writes Indonesian; answer in Indonesian. Plan a phase, wait for approval, then build step by
   step; the user said "run several steps in a row, efficiently" â€” stop only for real decisions.
 
-## ▶ SABUNG DECK PHASE 2 BUILT (2026-12-02) — WAITING FOR THE USER (gate approval). Phase 3 not started.
+## ▶ SABUNG DECK PHASE 2 DONE — GATE APPROVED (2026-12-02). NEXT: the Phase 3 plan (board + Practice match first)
 
 Plan `docs/superpowers/plans/2026-12-01-sabung-deck-phase2.md` Tasks 1–6 done, commits f53d783..9d92d26 on main.
 Gate: `pnpm test` all green (web 155, db 65, gwent 78 + 1 skip, engine 193 unchanged, ui 184, shared 38, api 4),
