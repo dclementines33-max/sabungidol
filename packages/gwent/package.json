@@ -1,0 +1,19 @@
+{
+  "name": "@sabung/gwent",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": "./src/index.ts",
+  "scripts": {
+    "test": "vitest run --passWithNoTests --testTimeout=30000",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@sabung/engine": "workspace:*",
+    "@sabung/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "fast-check": "^4.10.2"
+  }
+}
