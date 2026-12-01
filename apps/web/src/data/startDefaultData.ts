@@ -5,12 +5,18 @@ import { IDOLS_QUERY } from "./IdolDataProvider";
 import { notify } from "./notices";
 import { queryClient } from "./queryClient";
 import { SEASON_QUERY } from "./seasonQuery";
+import { currentWorld } from "./world";
 
 let started = false;
 
 export function startDefaultData(): void {
   if (started || typeof Worker === "undefined") return;
   started = true;
+  if (currentWorld() === "career") { // spec §5: a career starts from a copy of the normal world; no cloud sync there
+    remindBackup();
+    checkIntegrityOnStart();
+    return;
+  }
   engine().loadDefaultData().then((result) => {
     if (result) {
       // The Worker already wrote this to event_log (it is the "loaded" marker), so only show it.

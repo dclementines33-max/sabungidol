@@ -31,7 +31,7 @@ import { loadDefaultData } from "./loadDefaultData";
 import { readPhotoFile, removePhotoFiles, storePhotoFiles } from "./photoFiles";
 import { sha256, syncNow } from "./cloudSync";
 import { type PhotoSizes, bestStored } from "./photoSizes";
-import { type StorageKind, storageFor } from "./storageChoice";
+import { CAREER_DATABASE, type StorageKind, storageFor } from "./storageChoice";
 
 export type Progress = { phase: "simulating" | "saving"; done: number; total: number };
 export type SampleRun = { matches: number; inserted: number; simulateMs: number; saveMs: number; storage: StorageKind };
@@ -226,7 +226,7 @@ const api = {
   },
 
   // Photos (PRD §10.3, §12): files in OPFS, a record in the photos table; returns the photo id.
-  cloudSync: async () => syncNow(await open(), DATABASE),
+  cloudSync: async () => (DATABASE === CAREER_DATABASE ? { pulled: 0 } : syncNow(await open(), DATABASE)), // spec §5: off in the Career world
   savePhoto: async (image: Blob): Promise<string> => {
     const db = await open();
     return (await keepPhoto(db, image)).id;

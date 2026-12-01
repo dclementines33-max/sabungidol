@@ -4,6 +4,7 @@
 export type StorageKind = "opfs" | "indexeddb";
 
 export const MAIN_DATABASE = "sabung-idol"; // the app's own data; Fase 1 checks use separate names
+export const CAREER_DATABASE = "sabung-career"; // the Career world (spec §5): its own database, never mixed with the main one
 
 // Safari / WebKit: has OPFS sync handles but caps how many can be open (~252), fewer than PGlite's
 // opfs-ahp pool needs, so the first query fails (seen in the WebKit e2e, Fase 3 step 9). Chrome, Edge

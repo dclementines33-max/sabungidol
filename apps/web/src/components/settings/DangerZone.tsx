@@ -9,7 +9,7 @@ import { requestWipe } from "../../data/databaseReset";
 import { engine } from "../../data/engineClient";
 import { notify } from "../../data/notices";
 import { queryClient } from "../../data/queryClient";
-import { MAIN_DATABASE } from "../../data/storageChoice";
+import { currentDatabase } from "../../data/world";
 import { SECTION, refreshSeason } from "./settingsShared";
 
 export function DangerZone({ season }: { season: SeasonRow }) {
@@ -28,7 +28,7 @@ export function DangerZone({ season }: { season: SeasonRow }) {
   };
   const wipe = async () => {
     await engine().saveSnapshot("delete all data"); // kept: snapshots live outside the database folder
-    await requestWipe(await navigator.storage.getDirectory(), MAIN_DATABASE);
+    await requestWipe(await navigator.storage.getDirectory(), currentDatabase()); // in the Career world = New career
     location.reload();
   };
   return (

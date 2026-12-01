@@ -3,7 +3,7 @@
 // OPFS database (found in Fase 1 step 10 — a second one fails on its first query).
 import * as Comlink from "comlink";
 import { notify } from "./notices";
-import { MAIN_DATABASE } from "./storageChoice";
+import { currentDatabase } from "./world";
 import type { WorkerApi } from "./worker";
 
 const workers = new Map<string, Comlink.Remote<WorkerApi>>();
@@ -11,7 +11,7 @@ const workers = new Map<string, Comlink.Remote<WorkerApi>>();
 export const WORKER_CRASH_MESSAGE =
   "The simulation engine stopped suddenly. Saved matches are safe; reload the page to carry on.";
 
-export function engine(database = MAIN_DATABASE): Comlink.Remote<WorkerApi> {
+export function engine(database = currentDatabase()): Comlink.Remote<WorkerApi> {
   if (!workers.has(database)) {
     const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module", name: database });
     // PRD §14.2: a crashed Worker stops at its last finished transaction; tell the user, start fresh next time.

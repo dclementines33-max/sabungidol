@@ -6,7 +6,8 @@ import { engine } from "./engineClient";
 import { notify, useNotices } from "./notices";
 import { askPersistentStorage } from "./persistentStorage";
 import { offerResetIfNeverOpened } from "./resetOffer";
-import { MAIN_DATABASE, SLOW_STORAGE_NOTICE } from "./storageChoice";
+import { SLOW_STORAGE_NOTICE } from "./storageChoice";
+import { currentDatabase } from "./world";
 
 export const STORAGE_REFUSED =
   "The browser hasn't allowed persistent storage, so data may be cleared when space runs low. Back up regularly.";
@@ -30,7 +31,7 @@ export function startNotifications(): void {
       console.error("Notification history not loaded from event_log", error, error?.cause);
       const notice = databaseErrorNotice(error);
       notify(notice);
-      if (notice.code === "E-DB-001") offerResetIfNeverOpened(MAIN_DATABASE).catch(() => {});
+      if (notice.code === "E-DB-001") offerResetIfNeverOpened(currentDatabase()).catch(() => {});
     });
     engine().storage().then((kind) => {
       if (kind === "indexeddb") notify({ level: "warning", code: "W-STORAGE-002", message: SLOW_STORAGE_NOTICE }, { oncePerDay: true });
