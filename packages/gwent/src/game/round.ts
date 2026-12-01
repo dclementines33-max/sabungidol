@@ -1,0 +1,49 @@
+// Round end: who won the game, the tie rule (spec §6.1.5), boards to discard, series end or next round.
+import { matchRng, seriesState } from "@sabung/engine";
+import type { GameState, Side } from "../types";
+import { scoreOf } from "./score";
+import { log, ROWS } from "./state";
+
+function tieWinner(s: GameState): Side {
+  const sm = (["A", "B"] as Side[]).filter((side) => s.sides[side].faction === "sm");
+  if (sm.length === 1) {
+    log(s, { kind: "tieSM", side: sm[0] });
+    return sm[0];
+  }
+  const winner: Side = matchRng(s.seed, "tie", s.round).next() < 0.5 ? "A" : "B";
+  log(s, { kind: "tieFlip", side: winner });
+  return winner;
+}
+
+function clearBoards(s: GameState) {
+  for (const side of ["A", "B"] as Side[]) {
+    const sd = s.sides[side];
+    for (const row of ROWS) {
+      for (const c of sd.board[row]) sd.discard.push(c.standIn ? { kind: "special", id: c.id, special: "standIn" } : c);
+      sd.board[row] = [];
+      sd.horns[row] = false;
+    }
+    sd.discard.push(...sd.field);
+    sd.field = [];
+  }
+  s.incidents = [];
+}
+
+export function endRound(s: GameState) {
+  const { A, B } = scoreOf(s);
+  s.roundScores.push({ A: A.total, B: B.total });
+  const winner: Side = A.total === B.total ? tieWinner(s) : A.total > B.total ? "A" : "B";
+  s.games.push(winner);
+  log(s, { kind: "gameWon", side: winner, detail: { A: A.total, B: B.total } });
+  clearBoards(s);
+  const { result } = seriesState(s.bestOf, s.games);
+  if (result) {
+    s.result = result;
+    s.phase = "over";
+    log(s, { kind: "seriesOver", detail: { result } });
+    return;
+  }
+  s.round++;
+  s.sides.A.passed = s.sides.B.passed = false;
+  s.turn = winner;
+}

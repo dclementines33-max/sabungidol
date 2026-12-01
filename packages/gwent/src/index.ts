@@ -6,3 +6,8 @@ export * from "./data/sabungConfig";
 export * from "./deck/validate";
 export * from "./deck/aiDeck";
 export * from "./ai/level";
+export * from "./game/series";
+export * from "./game/apply";
+export * from "./game/legal";
+export * from "./game/score";
+export { GwentError } from "./game/state";
