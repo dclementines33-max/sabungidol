@@ -2,7 +2,7 @@
 // the season from the saved results and plays only what the target allows, in chunks so progress
 // shows and Pause works; each round is saved in its own transaction (PRD §13); matches whose pairing
 // changed after a manual result are removed.
-import { type Db, type SeasonRow, currentSeason, listSeasons, deleteMatches, leagueRosters, listIdols, listSeasonMatches, mostMetPairs, saveMatches } from "@sabung/db";
+import { type Db, type SeasonRow, currentSeason, getCareer, listSeasons, deleteMatches, leagueRosters, listIdols, listSeasonMatches, mostMetPairs, saveMatches } from "@sabung/db";
 import { type MatchRef, type SeasonInput, type SimMatch, computeStandings, runSeason, seasonScores, seasonTop, simHighlights } from "@sabung/engine";
 import { bracketSkeleton } from "./bracketSkeleton";
 import { D1_LEAGUES, D2_LEAGUES, SEASON_COMPETITIONS, type StageCode, competitionKeyOf, drawArenas, isGrandFinal, readSeasonConfig } from "@sabung/shared";
@@ -76,6 +76,12 @@ export function allows(target: PlayTarget, frontier: MatchRef[]): (m: MatchRef) 
   }
 }
 
+// Spec §5.1: in the career world bulk play leaves the player's own matches for Gwent; Simulate (target "ids") may play them.
+export function skipsPlayer(allowed: (m: MatchRef) => boolean, target: PlayTarget, playerId: string | null): (m: MatchRef) => boolean {
+  if (!playerId || target.kind === "ids") return allowed;
+  return (m) => m.idolA !== playerId && m.idolB !== playerId && allowed(m);
+}
+
 // `arenas` = the arena pool the user left on (Marble Race panel): every match saved gets its arena(s) from it.
 export async function playSeason(db: Db, target: PlayTarget, onProgress: (p: PlayProgress) => void, arenas: string[] = []) {
   pauseRequested = false;
@@ -83,7 +89,7 @@ export async function playSeason(db: Db, target: PlayTarget, onProgress: (p: Pla
   let saved: SimMatch[] = await listSeasonMatches(db, input.seasonId); // fresh: playSeason extends it as it saves
   const before = runSeason({ ...input, saved, target: () => false }); // also the "before" of the Simulation Timeline
   const frontier = before.pending;
-  const allowed = allows(target, frontier);
+  const allowed = skipsPlayer(allows(target, frontier), target, (await getCareer(db))?.playerIdolId ?? null); // no career row = the normal world
   const estimate = target.kind === "all" ? 5600 : target.kind === "ids" ? target.ids.length : frontier.filter(allowed).length;
   let added = 0;
   let removed = 0;

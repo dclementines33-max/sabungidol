@@ -1,7 +1,9 @@
 // The Sabung Deck career world (spec §5, §9), Worker side: the normal world's setup to copy, starting a career from it
 // with the player's idol, and where the career stands. The normal database is only ever read here.
-import { type BackupTables, type Db, addIdols, createCareer, currentSeason, getCareer, importBackup, leagueRosters, listIdols, logEvent, readBackupTables, replaceInRoster } from "@sabung/db";
+import { type BackupTables, type Db, addIdols, createCareer, currentSeason, getCareer, importBackup, leagueRosters, listIdols, logEvent, readBackupTables, replaceInRoster, saveGwentRounds, saveLiveSeries } from "@sabung/db";
+import type { Side } from "@sabung/engine";
 import { D1_LEAGUES, D2_LEAGUES, ulid } from "@sabung/shared";
+import { acceptMatch, matchPreview } from "./singleMatch";
 
 export type PlayerChoice =
   | { kind: "existing"; idolId: string; league?: string }
@@ -64,4 +66,27 @@ export async function careerState(db: Db) {
   const season = await currentSeason(db);
   const league = season ? leagueOf(await leagueRosters(db, season.id), idol.id) : null;
   return { started: true as const, player: { id: idol.id, name: idol.name, custom: career.custom, league }, decks: career.decks, live: career.live };
+}
+
+// A Gwent series as played, one entry per round in match orientation (A = the match's idolA).
+export type RoundResult = { A: number; B: number; winner: Side };
+
+// One game per round. A tied round keeps the winner the tie rule chose (SM or the flip); otherwise the higher score wins.
+export function gamesFromRounds(rounds: RoundResult[]): Side[] {
+  return rounds.map((r, i) => {
+    if (r.A !== r.B && (r.A > r.B ? "A" : "B") !== r.winner) throw new Error(`Round ${i + 1}: the winner does not match the scores`);
+    return r.winner;
+  });
+}
+
+// Saves the player's match as played in Gwent: the result (method gwent), its round scores, and clears the live series.
+// shortcut: three writes, not one transaction; a crash between them leaves the result without its round scores.
+export async function acceptGwent(db: Db, matchId: string, rounds: RoundResult[]) {
+  const career = await getCareer(db);
+  const { idolA, idolB } = await matchPreview(db, matchId);
+  if (!career || (idolA !== career.playerIdolId && idolB !== career.playerIdolId)) throw new Error("Only your idol's matches are played as Gwent");
+  const result = await acceptMatch(db, matchId, gamesFromRounds(rounds), "gwent");
+  await saveGwentRounds(db, matchId, (await currentSeason(db))!.id, rounds.map(({ A, B }) => ({ A, B })));
+  await saveLiveSeries(db, null);
+  return result;
 }

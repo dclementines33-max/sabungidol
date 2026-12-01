@@ -43,7 +43,7 @@ export async function matchPreview(db: Db, id: string) {
 
 
 // `arenas` = what the match dialog drew (one, or one per game for a grand final; extra ones beyond the games are cut).
-export async function acceptMatch(db: Db, id: string, games: Side[], method: "sim" | "manual" | "wheel" | "marble", arenas: string[] = []) {
+export async function acceptMatch(db: Db, id: string, games: Side[], method: "sim" | "manual" | "wheel" | "marble" | "gwent", arenas: string[] = []) {
   const { seasonId, match, bestOf } = await playable(db, id);
   const state = seriesState(bestOf, games);
   // The series must end exactly on the last game, with only A/B games.
