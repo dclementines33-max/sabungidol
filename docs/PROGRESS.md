@@ -9,7 +9,34 @@ file only when the task touches it. Keep this file current: update it at the end
 - The user writes Indonesian; answer in Indonesian. Plan a phase, wait for approval, then build step by
   step; the user said "run several steps in a row, efficiently" â€” stop only for real decisions.
 
-## ▶ SABUNG DECK PHASE 1 DONE — GATE APPROVED (2026-12-01). PHASE 2 PLAN WRITTEN, waiting for user review
+## ▶ SABUNG DECK PHASE 2 BUILT (2026-12-02) — WAITING FOR THE USER (gate approval). Phase 3 not started.
+
+Plan `docs/superpowers/plans/2026-12-01-sabung-deck-phase2.md` Tasks 1–6 done, commits f53d783..9d92d26 on main.
+Gate: `pnpm test` all green (web 155, db 65, gwent 78 + 1 skip, engine 193 unchanged, ui 184, shared 38, api 4),
+`pnpm typecheck` 7/7, full e2e 59 passed / 3 skipped / 0 failed (incl. `apps/web/e2e/career.e2e.ts`), main bundle
+206.1 KB vs 205.6 KB before Phase 2 (+0.5 KB: world switch + the dev route; already over the 180 budget before).
+Check page (not in the menu): `/dev/career` — switch worlds, start a career, Simulate / test Gwent result, fingerprint.
+NEXT: the user approves the gate → write the Phase 3 plan (FIRST the board + a Practice match panel, user 2026-12-01).
+
+Career world map:
+- `data/world.ts` (World, `currentWorld`, `currentDatabase`, `switchWorld` = localStorage "sabung-world" + reload);
+  `storageChoice.ts` `CAREER_DATABASE = "sabung-career"`; `engine()` defaults to the current world's database.
+- Career start = `careerSource` (normal Worker: "base" backup tables of its current season) → `startCareer` (career
+  Worker: import with a fresh seed, player idol, `createCareer`); `data/careerWorld.ts`, dispatcher `data/careerCall.ts`
+  (worker.ts has ONE line `career(call)`), typed page handle `data/careerClient.ts` `career(call, database?)`.
+- db: `career` row (player idol, custom flag, decks per faction, live series) + `gwent_rounds` (per-round scores,
+  match orientation, cascade on match delete), migration 0006; both only in FULL backups; Replace of a full backup
+  clears every table, even ones an older file lacks.
+- `seasonRunner.skipsPlayer`: bulk play never plays the player's matches; target "ids" (Simulate) may. Normal world has
+  no career row → unchanged. `acceptGwent(matchId, rounds)` = method "gwent" + rounds + live cleared.
+- Photos: `photoFiles.photoHomes` — the career reads its own folder, then `sabung-idol-photos` (never copied); backups
+  and the integrity check read through it; orphans only in the own folder.
+- In the career world: no default data, no Season 1 of its own, no cloud sync; Danger Zone "DELETE ALL" = New career.
+Easy to break: a reload in the FIRST seconds of creating a database (fresh install or a new career database) breaks
+PGlite's OPFS pool — the app offers "Restart database…". Tests must wait for the "<db>.ready" OPFS mark with
+`expect.poll(page.evaluate(...))` — `waitForFunction` with an async predicate resolves at once (Promise is truthy).
+
+## ▶ SABUNG DECK PHASE 1 DONE — GATE APPROVED (2026-12-01). Phase 2 plan approved + built (see above)
 
 Phase 2 plan: `docs/superpowers/plans/2026-12-01-sabung-deck-phase2.md` (6 tasks: world → database name, career +
 gwent_rounds tables, photos read from the normal folder, start a career from the "base" backup tables, player matches
