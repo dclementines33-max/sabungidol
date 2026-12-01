@@ -22,6 +22,7 @@ import { telemetryOf } from "./telemetryWorker";
 import { overview } from "./overviewWorker";
 import { groupMatchupsOf, hallOfShameOf } from "./shameWorker";
 import { type ArenaRead, arenaRead } from "./arenaWorker";
+import { type CareerCall, careerCall } from "./careerCall";
 import { awardHistory, careerTable, titlesByComp, champions, headToHead, records, idolProfile, matchPage, seasonList } from "./wikiWorker";
 import { type PlayProgress, type PlayTarget, cupView, leagueView, playSeason, requestPause, seasonOverview } from "./seasonRunner";
 import { markOpened, resetIfRequested, wipeIfRequested } from "./databaseReset";
@@ -61,9 +62,7 @@ const api = {
   // Notification history (PRD §14.1).
   logEvent: async (event: NewEvent, options?: { oncePerDay?: boolean }) => logEvent(await open(), event, options),
   listEvents: async (limit?: number) => listEvents(await open(), limit),
-
   matchCount: async (): Promise<number> => countMatches(await open()),
-
   // Idols and groups (PRD §3, §8).
   listIdols: async () => listIdols(await open()), listGroups: async () => listGroups(await open()),
   setGroupLogo: async (groupId: string, logoId: string | null) => setGroupLogo(await open(), groupId, logoId),
@@ -226,6 +225,7 @@ const api = {
   },
 
   // Photos (PRD §10.3, §12): files in OPFS, a record in the photos table; returns the photo id.
+  career: async <C extends CareerCall>(call: C) => careerCall(await open(), DATABASE, call, async (image) => keepPhoto(await open(), image)), // Sabung Deck career world
   cloudSync: async () => (DATABASE === CAREER_DATABASE ? { pulled: 0 } : syncNow(await open(), DATABASE)), // spec §5: off in the Career world
   savePhoto: async (image: Blob): Promise<string> => {
     const db = await open();
