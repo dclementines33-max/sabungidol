@@ -2,7 +2,7 @@
 // apply an import, keep the 3 latest automatic snapshots, and know when the last backup was made.
 import { type Db, type ImportMode, bundledMigrations, eventLog, importBackup, lastEventAt, readBackupTables } from "@sabung/db";
 import { type BackupSection, SECTION_LABELS } from "@sabung/shared";
-import { writeFile } from "../photoFiles";
+import { photoHomes, writeFile } from "../photoFiles";
 import { withoutOriginals } from "./cloudPhotos";
 import { type PhotoFiles, readSabung, writeSabung } from "./sabungFile";
 
@@ -13,9 +13,10 @@ const root = () => navigator.storage.getDirectory();
 
 async function readPhotos(database: string, photoIds: string[]): Promise<PhotoFiles> {
   const files: PhotoFiles = {};
-  const base = await (await root()).getDirectoryHandle(`${database}-photos`, { create: true });
+  const bases = await Promise.all(photoHomes(database).map(async (home) => (await root()).getDirectoryHandle(`${home}-photos`, { create: true })));
   for (const id of photoIds) {
-    const dir = await base.getDirectoryHandle(id).catch(() => null);
+    let dir: FileSystemDirectoryHandle | null = null;
+    for (const base of bases) if ((dir = await base.getDirectoryHandle(id).catch(() => null))) break; // a career's photos may be the normal world's
     if (!dir) continue; // a record without files: the integrity check reports it
     for await (const [name, handle] of dir.entries()) {
       if (handle.kind === "file") files[`${id}/${name}`] = new Uint8Array(await (await (handle as FileSystemFileHandle).getFile()).arrayBuffer());

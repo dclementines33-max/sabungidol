@@ -1,6 +1,7 @@
 // Integrity check in the Worker (PRD §14.2): the database's own list plus the photo files in OPFS,
 // and the one-button fixes. Only safe fixes run here; the others open the screen that fixes them.
 import { type Db, type Issue, type IssueFix, checkIntegrity, forgetPhotos, photos, removeOrphanMatches } from "@sabung/db";
+import { photoHomes } from "./photoFiles";
 
 async function photoFolders(database: string) {
   const base = await (await navigator.storage.getDirectory()).getDirectoryHandle(`${database}-photos`, { create: true });
@@ -17,6 +18,12 @@ async function photoFolders(database: string) {
 async function photoState(db: Db, database: string) {
   const records = (await db.select({ id: photos.id }).from(photos)).map((r) => r.id);
   const { base, all, withFiles } = await photoFolders(database);
+  // The career also reads the normal world's photo folder: a record found there is not missing. Orphans are only looked
+  // for in the database's OWN folder — never the normal world's.
+  for (const home of photoHomes(database).slice(1)) {
+    if (records.every((id) => withFiles.has(id))) break;
+    for (const id of (await photoFolders(home)).withFiles) withFiles.add(id);
+  }
   const known = new Set(records);
   return { base, missing: records.filter((id) => !withFiles.has(id)), orphans: all.filter((id) => !known.has(id)) };
 }

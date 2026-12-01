@@ -3,6 +3,11 @@
 // Writes use sync access handles, which every OPFS browser supports inside a Worker.
 import { ulid } from "@sabung/shared";
 import { type PhotoSizes, type StoredFile, fitWithin, sizesToMake } from "./photoSizes";
+import { CAREER_DATABASE, MAIN_DATABASE } from "./storageChoice";
+
+// Where a database's photo files are read from, in order (spec §5): the career reads the normal world's photos instead of
+// copying them; its own new photos (a custom idol) go to its own folder, which is looked at first.
+export const photoHomes = (database: string): string[] => (database === CAREER_DATABASE ? [CAREER_DATABASE, MAIN_DATABASE] : [database]);
 
 const folder = async (database: string, photoId: string, create: boolean) => {
   const root = await navigator.storage.getDirectory();
@@ -55,7 +60,14 @@ export async function storePhotoFiles(database: string, image: Blob) {
 }
 
 export async function readPhotoFile(database: string, photoId: string, file: StoredFile, sizes: PhotoSizes): Promise<Blob> {
-  const data = await (await (await folder(database, photoId, false)).getFileHandle(file)).getFile();
+  let data: File | null = null;
+  let missing: unknown;
+  const read = async (home: string) => (await (await folder(home, photoId, false)).getFileHandle(file)).getFile();
+  for (const home of photoHomes(database)) {
+    data = await read(home).catch((error) => { missing = error; return null; });
+    if (data) break;
+  }
+  if (!data) throw missing;
   return new Blob([data], { type: file === "orig" ? (sizes.orig?.type ?? "image/webp") : "image/webp" });
 }
 
