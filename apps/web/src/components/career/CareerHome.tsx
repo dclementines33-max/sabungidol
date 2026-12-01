@@ -3,16 +3,17 @@
 import { classifyMatch } from "@sabung/shared";
 import { IdolPhoto, useIdolSource } from "@sabung/ui";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { career } from "../../data/careerClient";
+import { CAREER_STATE, career } from "../../data/careerClient";
 import { engine } from "../../data/engineClient";
 import { queryClient } from "../../data/queryClient";
 import { useCurrentSeason } from "../../data/seasonQuery";
-
-export const CAREER_STATE = ["career-state"] as const;
+import { PlayMatchDialog } from "../play/PlayMatchDialog";
 
 export function CareerHome() {
   const source = useIdolSource();
+  const [open, setOpen] = useState<string | null>(null);
   const season = useCurrentSeason();
   const { data: state } = useQuery({ queryKey: CAREER_STATE, queryFn: () => career({ kind: "state" }) }, queryClient);
   const { data: pending = [] } = useQuery({ queryKey: ["career-pending"], queryFn: async () => (await engine().seasonOverview()).pending, enabled: season?.status === "live", staleTime: 0 }, queryClient);
@@ -49,7 +50,8 @@ export function CareerHome() {
         {mine.length === 0 && <p className="m-0 text-text-secondary">No match of hers is waiting right now.</p>}
         <ul className="m-0 list-none space-y-2 p-0">
           {mine.map((m) => (
-            <li key={m.id}>
+            <li key={m.id} className="flex flex-wrap items-center gap-3">
+              <button type="button" onClick={() => setOpen(m.id)} className="chip cursor-pointer bg-accent py-1 text-on-accent focus-visible:outline-2 focus-visible:outline-accent-bright"><span>Play</span></button>
               <Link to="/play/$comp" params={{ comp: m.comp }} className="hover:text-accent-bright">
                 {m.comp} · {m.round} · vs {source.idol(m.idolA === me.id ? m.idolB : m.idolA)?.name ?? "?"}
               </Link>
@@ -57,6 +59,7 @@ export function CareerHome() {
           ))}
         </ul>
       </section>
+      <PlayMatchDialog matchId={open} onClose={() => setOpen(null)} />
       <p className="m-0 text-sm text-text-secondary">
         Want to start over? <Link to="/studio/settings" search={{ s: "danger" }} className="underline">New career in Settings › Danger Zone</Link> (typed confirmation).
       </p>

@@ -7,9 +7,10 @@ vi.stubGlobal("Worker", class {}); // the season hooks only run where a Worker c
 const switchWorld = vi.fn();
 vi.mock("../../data/world", () => ({ currentWorld: () => "career", switchWorld: (w: string) => switchWorld(w) }));
 let state: unknown = { started: false, player: null, decks: {}, live: null };
-vi.mock("../../data/careerClient", () => ({ career: async () => state }));
+vi.mock("../../data/careerClient", () => ({ career: async () => state, CAREER_STATE: ["career-state"] }));
 vi.mock("../../data/engineClient", () => ({ engine: () => ({ seasonOverview: async () => ({ pending: [{ id: "S01-D1A-LG-MD01-M01", comp: "D1A", round: "MD01", idolA: "me", idolB: "x" }] }), currentSeason: async () => ({ id: "S01", name: "Season 1", status: "live" }) }) }));
 vi.mock("@tanstack/react-router", () => ({ Link: ({ to, params, children }: { to: string; params?: { comp: string }; children: React.ReactNode }) => <a href={params ? to.replace("$comp", params.comp) : to}>{children}</a> }));
+vi.mock("../play/PlayMatchDialog", () => ({ PlayMatchDialog: () => null }));
 vi.mock("@sabung/ui", () => ({ IdolPhoto: () => null, useIdolSource: () => ({ idol: (id: string) => ({ name: id === "x" ? "Winter" : id }) }) }));
 
 const { WorldSwitch } = await import("./WorldSwitch");

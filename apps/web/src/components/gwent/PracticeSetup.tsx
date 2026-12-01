@@ -38,7 +38,7 @@ export function PracticeSetup() {
     const seed = `practice-${Date.now()}`;
     const side = (f: Faction, lv: AiLevel, leaderId: string, tag: string) => {
       const d = buildAiDeck(pool, f, lv, `${seed}|${tag}`);
-      return { faction: f, leader: leaders(f).find((l) => l.id === leaderId) ?? d.leader, deck: d.cards };
+      return { faction: f, leader: leaders(f).find((l) => l.id === leaderId) ?? d.leader, deck: d.cards.map((c) => ({ ...c, id: `${tag}:${c.id}` })) }; // both decks may share a card: ids per side
     };
     const A = side(mine, "expert", myLeader, "you");
     const B = side(rival, level, rivalLeader, "ai");
