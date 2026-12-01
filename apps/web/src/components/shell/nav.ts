@@ -72,6 +72,7 @@ export function panelFor(pathname: string): NavItem | undefined {
   if (path === "/dev/photos") return { label: "Photo Test", to: path, icon: Gauge, phase: 2 };
   if (path === "/dev/data") return { label: "Fill Database", to: path, icon: Gauge, phase: 2 };
   if (path === "/career/start") return { label: "New Career", to: path, icon: Cards, phase: 3 }; // Sabung Deck, not in the menu
+  if (path === "/career/deck") return { label: "Your Decks", to: path, icon: Cards, phase: 3 };
   if (path === "/dev/icons") return { label: "Icon Kit", to: path, icon: Gauge, phase: 2 };
   return ALL.find((item) => item.to === path);
 }

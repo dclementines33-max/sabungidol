@@ -60,6 +60,7 @@ export function CareerHome() {
         </ul>
       </section>
       <PlayMatchDialog matchId={open} onClose={() => setOpen(null)} />
+      <Link to="/career/deck" className="chip bg-stage-hi py-2 text-text-primary"><span>Your decks</span></Link>
       <p className="m-0 text-sm text-text-secondary">
         Want to start over? <Link to="/studio/settings" search={{ s: "danger" }} className="underline">New career in Settings › Danger Zone</Link> (typed confirmation).
       </p>
