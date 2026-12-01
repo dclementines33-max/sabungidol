@@ -221,6 +221,9 @@ importers:
       '@sabung/engine':
         specifier: workspace:*
         version: link:../../packages/engine
+      '@sabung/gwent':
+        specifier: workspace:*
+        version: link:../../packages/gwent
       '@sabung/shared':
         specifier: workspace:*
         version: link:../../packages/shared
