@@ -1,0 +1,53 @@
+import { expect, test } from "vitest";
+import type { Faction, IdolIn } from "../types";
+import fixture from "../cards/fixtureIdols.json";
+import { buildCardPool } from "../cards/pool";
+import { deck, leaderCard, special, unit } from "../testCards";
+import { levelForRating } from "../ai/level";
+import { buildAiDeck, pickRandomFaction } from "./aiDeck";
+import { validateDeck } from "./validate";
+
+const pool = buildCardPool(fixture as IdolIn[]);
+const hybe = leaderCard("doubleRap", "hybe");
+const units22 = deck(22);
+
+test("problems text", () => {
+  expect(validateDeck(units22, null, "hybe").problems).toEqual(["Pick a leader"]);
+  expect(validateDeck(deck(21), hybe, "hybe").problems).toEqual(["Need at least 22 unit cards (you have 21)"]);
+  const elevenSpecials = [...Array(3)].map(() => special("fanchant")).concat([...Array(3)].map(() => special("dispatch")),
+    [...Array(3)].map(() => special("standIn")), [special("powerCut"), special("soundCheck")]);
+  expect(validateDeck([...units22, ...elevenSpecials], hybe, "hybe").problems).toEqual(["At most 10 special cards (you have 11)"]);
+  expect(validateDeck([...units22, unit("Karina", 10, ["dance"], { faction: "sm" })], hybe, "hybe").problems).toEqual(["Karina belongs to SM, not HYBE"]);
+  const fourHorns = [...Array(4)].map(() => special("fanchant"));
+  expect(validateDeck([...units22, ...fourHorns], hybe, "hybe").problems).toEqual(["Only 3 copies of Fanchant allowed"]);
+});
+
+test("neutral units count toward 22; a legal deck is ok", () => {
+  const mixed = [...deck(12), ...deck(10, "h").map((u) => ({ ...u, faction: "hybe" as const }))];
+  expect(validateDeck(mixed, hybe, "hybe")).toEqual({ ok: true, problems: [] });
+});
+
+const FACTIONS: Faction[] = ["idols", "hybe", "sm", "jyp", "yg"];
+const LEVELS = ["easy", "normal", "hard", "expert"] as const;
+const total = (cards: { kind: string }[]) => cards.reduce((s, c) => s + ("strength" in c ? (c.strength as number) : 0), 0);
+
+test("AI deck is always valid for all 5 factions × 4 levels; expert ≥ easy; seeded", () => {
+  for (const f of FACTIONS) {
+    for (const level of LEVELS) {
+      const d = buildAiDeck(pool, f, level, "s1");
+      expect(validateDeck(d.cards, d.leader, f).problems).toEqual([]);
+      expect(d.leader.faction).toBe(f);
+    }
+    expect(total(buildAiDeck(pool, f, "expert", "s1").cards)).toBeGreaterThanOrEqual(total(buildAiDeck(pool, f, "easy", "s1").cards));
+    expect(buildAiDeck(pool, f, "normal", "s2")).toEqual(buildAiDeck(pool, f, "normal", "s2"));
+  }
+});
+
+test("levelForRating boundaries", () => {
+  expect([74, 75, 84, 85, 91, 92].map(levelForRating)).toEqual(["easy", "normal", "normal", "hard", "hard", "expert"]);
+});
+
+test("random faction is one of the 5 and seeded", () => {
+  expect(FACTIONS).toContain(pickRandomFaction("x"));
+  expect(pickRandomFaction("x")).toBe(pickRandomFaction("x"));
+});
