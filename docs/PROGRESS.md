@@ -9,7 +9,23 @@ file only when the task touches it. Keep this file current: update it at the end
 - The user writes Indonesian; answer in Indonesian. Plan a phase, wait for approval, then build step by
   step; the user said "run several steps in a row, efficiently" â€” stop only for real decisions.
 
-## ▶ SABUNG DECK PHASE 3 PLAN WRITTEN (2026-12-02) — waiting for the user's review
+## ▶ SABUNG DECK PHASE 3 BUILT — PLAYABLE, VISUAL POLISH PENDING (2026-12-02). Waiting for the user.
+
+Plan `docs/superpowers/plans/2026-12-02-sabung-deck-phase3.md` Tasks 1–9 done (commits 0f7e8b3..), gate run: all unit
+tests + typecheck green, full e2e 60/3 skipped/1 flaky (wiki Season Progression axe — pre-existing IdolTelemetry.tsx:60
+scroll box without tabIndex, random idol). Main bundle 207.5 KB (Phase 2: 206.1). USER NOTICED (2026-12-02): the screens
+do NOT look like the mockups yet (structure matches, visuals much plainer) → a visual polish pass per screen, mockup
+beside screenshot, values through tokens — proposed, waiting for his go.
+Where things are: `apps/web/src/gwent/` (session store, careerSeries, preview, gwentText, specialPhoto, matchRounds,
+cardText) · `components/gwent/` (GwentDialog lazy holder, GwentStage, BoardRows, CardView, HandFan, CornerPanel,
+PlayPanel, Overlays, PracticeSetup, gwent.css motion) · `components/career/` (WorldSwitch in the header, CareerHome,
+PickIdol, BeforeMatch, DeckBuilder) · pages `/studio/deck` (Practice), `/career/start`, `/career/deck`; `/` = CareerHome in
+the Career world; `PlayMatchDialog` opens BeforeMatch for the player's match. `components/Choice.tsx` (moved, user).
+e2e: gwentPractice (Bo3 through the board, phone + reduced motion), careerGwent (start, play, reload → Resume, result
+saved, Simulate, decks, phone), career (Phase 2 gate). Easy to break: card ids are per side (a:/b:); the header's world
+switch reads localStorage only after hydration (prerendered shell); a finished career series saves itself.
+
+## ▶ SABUNG DECK PHASE 3 PLAN (2026-12-02)
 
 Plan: `docs/superpowers/plans/2026-12-02-sabung-deck-phase3.md` (10 tasks:
 helpers, session, board, overlays, PRACTICE MATCH (first playable, Studio → Sabung Deck), motion + phone, career home +
