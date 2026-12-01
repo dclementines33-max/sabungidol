@@ -1,12 +1,12 @@
 import fc from "fast-check";
 import { expect, test } from "vitest";
-import type { BestOf, GameState, Side } from "../types";
+import type { BestOf, Side } from "../types";
 import { unit } from "../testCards";
 import { apply } from "./apply";
 import { legalActions } from "./legal";
 import { scoreOf } from "./score";
 import { HAND_SIZE } from "./series";
-import { newGame, noMulligan, pass, playFirst, run } from "./testGame";
+import { newGame, noMulligan, pass, playFirst, randomGame, run } from "./testGame";
 
 const other = (s: Side): Side => (s === "A" ? "B" : "A");
 
@@ -105,18 +105,6 @@ test("Bo4 2–2 is a draw; a Bo4 that cannot draw is refused", () => {
   expect(s.result).toBe("D");
   expect(() => newGame({ bestOf: 4, allowDraw: false })).toThrow("Bo4 is only played where a draw is allowed");
 });
-
-// Plays random legal actions to the end; every one must be accepted.
-export function randomGame(start: GameState, pick: (n: number) => number): GameState {
-  let s = start;
-  for (let guard = 0; s.phase !== "over"; guard++) {
-    if (guard > 2000) throw new Error("game never ended");
-    const side: Side = s.phase === "mulligan" ? (s.sides.A.mulliganDone ? "B" : "A") : s.turn;
-    const acts = legalActions(s, side);
-    s = apply(s, acts[pick(acts.length)]);
-  }
-  return s;
-}
 
 test("legalActions never contains an action apply rejects (200 random games)", () => {
   fc.assert(

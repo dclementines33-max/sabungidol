@@ -1,6 +1,7 @@
 // A new series (= one Sabung match = one Gwent): shuffled decks, hands by series length, coin for the starter.
 import { matchRng, shuffle } from "@sabung/engine";
 import type { BestOf, Card, Faction, GameState, LeaderCard, SideState } from "../types";
+import { onSeriesStart } from "../effects/factions";
 import { draw, GwentError, log, rand } from "./state";
 
 export const HAND_SIZE: Record<BestOf, number> = { 3: 10, 4: 12, 5: 14, 7: 18 };
@@ -23,5 +24,6 @@ export function createSeries(setup: { seed: string; bestOf: BestOf; allowDraw: b
   draw(s, "B", HAND_SIZE[bestOf]);
   s.turn = rand(s) < 0.5 ? "A" : "B";
   log(s, { kind: "coin", side: s.turn });
+  onSeriesStart(s);
   return s;
 }

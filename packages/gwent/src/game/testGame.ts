@@ -2,6 +2,7 @@
 import type { Action, BestOf, Card, Faction, GameState, LeaderAbility, Side } from "../types";
 import { deck, leaderCard } from "../testCards";
 import { apply } from "./apply";
+import { legalActions } from "./legal";
 import { createSeries } from "./series";
 
 type SideSetup = { faction?: Faction; ability?: LeaderAbility; deck?: Card[] };
@@ -23,4 +24,16 @@ export const playFirst = (s: GameState, side: Side): Action => {
 // Put chosen cards straight into a hand (front), for effect tests.
 export function withHand(s: GameState, side: Side, cards: Card[]): GameState {
   return { ...s, sides: { ...s.sides, [side]: { ...s.sides[side], hand: [...cards, ...s.sides[side].hand] } } };
+}
+
+// Plays random legal actions to the end; every one must be accepted.
+export function randomGame(start: GameState, pick: (n: number) => number): GameState {
+  let s = start;
+  for (let guard = 0; s.phase !== "over"; guard++) {
+    if (guard > 2000) throw new Error("game never ended");
+    const side: Side = s.phase === "mulligan" ? (s.sides.A.mulliganDone ? "B" : "A") : s.turn;
+    const acts = legalActions(s, side);
+    s = apply(s, acts[pick(acts.length)]);
+  }
+  return s;
 }

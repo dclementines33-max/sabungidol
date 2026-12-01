@@ -2,6 +2,7 @@
 import type { Action, GameState, Side } from "../types";
 import { problemOf } from "./legal";
 import { endRound } from "./round";
+import { applyLeader } from "../effects/leaders";
 import { playSpecial } from "../effects/specials";
 import { playUnit } from "../effects/units";
 import { cloneState, GwentError, log, other, rand, takeCard } from "./state";
@@ -40,6 +41,9 @@ export function apply(state: GameState, a: Action): GameState {
     const card = takeCard(sd.hand, a.cardId);
     if (card.kind === "unit") playUnit(s, a.side, card, a.row ?? card.rows[0], a.targetId);
     else playSpecial(s, a.side, card, a.row, a.targetId);
+    nextTurn(s, a.side);
+  } else {
+    applyLeader(s, a);
     nextTurn(s, a.side);
   }
   return s;

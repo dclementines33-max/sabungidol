@@ -1,5 +1,6 @@
 // What a side may do now: problemOf() explains why an action is refused; legalActions() lists every allowed one.
 import type { Action, GameState, Row, Side, UnitCard } from "../types";
+import { leaderOptions, leaderProblem } from "../effects/leaders";
 import { specialOptions, specialProblem } from "../effects/specials";
 import { revivable } from "../effects/units";
 
@@ -17,7 +18,7 @@ export function problemOf(s: GameState, a: Action): string | null {
   if (s.phase !== "turn" || a.side !== s.turn) return "Not your turn";
   if (sd.passed) return "You passed this round";
   if (a.type === "pass") return null;
-  if (a.type === "leader") return "Leader abilities come later";
+  if (a.type === "leader") return leaderProblem(s, a);
   const card = sd.hand.find((c) => c.id === a.cardId);
   if (!card) return "That card is not in your hand";
   if (card.kind !== "unit") return specialProblem(s, a.side, card, a.row, a.targetId);
@@ -43,7 +44,7 @@ function candidates(s: GameState, side: Side): Action[] {
   }
   const plays = sd.hand.flatMap((c): Action[] =>
     c.kind === "unit" ? c.rows.flatMap((row: Row) => targetsOf(s, side, c).map((targetId) => ({ type: "play", side, cardId: c.id, row, targetId }))) : specialOptions(s, side, c).map((o) => ({ type: "play", side, cardId: c.id, ...o })));
-  return [...plays, { type: "pass", side }];
+  return [...plays, ...(sd.leaderUsed ? [] : leaderOptions(s, side)), { type: "pass", side }];
 }
 
 export const legalActions = (s: GameState, side: Side): Action[] => candidates(s, side).filter((a) => problemOf(s, a) === null);
