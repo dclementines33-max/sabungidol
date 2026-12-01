@@ -3,7 +3,7 @@ import { matchRng, seriesState } from "@sabung/engine";
 import type { GameState, Side } from "../types";
 import { keptUnit, onGameStart, onRoundWon } from "../effects/factions";
 import { scoreOf } from "./score";
-import { log, ROWS } from "./state";
+import { draw, log, ROWS } from "./state";
 
 function tieWinner(s: GameState): Side {
   const sm = (["A", "B"] as Side[]).filter((side) => s.sides[side].faction === "sm");
@@ -49,5 +49,7 @@ export function endRound(s: GameState) {
   s.round++;
   s.sides.A.passed = s.sides.B.passed = false;
   s.turn = winner;
+  // Rule change (user, 2026-12-01): each new game both sides draw 1, so long series do not end in empty 0–0 games.
+  for (const side of ["A", "B"] as Side[]) log(s, { kind: "gameDraw", side, detail: { gained: draw(s, side, 1).map((c) => c.id) } });
   onGameStart(s);
 }

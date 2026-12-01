@@ -36,7 +36,7 @@ test("first starter is a coin by seed", () => {
   expect(starters).toEqual(new Set(["A", "B"]));
 });
 
-test("turns alternate; a pass locks the side out; the other plays alone; both passed ends the round", () => {
+test("turns alternate; a pass locks the side out; the other plays alone; both passed ends the round; both draw 1 for the next game", () => {
   let s = noMulligan(newGame());
   const first = s.turn, second = other(first);
   s = run(s, playFirst(s, first));
@@ -53,7 +53,7 @@ test("turns alternate; a pass locks the side out; the other plays alone; both pa
   expect(s.turn).toBe(first); // round winner starts
   expect(s.sides[first].board.vocal.length + s.sides[first].board.dance.length + s.sides[first].board.rap.length).toBe(0);
   expect(s.sides[first].discard).toHaveLength(2);
-  expect(s.sides[second].hand).toHaveLength(handBefore); // no draws between rounds
+  expect(s.sides[second].hand).toHaveLength(handBefore + 1); // each new game: both draw 1 (user, 2026-12-01)
   expect(s.sides.A.passed || s.sides.B.passed).toBe(false);
 });
 

@@ -20,10 +20,10 @@ function winRound(s: GameState, winner: Side, plays = 1): GameState {
 test("HYBE draws 1 card after each game it wins", () => {
   const s = game("hybe", "yg");
   const after = winRound(s, "A");
-  expect(after.sides.A.hand).toHaveLength(s.sides.A.hand.length); // played 1, drew 1
+  expect(after.sides.A.hand).toHaveLength(s.sides.A.hand.length + 1); // played 1, HYBE drew 1, new game drew 1
   expect(after.log.some((e) => e.kind === "hybeDraw" && e.side === "A")).toBe(true);
   const lost = winRound(s, "B");
-  expect(lost.sides.A.hand).toHaveLength(s.sides.A.hand.length);
+  expect(lost.sides.A.hand).toHaveLength(s.sides.A.hand.length + 1); // only the new-game draw
   expect(lost.log.some((e) => e.kind === "hybeDraw")).toBe(false);
 });
 
@@ -50,6 +50,14 @@ test("YG keeps one random unit on its board after each game (seeded)", () => {
   expect(s.sides.A.discard).toHaveLength(2);
   expect(end("k1").sides.A.board).toEqual(s.sides.A.board);
   expect(s.log.some((e) => e.kind === "ygKeep" && e.cardId === onBoard[0].id)).toBe(true);
+});
+
+test("YG keeps a unit at most 2 times per series (user, 2026-12-01)", () => {
+  const s = game("yg", "hybe");
+  const kept2 = { ...s, log: [...s.log, { kind: "ygKeep", side: "A" as Side }, { kind: "ygKeep", side: "A" as Side }] };
+  const end = winRound(kept2, "A", 3);
+  expect([...end.sides.A.board.vocal, ...end.sides.A.board.dance, ...end.sides.A.board.rap]).toHaveLength(0);
+  expect(end.sides.A.discard).toHaveLength(3);
 });
 
 test("The Idols: deciding game puts 2 random units from the discard on the board, once per series", () => {

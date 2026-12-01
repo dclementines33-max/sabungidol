@@ -15,9 +15,11 @@ Plan `docs/superpowers/plans/2026-12-01-sabung-deck.md` Tasks 1–9 done, commit
 task; spec + plan committed with Task 1). Gate: `pnpm --filter @sabung/gwent test` 77 pass + 1 skipped (BALANCE),
 typecheck clean, `pnpm --filter @sabung/engine test` 193 pass (engine untouched). Balance report:
 `docs/superpowers/plans/2026-12-01-balance.md` (re-run: `BALANCE=1 pnpm --filter @sabung/gwent test balance`, ~2 min).
-GATE FLAGS: YG 81.7% and SM 55.1% overall (> 55%); Bo7 out of cards 15.9% (ok). Cause: late 0–0 games with only dead
-specials in hand → YG's kept unit / SM's tie rule win them. Variants measured in the report; NOTHING tuned — the user
-decides (options: YG keep max 2× per series, SM not winning 0–0, draw 1 per new game, …). Phases 2–3 not started.
+USER PICKED (2026-12-01) the balance fix: each new game both draw 1 + YG keeps at most 2× per series (spec §6.1.6;
+round.ts "gameDraw", factions.ts keptUnit). Re-run: HYBE 60.7%, YG 56.6% still > 55%, The Idols 35.8%; ties 7.3%, out
+of cards 0%. Further options in the report (e.g. The Idols firing at every deciding game) — WAITING for the user;
+nothing more tuned. USER CONFIRMED: in the career world only the player's own matches are Gwent; every other match uses
+the normal rating engine (spec §5.1). Phases 2–3 not started.
 
 Code map `packages/gwent/src` (pure, no I/O; every random choice = `matchRng`; cards are never mutated — `cloneState`
 copies the containers and shares card objects):

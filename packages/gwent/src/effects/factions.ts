@@ -29,10 +29,11 @@ export function onRoundWon(s: GameState, winner: Side) {
   if (s.sides[winner].faction === "hybe" && s.sides[winner].deck.length) log(s, { kind: "hybeDraw", side: winner, cardId: draw(s, winner, 1)[0].id });
 }
 
-// YG (Monsters): one random unit stays on the board after each game.
+// YG (Monsters): one random unit stays on the board after a game, at most 2 times per series (W3 has 2 round ends; user 2026-12-01).
 export function keptUnit(s: GameState, side: Side): UnitCard | null {
   const units = boardUnits(s.sides[side]).filter((c) => !c.standIn);
-  if (s.sides[side].faction !== "yg" || !units.length) return null;
+  const used = s.log.filter((e) => e.kind === "ygKeep" && e.side === side).length;
+  if (s.sides[side].faction !== "yg" || !units.length || used >= 2) return null;
   const keep = units[Math.floor(rand(s) * units.length)];
   log(s, { kind: "ygKeep", side, cardId: keep.id });
   return keep;

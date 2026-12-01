@@ -83,7 +83,7 @@ Anti-goals (a failure even if it "works")
 Board: three rows per side — Close = **Vocal**, Ranged = **Dance**, Siege = **Rap**. Arena: **Gelanggang** (new,
 CSS/SVG only, mockup 01). Turn = play one card or pass; pass locks you out of the round; round ends when both passed;
 round score = sum of final strengths after all effects. Mulligan: redraw up to 2 cards once, before the first round.
-No automatic draws between rounds. Round winner starts the next round; the series' first round: coin toss (JYP chooses).
+No automatic draws between rounds (changed for Sabung Deck: see §6.1.6). Round winner starts the next round; the series' first round: coin toss (JYP chooses).
 
 ### 6.1 The only rule changes (series format, user-approved)
 
@@ -95,6 +95,9 @@ No automatic draws between rounds. Round winner starts the next round; the serie
 5. **Tied round (user-approved):** W3 takes a life from both; a Sabung game needs a winner. SM (Nilfgaard) wins its
    ties; otherwise the tied game is decided 50:50 by the app's Spotlight flip (the same draw the match dialog uses), with
    its own animation. This also settles both hands running empty (0–0 rounds are ties).
+6. **Balance changes after the Phase 1 report (user, 2026-12-01):** at the start of every game after the first, both
+   sides draw 1 card; YG's (Monsters) kept unit happens at most 2 times per series (as in W3's 3 rounds). Reason: long
+   series ended in empty 0–0 games that YG and SM always won (`docs/superpowers/plans/2026-12-01-balance.md`).
 
 ### 6.2 Cards
 
@@ -133,7 +136,7 @@ Every idol in the career world is a unit card **except the user's custom idols**
 | HYBE | Hybe.Co (B) | Northern Realms — draw 1 card each time you win a game |
 | SM | SM Entertainment (C) | Nilfgaard — wins tied games |
 | JYP | JYP Entertainment (D) | Scoia'tael — chooses who starts the series |
-| YG | YG Entertainment (E) | Monsters — one random unit stays on the board after each game |
+| YG | YG Entertainment (E) | Monsters — one random unit stays on the board after a game (at most 2× per series) |
 | Neutral (not playable) | West Nation (F) + every idol in no league | — |
 
 A faction is fixed at career start (promotion stays inside a letter pair, so it never changes anyway).
