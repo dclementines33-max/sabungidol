@@ -9,6 +9,7 @@ import { ABILITY_TEXT, ROW_NAMES, SPECIAL_TEXT } from "./cardText";
 import { FX, rowIcon, specialIcon } from "./deckIcons";
 
 const TIER = (s: number) => (s >= 11 ? "t-sp" : s >= 10 ? "t-s" : s >= 8 ? "t-a" : s >= 6 ? "t-b" : "t-c");
+export const tierOf = (s: number) => TIER(s).slice(2).toUpperCase();
 const ABILITY_LABEL: Record<string, string> = { leaderAura: "Aura leader", fullUnit: "Full unit", chemistry: "Chemistry", collab: "Collab", comeback: "Comeback", savage: "Savage" };
 const INCIDENT_ROW: Record<string, string> = { micFeedback: "Vocal", smokeMachine: "Dance", powerCut: "Rap" };
 
@@ -58,5 +59,5 @@ export function CardView({ card, strength, photo, w = 104, sub, rowMark, selecte
   );
   const cls = `sd-card ${kind} ${selected ? "picked" : ""}`;
   if (!onClick) return <span role="img" aria-label={label} title={cardHelp(card)} className={cls} style={style}>{body}</span>;
-  return <button type="button" aria-pressed={!!selected} title={cardHelp(card)} disabled={disabled} onClick={onClick} className={cls} style={style}>{body}</button>;
+  return <button type="button" aria-pressed={selected} aria-label={label} title={cardHelp(card)} disabled={disabled} onClick={onClick} className={cls} style={style}>{body}</button>;
 }

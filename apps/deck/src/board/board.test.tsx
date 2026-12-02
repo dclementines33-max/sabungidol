@@ -30,7 +30,15 @@ describe("Gelanggang board", () => {
     show(game({ board: board({ vocal: [unit("v1", 4), unit("h", 11, ["vocal"], { hero: true })] }) }, { board: board({ rap: [unit("r1", 6, ["rap"])] }) }));
     expect(screen.getByRole("region", { name: "Kamu: row Vocal, 15" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Karina: row Rap, 6" })).toBeTruthy();
-    expect(screen.getByRole("img", { name: "h, kekuatan 11, hero" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "h, kekuatan 11, hero" })).toBeTruthy();
+  });
+
+  it("a card on the stage opens its info; Tutup closes it", () => {
+    show(game({}, { board: board({ rap: [unit("r1", 6, ["rap"])] }) }));
+    fireEvent.click(screen.getByRole("button", { name: "r1, kekuatan 6" }));
+    expect(screen.getByRole("dialog", { name: "Info: r1" }).textContent).toMatch(/Di panggung · Karina/);
+    fireEvent.click(screen.getByRole("button", { name: "Tutup ✕" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("a selected Dispatch previews who it knocks out", () => {

@@ -31,8 +31,8 @@ function incidentCard(state: GameState, row: Row): { card: SpecialCard; side: Si
   return { card: { kind: "special", id: `incident-${row}`, special: INCIDENT[row] }, side: "A" };
 }
 
-export function PlayPanel({ state, you, rival, card, choices, names, onAct, onCancel }: {
-  state: GameState; you: Side; rival: string; card?: Card; choices: Action[]; names: (id: string) => string; onAct: (a: Action) => void; onCancel: () => void;
+export function PlayPanel({ state, you, rival, card, choices, names, onInfo, onAct, onCancel }: {
+  state: GameState; you: Side; rival: string; card?: Card; choices: Action[]; names: (id: string) => string; onInfo: (id: string) => void; onAct: (a: Action) => void; onCancel: () => void;
 }) {
   const who = (side?: string) => (side === you ? "Kamu" : rival);
   const lines = state.log.map((e) => eventLine(e, names, who)).filter((l): l is string => !!l).reverse().slice(0, 14);
@@ -47,7 +47,7 @@ export function PlayPanel({ state, you, rival, card, choices, names, onAct, onCa
           const { card: c, side } = incidentCard(state, row);
           return (
             <div key={row} className="flex items-center gap-2.5">
-              <CardView card={c} w={54} photo={specialPhoto(state, side, c, "stage")} />
+              <CardView card={c} w={54} photo={specialPhoto(state, side, c, "stage")} onClick={c.id.startsWith("incident-") ? undefined : () => onInfo(c.id)} />
               <div><div className="text-sm font-black uppercase">{SPECIAL_NAMES[c.special]}</div><div className="sd-cap text-[11px]">{SPECIAL_TEXT[c.special]}</div></div>
             </div>
           );
@@ -61,6 +61,7 @@ export function PlayPanel({ state, you, rival, card, choices, names, onAct, onCa
             <div className="flex flex-col gap-1">
               <span className="text-lg leading-none font-black uppercase">{leader ? state.sides[you].leader.name : card && cardName(card)}</span>
               <span className="sd-cap text-[11px]">{card ? cardHelp(card) : "Langkah leader kamu, sekali per seri."}</span>
+              {card && <button type="button" className="sd-btn ghost small self-start" onClick={() => onInfo(card.id)}><span>Info lengkap</span></button>}
             </div>
           </div>
           <ul aria-label="Cara memainkan" className="m-0 flex list-none flex-col gap-2 p-0">

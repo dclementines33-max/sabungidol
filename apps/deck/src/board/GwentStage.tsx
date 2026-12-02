@@ -5,6 +5,7 @@ import { type Card, type GameState, scoreOf, type Side } from "@sabung/gwent";
 import { type ReactNode, useMemo, useState } from "react";
 import type { GwentSession } from "./session";
 import { BoardRows } from "./BoardRows";
+import { CardInfo, type InfoTarget } from "./CardInfo";
 import { cardName } from "./CardView";
 import { CornerPanel, PassLeader } from "./CornerPanel";
 import { HandFan } from "./HandFan";
@@ -30,6 +31,8 @@ export default function GwentStage({ start, you, names, faces, endActions, onLea
   const session = useSession({ start, you });
   const { state, legal, selected, select, options, act, yourMove, thinking } = session;
   const [leaderOpen, setLeaderOpen] = useState(false);
+  const [info, setInfo] = useState<InfoTarget | null>(null);
+  const openInfo = (id: string) => setInfo({ card: id });
   const ai: Side = you === "A" ? "B" : "A";
   const cards = useMemo(() => {
     const all = new Map<string, Card>();
@@ -55,7 +58,7 @@ export default function GwentStage({ start, you, names, faces, endActions, onLea
         <PhoneStrip state={state} side={ai} name={names.ai} face={face.ai} />
         <div className="sd-pit-wrap">
           <div className="sd-pit flex flex-col px-3.5 py-2">
-            <BoardRows state={state} side={ai} owner={names.ai} mirrored />
+            <BoardRows state={state} side={ai} owner={names.ai} mirrored onInfo={openInfo} />
             <div className="sd-led">
               <p className="m-0 flex items-baseline gap-3"><span className="sd-score text-[38px]" style={{ color: "var(--cool)" }}>{score[ai].total}</span><span className={`${LED_LABEL} led-name`}>{names.ai}</span></p>
               <div className="flex flex-col items-center gap-1">
@@ -64,7 +67,7 @@ export default function GwentStage({ start, you, names, faces, endActions, onLea
               </div>
               <p className="m-0 flex items-baseline gap-3"><span className={`${LED_LABEL} led-name`}>Kamu</span><span className="sd-score text-[38px]" style={{ color: "var(--hot)", textShadow: "0 0 18px rgb(255 77 99 / .6)" }}>{score[you].total}</span></p>
             </div>
-            <BoardRows state={state} side={you} owner="Kamu" mine />
+            <BoardRows state={state} side={you} owner="Kamu" mine onInfo={openInfo} />
           </div>
         </div>
         <div className="sd-dock">
@@ -75,8 +78,9 @@ export default function GwentStage({ start, you, names, faces, endActions, onLea
         </div>
         <div className="relative flex justify-end px-3 pb-3"><button type="button" className="sd-btn ghost small" onClick={onLeave}><span>Keluar</span></button></div>
       </section>
-      <PlayPanel state={state} you={you} rival={names.ai} card={card} choices={choices} names={names_} onAct={doAct} onCancel={() => { select(null); setLeaderOpen(false); }} />
+      <PlayPanel state={state} you={you} rival={names.ai} card={card} choices={choices} names={names_} onInfo={openInfo} onAct={doAct} onCancel={() => { select(null); setLeaderOpen(false); }} />
       {flash && <p key={state.log.length} aria-hidden="true" className="gw-flash pointer-events-none fixed inset-0 z-20 m-0 grid place-items-center font-[family-name:var(--display)] text-[clamp(64px,12vw,180px)] font-black text-[var(--hot)] uppercase [font-stretch:125%]">{flash}</p>}
+      {info && ("leader" in info || cards.has(info.card)) && <CardInfo state={state} you={you} rival={names.ai} target={info} onClose={() => setInfo(null)} />}
       <Overlays state={state} you={you} names={names} faces={face} act={doAct} cardOf={(id) => cards.get(id)} endActions={endActions} />
     </div>
   );
