@@ -3,6 +3,7 @@
 // blank from the server, and a hidden id is skipped anyway. A card opens its info.
 import type { Card, GameState, Side } from "@sabung/gwent";
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { CardView } from "./CardView";
 import { HIDDEN_PREFIX } from "../server/viewFor";
 import "./cardInfo.css";
@@ -27,10 +28,10 @@ export function PileViewer({ state, you, rival, pile, onTab, onInfo, onClose }: 
   };
   const cards = piles[pile][1];
   const wide = typeof matchMedia === "function" && matchMedia("(min-width: 1024px)").matches;
-  return (
-    <div className="on-info" role="dialog" aria-modal="true" aria-label={piles[pile][0]}>
+  return createPortal(
+    <div className="sd on-info" role="dialog" aria-modal="true" aria-label={piles[pile][0]}>
       <button type="button" className="on-veil" aria-label="Tutup" onClick={onClose} />
-      <div className="sd on-pile">
+      <div className="on-pile">
         <span className="sd-kick">Pencet kartu untuk info lengkap</span>
         <div className="on-tabs">
           {(Object.keys(piles) as Pile[]).map((p) => (
@@ -43,6 +44,7 @@ export function PileViewer({ state, you, rival, pile, onTab, onInfo, onClose }: 
         </ol>
         <button type="button" className="on-x" onClick={onClose}>Tutup ✕</button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

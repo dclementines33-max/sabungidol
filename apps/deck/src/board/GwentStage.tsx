@@ -13,7 +13,7 @@ import { CardView, cardName } from "./CardView";
 import { CornerPanel, PassLeader } from "./CornerPanel";
 import { HandFan } from "./HandFan";
 import { Overlays } from "./Overlays";
-import { PhoneStrip } from "./PhoneStrip";
+import { PhoneMine, PhoneStrip } from "./PhoneStrip";
 import { PlayPanel } from "./PlayPanel";
 import { LEADER_TEXT } from "./cardText";
 import "./gwent.css";
@@ -66,7 +66,7 @@ export default function GwentStage({ start, you, names, faces, endActions, onLea
       <section aria-label="Gelanggang" className="sd-arena flex min-w-0 flex-col overflow-clip">
         <div className="sd-crowd" style={{ top: 0, ["--dir" as string]: "180deg" }} />
         <div className="sd-ghostword" aria-hidden="true">GELANGGANG</div>
-        <PhoneStrip state={state} side={ai} name={names.ai} face={face.ai} />
+        <PhoneStrip state={state} side={ai} name={names.ai} face={face.ai} onInfo={setInfo} onPile={setPile} />
         <div className="sd-pit-wrap">
           <div className="sd-pit flex flex-col px-3.5 py-2" data-drop="stage">
             <BoardRows state={state} side={ai} owner={names.ai} mirrored onInfo={openInfo} accepts={accepts} />
@@ -82,10 +82,11 @@ export default function GwentStage({ start, you, names, faces, endActions, onLea
           </div>
         </div>
         <div className="sd-dock">
-        <p className="m-0 flex items-center justify-between md:hidden"><span className="sd-kick text-[9px]">Tangan kamu · {state.sides[you].hand.length}</span><span className="sd-cap text-[10px]">Pencet kartu untuk lihat</span></p>
+        <PhoneMine state={state} side={you} onInfo={setInfo} onPile={setPile} />
+        <p className="m-0 flex items-center justify-between lg:hidden"><span className="sd-kick text-[9px] whitespace-nowrap">Tangan · {state.sides[you].hand.length}</span><span className="sd-cap text-[10px] whitespace-nowrap">pencet = info · tahan & tarik = main · geser →</span></p>
         <HandFan state={state} you={you} selected={selected} onSelect={(id) => { setLeaderOpen(false); select(id); }}
           canPlay={(id) => legal.some((a) => a.type === "play" && a.cardId === id)} drag={bind} dragging={drag?.id ?? null} />
-        <PassLeader pass={pass} leaderReady={legal.some((a) => a.type === "leader")} leaderText={LEADER_TEXT[state.sides[you].leader.ability]} onAct={doAct} onLeader={openLeader} className="flex gap-2 md:hidden" />
+        <PassLeader pass={pass} leaderReady={legal.some((a) => a.type === "leader")} leaderText={LEADER_TEXT[state.sides[you].leader.ability]} onAct={doAct} onLeader={openLeader} className="flex gap-2 lg:hidden" />
         </div>
         <div className="relative flex justify-end px-3 pb-3"><button type="button" className="sd-btn ghost small" onClick={onLeave}><span>Keluar</span></button></div>
       </section>

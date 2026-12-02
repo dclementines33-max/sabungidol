@@ -4,6 +4,7 @@
 import { FACTION_NAMES, type GameState, type Side } from "@sabung/gwent";
 import { IdolPhoto } from "@sabung/ui";
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { cardFacts, leaderFacts, type Where } from "./cardFacts";
 import { ROW_NAMES } from "./cardText";
 import { cardName, tierOf } from "./CardView";
@@ -45,12 +46,14 @@ export function CardInfo({ state, you, rival, target, onClose }: { state: GameSt
       ...(unit && !unit.standIn ? [["Hero?", f.hero ? "Ya — kebal semua efek" : "Bukan — kena efek insiden, Fanchant, Dispatch dan aura"] as [string, string]] : []),
     ];
   }
-  const size = `clamp(40px, min(${Math.round(1000 / Math.max(6, name.length))}px, ${Math.round(150 / Math.max(6, name.length))}vw), 104px)`;
+  // the longest word must fit the text column whole (a cap letter is ~.78em wide in Archivo at 125%): words never break
+  const longest = Math.max(4, ...name.split(/s+/).map((w) => w.length));
+  const size = `min(104px, calc(var(--on-col) / ${(longest * 0.78).toFixed(2)}))`;
 
-  return (
-    <div className="on-info" role="dialog" aria-modal="true" aria-label={`Info: ${name}`}>
+  return createPortal(
+    <div className="sd on-info" role="dialog" aria-modal="true" aria-label={`Info: ${name}`}>
       <button type="button" className="on-veil" aria-label="Tutup" onClick={onClose} />
-      <div className="sd on-poster">
+      <div className="on-poster">
         <div className="on-poster-photo" aria-hidden="true">{photo && <IdolPhoto idolId={photo} size={1024} className="" />}</div>
         <div className="on-dots on-poster-dots" />
         <button type="button" className="on-x" onClick={onClose}>Tutup ✕</button>
@@ -59,12 +62,13 @@ export function CardInfo({ state, you, rival, target, onClose }: { state: GameSt
           <h2 className="on-poster-name" style={{ fontSize: size }}>{name}</h2>
           <div className="flex flex-wrap gap-2">
             {chips.map((c) => <span key={c} className="sd-chip"><span>{c}</span></span>)}
-            {"card" in target && rows && <span className="sd-chip cool"><span>{rowIcon(cardFacts(state, target.card, you).rows[0]!)} {rows}</span></span>}
+            {"card" in target && rows && <span className="sd-chip cool"><span className="flex items-center gap-1">{rowIcon(cardFacts(state, target.card, you).rows[0]!)} {rows}</span></span>}
           </div>
           {big !== null && <p className="on-poster-pw">{big}<small>kekuatan</small></p>}
           <dl className="on-facts">{facts.map(([k, v], i) => <div key={i}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body, // out of the board's stacking (.sd is position: relative)
   );
 }

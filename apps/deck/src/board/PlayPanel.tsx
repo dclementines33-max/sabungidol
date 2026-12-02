@@ -40,7 +40,7 @@ export function PlayPanel({ state, you, rival, card, choices, names, onInfo, onA
   const actor = (l: string) => (l.startsWith("Kamu") ? ["Kamu", "var(--hot)"] : l.startsWith(rival) ? [rival, "var(--cool)"] : null);
   return (
     <aside aria-label="Kartu pilihan dan jalannya game" className="sd-right sd-panel">
-      <section aria-label="Insiden panggung" className="flex flex-col gap-2.5 max-md:hidden">
+      <section aria-label="Insiden panggung" className="flex flex-col gap-2.5 max-lg:hidden">
         <span className="sd-kick" style={{ color: "var(--cool)" }}>Insiden panggung · dua sisi</span>
         {state.incidents.length === 0 && <span className="sd-cap text-[11px]">Tidak ada di panggung.</span>}
         {state.incidents.map((row) => {
@@ -54,7 +54,7 @@ export function PlayPanel({ state, you, rival, card, choices, names, onInfo, onA
         })}
       </section>
       {(card || leader) && (
-        <section aria-label={leader ? "Leader kamu" : "Kartu pilihan"} className="sd-rule flex flex-col gap-2.5 pt-3.5 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:max-h-[70vh] max-md:overflow-auto max-md:bg-[var(--panel)] max-md:p-4">
+        <section aria-label={leader ? "Leader kamu" : "Kartu pilihan"} className="sd-rule flex flex-col gap-2.5 pt-3.5 sd-sheet">
           <span className="sd-kick">{leader ? "Leader kamu" : "Kartu pilihan"}</span>
           <div className="flex gap-3">
             {card && <CardView card={card} w={84} photo={card.kind === "special" ? specialPhoto(state, you, card, "hand") : undefined} />}
@@ -75,7 +75,7 @@ export function PlayPanel({ state, you, rival, card, choices, names, onInfo, onA
           <button type="button" className="sd-btn ghost small" onClick={onCancel}><span>Batal</span></button>
         </section>
       )}
-      <section aria-label="Jalannya game" className="sd-rule flex min-h-0 flex-1 flex-col gap-2 pt-3.5 max-md:hidden">
+      <section aria-label="Jalannya game" className="sd-rule flex min-h-0 flex-1 flex-col gap-2 pt-3.5 max-lg:hidden">
         <span className="sd-kick" style={{ color: "var(--text2)" }}>Jalannya game</span>
         <ol className="m-0 flex list-none flex-col gap-[7px] p-0 text-xs leading-[1.35]">
           {lines.map((l, i) => {

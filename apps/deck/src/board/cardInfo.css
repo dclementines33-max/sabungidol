@@ -1,7 +1,7 @@
 /* Card info (approved mockup OnlineUX.html frames 2 + 5): a poster over the right of the board from 1024 px, a solid
    bottom sheet below. No boxed frames: a gradient fill, a tilted torn photo, halftone dots, single rules between facts. */
 @layer components {
-.on-info { position: fixed; inset: 0; z-index: 60; }
+.sd.on-info { position: fixed; inset: 0; z-index: 60; background: none; }
 .on-veil { position: absolute; inset: 0; border: 0; background: rgb(1 0 3 / .72); cursor: pointer; }
 .on-poster { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88dvh; overflow: auto; padding: 22px 18px 28px;
   background: radial-gradient(70% 40% at 80% 0%, rgb(125 0 24 / .75), transparent 70%), linear-gradient(180deg, #2a0912, #0b0306 45%, #010003);
@@ -10,8 +10,8 @@
   clip-path: polygon(6% 0, 100% 0, 100% 100%, 0 94%); background: #14040a; }
 .on-poster-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
 .on-poster-dots { right: 10%; top: 50%; width: 40%; height: 120px; opacity: .35; }
-.on-poster-body { position: relative; display: flex; flex-direction: column; gap: 12px; max-width: 58%; }
-.on-poster-name { margin: 4px 0 0; font-weight: 900; line-height: .86; font-stretch: 125%; letter-spacing: -.03em; text-transform: uppercase; color: #fff; overflow-wrap: anywhere; }
+.on-poster-body { --on-col: calc((100vw - 36px) * .58); position: relative; display: flex; flex-direction: column; gap: 12px; max-width: 58%; }
+.on-poster-name { margin: 4px 0 0; font-weight: 900; line-height: .86; font-stretch: 125%; letter-spacing: -.03em; text-transform: uppercase; color: #fff; }
 .on-poster-pw { margin: 4px 0 0; display: flex; align-items: flex-end; gap: 12px; font: 400 64px/1 var(--sd-score, "Bungee"); color: var(--hot); }
 .on-poster-pw small { font: 800 11px/1.6 var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--text2); }
 .on-facts { margin: 6px 0 0; display: flex; flex-direction: column; width: calc(100% / .58 - 36px); max-width: 560px; }
@@ -28,7 +28,7 @@
   .on-poster-photo { left: -40px; right: auto; top: -30px; width: 48%; height: 78%; aspect-ratio: auto; transform: rotate(-4deg); clip-path: polygon(0 0, 100% 4%, 92% 100%, 4% 96%); }
   .on-poster-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgb(1 0 3 / .9)); }
   .on-poster-dots { left: 40px; right: auto; top: 72%; width: 360px; height: 180px; }
-  .on-poster-body { margin-left: 48%; max-width: none; padding-left: 24px; }
+  .on-poster-body { --on-col: calc(min(980px, 62vw) * .52 - 84px); margin-left: 48%; max-width: none; padding-left: 24px; }
   .on-poster-pw { font-size: 140px; }
   .on-facts { width: auto; max-width: none; }
   .on-facts > div { grid-template-columns: 130px 1fr; font-size: 16px; padding: 13px 0; }
@@ -48,9 +48,9 @@
 .on-spread { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 16px 8px; justify-items: center; }
 @media (min-width: 1024px) {
   .on-pile { inset: 0 0 0 0; max-height: none; padding: 70px 110px; gap: 22px; background: rgb(1 0 3 / .9); box-shadow: none; }
-  .on-tabs { gap: 36px; }
-  .on-tabs button { font-size: 64px; }
-  .on-tabs small { font-size: 26px; }
+  .on-tabs { gap: 30px; }
+  .on-tabs button { font-size: 44px; }
+  .on-tabs small { font-size: 20px; }
   .on-spread { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 30px 18px; padding-top: 20px; }
   .on-pile::after { content: "BUANGAN"; position: absolute; right: 40px; top: 120px; writing-mode: vertical-rl; transform: rotate(180deg); pointer-events: none;
     font: 900 120px/.8 var(--display); font-stretch: 125%; color: transparent; -webkit-text-stroke: 1px rgb(255 77 99 / .25); }

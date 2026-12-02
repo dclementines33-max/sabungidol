@@ -49,7 +49,11 @@ describe("Gelanggang board", () => {
     const mine = screen.getByRole("region", { name: "Merah · Kamu: Nadia" });
     const line = within(mine).getByRole("button", { name: /^Leader Hanni/ });
     expect(line.textContent).toMatch(/Lipat dua row Rap kamu/);
-    for (let el: HTMLElement | null = line; el; el = el.parentElement) expect(el.className).not.toMatch(/max-md:hidden/);
+    const aside = screen.getByRole("complementary", { name: "Pemain dan seri" });
+    const phone = (re: RegExp) => screen.getAllByRole("button", { name: re }).filter((b) => !aside.contains(b));
+    expect(phone(/^Leader .*Intip 3 kartu lawan/)).toHaveLength(1); // the phone strip (the left panel is hidden below 1024 px)
+    expect(phone(/^Leader .*Lipat dua row Rap kamu/)).toHaveLength(1);
+    expect(phone(/buangan/i).length).toBeGreaterThanOrEqual(2);
     fireEvent.click(line);
     expect(screen.getByRole("dialog", { name: "Info: Hanni" })).toBeTruthy();
   });

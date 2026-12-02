@@ -43,7 +43,7 @@ function Corner({ state, side, name, face, mine, thinking, onInfo, onPile }: {
         </div>
       </div>
       <LeaderLine state={state} side={side} onInfo={onInfo} />
-      <span className="sd-cap text-[11px] max-md:hidden">Faksi {FACTION_NAMES[sd.faction]}: {FACTION_TEXT[sd.faction]}.</span>
+      <span className="sd-cap text-[11px] max-lg:hidden">Faksi {FACTION_NAMES[sd.faction]}: {FACTION_TEXT[sd.faction]}.</span>
       <div className="sd-counts">
         <span><b className="sd-score">{sd.hand.length}</b>tangan</span>
         {mine ? <button type="button" onClick={() => onPile("deck")}><b className="sd-score">{sd.deck.length}</b>deck</button> : <span><b className="sd-score">{sd.deck.length}</b>deck</span>}
@@ -70,7 +70,7 @@ export function CornerPanel({ state, you, names, faces, legal, thinking, onAct, 
           <span className="sd-score text-3xl whitespace-nowrap">{wins(ai)}<span className="sd-vs px-2 text-lg">–</span>{wins(you)}</span>
           <div className="flex gap-1.5">{pips(you, false)}</div>
         </div>
-        <span className="sd-cap max-md:hidden">Lightstick nyala = menang satu game. Yang duluan menang {seriesTarget(state.bestOf)} game, juara{state.allowDraw ? "; 2–2 berarti imbang" : ""}.</span>
+        <span className="sd-cap max-lg:hidden">Lightstick nyala = menang satu game. Yang duluan menang {seriesTarget(state.bestOf)} game, juara{state.allowDraw ? "; 2–2 berarti imbang" : ""}.</span>
         <ol aria-label="Game" className="m-0 flex list-none flex-wrap gap-1.5 p-0">
           {state.roundScores.map((r, i) => (
             <li key={i} className={`sd-chip ${state.games[i] === you ? "hot" : ""}`}><span>G{i + 1} · {state.games[i] === you ? "Kamu" : names.ai} {Math.max(r.A, r.B)}–{Math.min(r.A, r.B)}</span></li>
@@ -79,7 +79,7 @@ export function CornerPanel({ state, you, names, faces, legal, thinking, onAct, 
         </ol>
       </section>
       <Corner state={state} side={you} name={names.you} face={faces?.you} mine onInfo={onInfo} onPile={onPile} />
-      <PassLeader pass={legal.find((a) => a.type === "pass")} leaderReady={legal.some((a) => a.type === "leader")} leaderText={LEADER_TEXT[state.sides[you].leader.ability]} onAct={onAct} onLeader={onLeader} className="flex gap-2.5 max-md:hidden" />
+      <PassLeader pass={legal.find((a) => a.type === "pass")} leaderReady={legal.some((a) => a.type === "leader")} leaderText={LEADER_TEXT[state.sides[you].leader.ability]} onAct={onAct} onLeader={onLeader} className="flex gap-2.5 max-lg:hidden" />
     </aside>
   );
 }
@@ -91,7 +91,7 @@ export function PassLeader({ pass, leaderReady, leaderText, onAct, onLeader, cla
   return (
     <div className={className}>
       <button type="button" className="sd-btn ghost flex-1" disabled={!pass} onClick={() => pass && onAct(pass)}><span>Pass</span></button>
-      <button type="button" className={`sd-btn ${leaderReady ? "gold" : "ghost"} px-4`} aria-label="Pakai leader" title={leaderText} disabled={!leaderReady} onClick={onLeader}><span className="flex items-center gap-2">{leaderIcon()} Leader</span></button>
+      <button type="button" className={`sd-btn ${leaderReady ? "gold" : "ghost"} flex-1 px-2`} aria-label="Pakai leader" title={leaderText} disabled={!leaderReady} onClick={onLeader}><span className="flex items-center gap-2">{leaderIcon()} Leader</span></button>
     </div>
   );
 }

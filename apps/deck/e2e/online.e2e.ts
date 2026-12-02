@@ -96,3 +96,48 @@ test("a wrong code says the room is not found", async ({ page }) => {
   await page.getByRole("button", { name: "Masuk room" }).click();
   await expect(page.getByRole("heading", { name: "Room tidak ditemukan" })).toBeVisible();
 });
+
+// The phone board (375 px): the whole hand is reachable, the selected card's sheet is on top of everything (its Mainkan
+// button is not covered), a card on the stage opens its info, and a series plays through by tap.
+test("two players play a series on phones", async ({ browser }) => {
+  const phone = async () => (await browser.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true })).newPage();
+  const a = await phone();
+  await a.goto("/");
+  await a.getByLabel("Nama kamu").fill("Dani");
+  await a.getByRole("button", { name: "Buat room" }).click();
+  await expect(a).toHaveURL(/\/r\/[A-Z]{6}$/);
+  const b = await phone();
+  await b.goto(a.url());
+  await b.getByLabel("Nama kamu").fill("Rio");
+  await b.getByRole("button", { name: "Masuk room" }).click();
+  for (const p of [a, b]) await p.getByRole("button", { name: "Lock in" }).click();
+  for (const p of [a, b]) await p.getByRole("button", { name: "Simpan semua" }).click({ timeout: 30_000 });
+  for (const p of [a, b]) await expect(p.getByRole("region", { name: "Tukar kartu awal" })).toHaveCount(0);
+
+  const p = (await a.getByRole("status").filter({ hasText: "Giliran kamu" }).isVisible()) ? a : b;
+  await expect(p.getByRole("status").filter({ hasText: "Giliran kamu" })).toBeVisible();
+  const hand = p.getByRole("group", { name: /^Tangan kamu/ }).getByRole("button");
+  const last = hand.last();
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport();
+  expect(await last.evaluate((el) => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })).toBe(true); // not covered
+  await p.screenshot({ path: "test-results/phone-board.png" });
+  await hand.and(p.locator(":enabled")).first().click();
+  const play = p.getByRole("list", { name: "Cara memainkan" }).getByRole("button").first();
+  await play.click({ trial: true });
+  await p.screenshot({ path: "test-results/phone-sheet.png" });
+  await play.click();
+  const onStage = p.getByRole("list", { name: /^Idol / }).getByRole("button").first();
+  await onStage.click();
+  await expect(p.getByRole("dialog", { name: /^Info: / })).toBeVisible();
+  await p.screenshot({ path: "test-results/phone-info.png" });
+  await p.getByRole("button", { name: "Tutup ✕" }).click();
+
+  const result = a.getByRole("region", { name: "Hasil seri" });
+  for (let i = 0; i < 600 && !(await result.isVisible()); i++) {
+    await move(a);
+    await move(b);
+    await a.waitForTimeout(100);
+  }
+  await expect(result).toBeVisible();
+});
