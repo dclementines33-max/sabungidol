@@ -36,6 +36,9 @@ RULE (user, 2026-12-02): idol cards outside the Gwent game (and the future gacha
 (`IdolCard` from @sabung/ui, `.tcg-card`), never the Gwent `sd-card`. Done on Career Home (f1b295c) and PickIdol (58b5411):
 `IdolCardFace` (packages/ui IdolCard.tsx) = the card without the idol source, for idols not in this world's database
 (PickIdol reads the Sabung Idol world). DEPLOYED 0b747811. Gwent cards stay in the game, deck builder, Before-the-match leader.
+RULE (user, 2026-12-02): use the installed skills on every task (table in `~/.claude/CLAUDE.md`: ponytail for code,
+design-brief → brainstorming → frontend-design → ui-consistency for UI, systematic-debugging for bugs, TDD for new logic,
+verification-before-completion before done) and save tokens (only the tests that touch the change, few screenshots).
 RULE: there is NO xl: breakpoint (tokens.css: sm 640 / md 1024 / lg 1440 only) — xl: classes do nothing (one left in
 gwent/GameWon.tsx, padding only). Career Home goes 3 columns at min-[1680px] (menu open needs it).
 NEXT: card gacha / credits (spec §2 "next update").
