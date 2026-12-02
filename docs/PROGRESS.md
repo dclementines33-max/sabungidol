@@ -32,6 +32,10 @@ career/careerHub.css (`ch-`, stacked below 1600 px, the mockup from 1600 px; hug
 units); PreMatch2 → BeforeMatch.tsx + career/careerPreMatch.css (`pm-`, phone first, poster from 1024 px, vertical
 names). Photos load at size 1024. The design order is now in the global skill `design-brief` (~/.claude/skills),
 `~/.claude/CLAUDE.md`, the project CLAUDE.md and design/NOTES.md: read rules → mockup → approval → build.
+RULE (user, 2026-12-02): idol cards outside the Gwent game (and the future gacha) use the Sabung Idol card
+(`IdolCard` from @sabung/ui, `.tcg-card`), never the Gwent `sd-card`. Done on Career Home (commit after 8689646, NOT
+deployed). Open: PickIdol (career start) still uses sd-card — it reads idols from the OTHER world (career db empty), so
+IdolCard (useIdol) cannot render there; asked the user.
 RULE: there is NO xl: breakpoint (tokens.css: sm 640 / md 1024 / lg 1440 only) — xl: classes do nothing (one left in
 gwent/GameWon.tsx, padding only). Career Home goes 3 columns at min-[1680px] (menu open needs it).
 NEXT: card gacha / credits (spec §2 "next update").
