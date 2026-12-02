@@ -9,6 +9,20 @@ file only when the task touches it. Keep this file current: update it at the end
 - The user writes Indonesian; answer in Indonesian. Plan a phase, wait for approval, then build step by
   step; the user said "run several steps in a row, efficiently" â€” stop only for real decisions.
 
+## ▶ HANDOVER (2026-12-02, polish session → the user's next session)
+
+Production = **0b747811**; everything committed on main (last docs commit after 58b5411); only the user's own
+CLAUDE.md, .claude/launch.json, AGENTS.md and design/mockups/ stay uncommitted (leave them). FIRST read the skills
+table in `~/.claude/CLAUDE.md` (mandatory skills + token habits) and the `design-brief` skill before any UI work.
+Done this session: Career world hides 6 panels; Career Home + Before the match redesigned from the approved
+mockups Hub2.html / PreMatch2.html; Sabung Idol cards outside Gwent (IdolCardFace); auto-sim of the rest of the round
+after her match; header chip "Career ·". NEXT (Claude's suggestion, user to pick):
+1. Redesign the other Career/Gwent screens per the brief (their old mockups are box grids): PickIdol (Start your
+   career), Deck builder, Series result + game-won screen → mockup v2 first, approval, then build.
+2. Card gacha + credits (spec §2 "next update"): brainstorm rules (credits per win, pull price, rarity) → mockup → build.
+3. Small: Series result league points + move chips (data not shown yet); header title truncates at 1280 px ("NEW CAR");
+   dead `xl:` padding in gwent/GameWon.tsx; check Career Home + Before the match at 375 px by eye.
+
 ## ▶ SABUNG DECK PHASE 3 DONE — GATE APPROVED (2026-12-02, user: "permainan gwent sudah oke").
 
 DONE (2026-12-02, polish session; DEPLOYED aa6922e3, commits 3c77f43 9179709 8e3fc49 baccd4e + 3-column fix): (1) the Career world hides 6 panels the user agreed have nothing to do
