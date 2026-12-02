@@ -1,0 +1,34 @@
+/* Sabung Deck motion (spec §7 storyboard, mockup Motion): card lands with a gold ring, Fanchant wave, incident smoke,
+   AI think pulse, PASS / EXPOSED / SPOTLIGHT slam, game-won strobe, series-won burst. Theme colours only.
+   Reduced motion: short fades, nothing that loops. */
+.gw-land { animation: gw-land 420ms var(--ease-spring) both; }
+@keyframes gw-land {
+  from { transform: translateY(40px) rotate(-6deg) scale(0.9); opacity: 0; box-shadow: 0 0 0 3px var(--color-brand-gold); }
+  60% { box-shadow: 0 0 0 3px var(--color-brand-gold); }
+  to { transform: none; opacity: 1; box-shadow: 0 0 0 0 transparent; }
+}
+.gw-horn {
+  background-image: linear-gradient(90deg, transparent, color-mix(in oklab, var(--color-brand-gold) 22%, transparent), transparent);
+  background-size: 200% 100%; animation: gw-wave 1.2s ease-out both;
+}
+@keyframes gw-wave { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.gw-incident { animation: gw-smoke 2.4s ease-in-out infinite alternate; }
+@keyframes gw-smoke {
+  from { box-shadow: inset 0 0 40px color-mix(in oklab, var(--color-danger) 25%, transparent); }
+  to { box-shadow: inset 0 0 90px color-mix(in oklab, var(--color-danger) 45%, transparent); }
+}
+.gw-think { animation: gw-pulse 0.9s ease-in-out infinite alternate; }
+@keyframes gw-pulse { to { text-shadow: 0 0 18px var(--color-accent-bright); } }
+.gw-flash { color: var(--color-accent-bright); text-shadow: 0 0 30px var(--color-accent); animation: gw-slam 1.1s ease-out both; }
+@keyframes gw-slam { 0% { transform: scale(2.2); opacity: 0; } 20% { transform: scale(1); opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+.gw-strobe { animation: gw-strobe 300ms steps(2) 3; }
+@keyframes gw-strobe { 50% { color: var(--color-brand-gold); text-shadow: 0 0 24px var(--color-brand-gold); } }
+.gw-burst { animation: gw-burst 1.4s ease-out both; }
+@keyframes gw-burst { from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-brand-gold) 70%, transparent); } to { box-shadow: 0 0 0 60px transparent; } }
+@keyframes gw-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gw-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .gw-land, .gw-horn, .gw-strobe, .gw-burst { animation: gw-fade 200ms ease-out both; }
+  .gw-incident, .gw-think { animation: none; }
+  .gw-flash { animation: gw-fade-out 900ms ease-out both; }
+}

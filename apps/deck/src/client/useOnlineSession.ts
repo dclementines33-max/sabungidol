@@ -2,8 +2,7 @@
 // move is sent, never applied here. Unlike vs the AI, both players redraw at the same time.
 import { type Action, type GameState, legalActions, type Side } from "@sabung/gwent";
 import { useEffect, useMemo, useState } from "react";
-import type { GwentSession } from "@web/gwent/session";
-import { actorOf } from "@web/gwent/session";
+import { actorOf, type GwentSession } from "../board/session";
 import type { ClientMsg } from "../shared/protocol";
 
 export type RoomSocket = { send(m: ClientMsg): void };

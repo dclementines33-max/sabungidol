@@ -3,7 +3,7 @@
 import { type BestOf, FACTION_NAMES, FACTIONS, type Faction } from "@sabung/gwent";
 import { IdolPhoto } from "@sabung/ui";
 import { type CSSProperties, useState } from "react";
-import { FACTION_TEXT, LEADER_TEXT } from "@web/gwent/cardText";
+import { FACTION_TEXT, LEADER_TEXT } from "../board/cardText";
 import { deckIdolSource } from "../client/idolSource";
 import { POOL } from "../shared/pool";
 import type { ClientMsg, Seat, ServerMsg } from "../shared/protocol";

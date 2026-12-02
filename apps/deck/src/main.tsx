@@ -3,7 +3,7 @@ import "./styles.css"; // first: it sets the layer order (theme, base, component
 import { IdolSourceProvider } from "@sabung/ui";
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
-import "@web/components/gwent/sabungDeck.css";
+import "./board/sabungDeck.css";
 import { deckIdolSource } from "./client/idolSource";
 import { savedName, saveName, useRoom } from "./client/useRoom";
 import { Home } from "./pages/Home";

@@ -1,7 +1,7 @@
 // One room, by what its connection says: not found / full, the setup before the series, or the board. The board is the
 // Sabung Idol Gwent stage driven by the room (useOnlineSession); a rematch goes back to the setup.
 import type { Side } from "@sabung/gwent";
-import GwentStage from "@web/components/gwent/GwentStage";
+import GwentStage from "../board/GwentStage";
 import { useOnlineSession } from "../client/useOnlineSession";
 import type { RoomConn } from "../client/useRoom";
 import type { ClientMsg } from "../shared/protocol";
