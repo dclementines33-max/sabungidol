@@ -69,7 +69,7 @@ export function CareerHome() {
   const story = topNews(stories.filter((s) => Object.values(s).includes(me.id)), 1)[0] ?? topNews(stories, 1)[0];
   const name = (id: string) => source.idol(id)?.name ?? id;
   return (
-    <div className="sd grid gap-7 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:grid-cols-[360px_minmax(0,1fr)_360px]">
+    <div className="sd grid gap-7 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] min-[1680px]:grid-cols-[360px_minmax(0,1fr)_360px]">
       <section aria-labelledby="you" className="flex flex-col gap-4">
         <span className="sd-kick">My career</span>
         <span className="sd-card t-a self-center" style={{ "--w": "230px" } as CSSProperties}>
@@ -136,7 +136,7 @@ export function CareerHome() {
           </ul>
         </section>
       </div>
-      <aside aria-label="League and news" className="flex flex-col gap-[18px] md:col-span-2 xl:col-span-1">
+      <aside aria-label="League and news" className="flex flex-col gap-[18px] md:col-span-2 min-[1680px]:col-span-1">
         {table.length > 0 && (
           <section aria-labelledby="league">
             <h2 id="league" className="sd-h-sec mb-2 text-xl">{label(league!)}</h2>

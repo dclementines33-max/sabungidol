@@ -88,7 +88,7 @@ test("Career: start through the screens, play her match as Sabung Deck, resume a
 
   // Career Home like the mockup Hub (1440 × 900): league place, W-D-L, form, the league table.
   await expect(page.getByRole("dialog", { name: "Before the match" })).toBeHidden({ timeout: 60_000 });
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1920, height: 1080 }); // the user's screen: three columns like Hub.html
   await expect(page.locator("tr.me")).toContainText("Jang Wonyoung");
   await page.screenshot({ path: "test-results/career-home.png" });
   expect(await axe(page)).toEqual([]);
