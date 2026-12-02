@@ -11,7 +11,7 @@ file only when the task touches it. Keep this file current: update it at the end
 
 ## ▶ SABUNG DECK PHASE 3 DONE — GATE APPROVED (2026-12-02, user: "permainan gwent sudah oke").
 
-DONE (2026-12-02, polish session; DEPLOYED f47e7da9, commits 3c77f43 9179709 8e3fc49): (1) the Career world hides 6 panels the user agreed have nothing to do
+DONE (2026-12-02, polish session; DEPLOYED 780007a0, commits 3c77f43 9179709 8e3fc49 baccd4e): (1) the Career world hides 6 panels the user agreed have nothing to do
 with Sabung Deck / the career — Ranking, Tier List, Arenas, Hall of Shame, Input Data, Marble Race: `NOT_IN_CAREER` +
 `spacesIn(world)` in `components/shell/nav.ts` (rail, bottom bar, Ctrl+K), and AppShell shows "Not in the Career world"
 on their URLs; spec §2 updated. `data/useWorld.ts` = the world after hydration (WorldSwitch uses it too). (2) Career Home
