@@ -86,6 +86,14 @@ test("Career: start through the screens, play her match as Sabung Deck, resume a
   await page.getByRole("dialog", { name: "Before the match" }).getByRole("button", { name: "Simulate" }).click({ timeout: 30_000 });
   await expect(page.getByText("Match simulated")).toBeVisible({ timeout: 60_000 });
 
+  // Career Home like the mockup Hub (1440 × 900): league place, W-D-L, form, the league table.
+  await expect(page.getByRole("dialog", { name: "Before the match" })).toBeHidden({ timeout: 60_000 });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator("tr.me")).toContainText("Jang Wonyoung");
+  await page.screenshot({ path: "test-results/career-home.png" });
+  expect(await axe(page)).toEqual([]);
+  await page.setViewportSize({ width: 1280, height: 720 });
+
   // The deck builder, then both screens at phone width.
   await page.getByRole("link", { name: "Your decks" }).click();
   await expect(page.getByRole("button", { name: "Save deck" })).toBeVisible({ timeout: 60_000 });

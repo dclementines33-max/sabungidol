@@ -11,9 +11,16 @@ file only when the task touches it. Keep this file current: update it at the end
 
 ## ▶ SABUNG DECK PHASE 3 DONE — GATE APPROVED (2026-12-02, user: "permainan gwent sudah oke").
 
-NEXT (user 2026-12-02, own session): polish design/layout where it still looks like a prototype (Career Home first),
-and in the Career world remove the panels that do nothing for Sabung Deck / the career (this CHANGES spec §2, which kept
-ALL normal panels: confirm the list with the user first). After that: card gacha / credits (spec §2 "next update").
+DONE (2026-12-02, polish session; not deployed): (1) the Career world hides 6 panels the user agreed have nothing to do
+with Sabung Deck / the career — Ranking, Tier List, Arenas, Hall of Shame, Input Data, Marble Race: `NOT_IN_CAREER` +
+`spacesIn(world)` in `components/shell/nav.ts` (rail, bottom bar, Ctrl+K), and AppShell shows "Not in the Career world"
+on their URLs; spec §2 updated. `data/useWorld.ts` = the world after hydration (WorldSwitch uses it too). (2) Career Home
+now matches Hub.html: card with rating + row icon + role, league place / W-D-L / games won from `leagueView(league)`,
+form chips (last 5 league results), AI level + Bo/cards chips, Simulate on the stage (`data/simulateMatch.ts`, shared
+with Before the match), Coming up with Bo + AI columns (Play kept: it opens Before the match), league table (8 rows
+around her, `tr.me`), top story about her from `seasonStory` (else the season's top story), card gacha teaser. The user
+said ONLY Career Home bothered him (Sabung Idol screens are fine). Not done: the header chip "Career · Season · Matchday".
+NEXT: card gacha / credits (spec §2 "next update").
 
 ### Mockup polish (done)
 DEPLOYED to production 3d77c317 (user said deploy; gate not yet approved). Deploy = web build, then `pnpm --filter @sabung/api exec wrangler deploy` (auto mode blocks it: the user switches the permission mode).
@@ -27,8 +34,7 @@ PlayPanel right), phone = Phone (PhoneStrip, compact lanes, `.sd-dock` sticky ha
 Redraw = Mulligan, GameWon.tsx = GameEnd (row by row comes from the `gameWon` log detail `rows`, added in
 packages/gwent round.ts — data only), SeriesResult.tsx = Result, BeforeMatch = PreMatch (full-screen Radix dialog),
 CareerHome = Hub, PickIdol = PickIdol, DeckBuilder = Deck. Practice panel has no mockup → app look. Key moments per
-game: `gwent/gameLog.ts`. Not built (no data yet): Hub league table, form chips and news card; Result points and
-league-move chips. Easy to break: `.sd-portrait > span/div` fills the portrait (put chips beside it, not inside).
+game: `gwent/gameLog.ts`. Not built (no data yet): Result points and league-move chips (Hub table/form/news: built, see DONE above). Easy to break: `.sd-portrait > span/div` fills the portrait (put chips beside it, not inside).
 
 ## Phase 3 build (before the polish)
 

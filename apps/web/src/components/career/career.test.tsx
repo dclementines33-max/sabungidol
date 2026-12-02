@@ -8,7 +8,13 @@ const switchWorld = vi.fn();
 vi.mock("../../data/world", () => ({ currentWorld: () => "career", switchWorld: (w: string) => switchWorld(w) }));
 let state: unknown = { started: false, player: null, decks: {}, live: null };
 vi.mock("../../data/careerClient", () => ({ career: async () => state, CAREER_STATE: ["career-state"] }));
-vi.mock("../../data/engineClient", () => ({ engine: () => ({ seasonOverview: async () => ({ pending: [{ id: "S01-D1A-LG-MD01-M01", comp: "D1A", round: "MD01", idolA: "me", idolB: "x" }] }), currentSeason: async () => ({ id: "S01", name: "Season 1", status: "live" }) }) }));
+const row = (idolId: string, rank: number, points: number) => ({ idolId, rank, played: 3, wins: 2, draws: 0, losses: 1, points, gamesWon: 6, gamesLost: 4, gameDiff: 2 });
+vi.mock("../../data/engineClient", () => ({ engine: () => ({
+  seasonOverview: async () => ({ pending: [{ id: "S01-D1A-LG-MD01-M01", comp: "D1A", stage: "LG", round: "MD01", idolA: "me", idolB: "x" }] }),
+  currentSeason: async () => ({ id: "S01", name: "Season 1", status: "live" }),
+  leagueView: async () => ({ standings: [row("x", 1, 9), row("me", 2, 6)], form: { me: ["W", "L", "W"] } }),
+  seasonStory: async () => [], listIdols: async () => [{ id: "me", role: "Main Vocalist" }], listCompetitions: async () => [],
+}) }));
 vi.mock("@tanstack/react-router", () => ({ Link: ({ to, params, children }: { to: string; params?: { comp: string }; children: React.ReactNode }) => <a href={params ? to.replace("$comp", params.comp) : to}>{children}</a> }));
 vi.mock("../play/PlayMatchDialog", () => ({ PlayMatchDialog: () => null }));
 vi.mock("@sabung/ui", () => ({ IdolPhoto: () => null, useIdolSource: () => ({ idol: (id: string) => ({ name: id === "x" ? "Winter" : id }) }) }));
@@ -38,6 +44,17 @@ describe("CareerHome", () => {
     render(<CareerHome />);
     expect(await screen.findByRole("link", { name: /Resume/ })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Nadia" })).toBeTruthy();
-    expect((await screen.findAllByRole("link", { name: /MD01/ }))[0]!.getAttribute("href")).toBe("/play/D1A");
+    expect(await screen.findByText("vs Winter", { exact: false })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Simulate" })).toBeTruthy();
+  });
+  it("shows her league place, W-D-L, games won, form and the league table (mockup Hub)", async () => {
+    state = { started: true, player: { id: "me", name: "Nadia", custom: true, league: "D1A" }, decks: {}, live: null };
+    render(<CareerHome />);
+    expect(await screen.findByText("2nd")).toBeTruthy();
+    expect(screen.getByText("2-0-1")).toBeTruthy();
+    expect(screen.getByText("60%")).toBeTruthy();
+    expect(screen.getByLabelText("Form: W L W")).toBeTruthy();
+    expect(screen.getAllByRole("row").map((r) => r.className)).toEqual(["", "", "me"]);
+    expect(screen.getByText("Main Vocalist")).toBeTruthy();
   });
 });

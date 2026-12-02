@@ -10,7 +10,8 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { type CSSProperties, useMemo, useRef, useState } from "react";
 import { CAREER_STATE, career } from "../../data/careerClient";
-import { engine, onProgress } from "../../data/engineClient";
+import { engine } from "../../data/engineClient";
+import { simulateMatch } from "../../data/simulateMatch";
 import { IDOLS_QUERY } from "../../data/IdolDataProvider";
 import { notify } from "../../data/notices";
 import { queryClient } from "../../data/queryClient";
@@ -60,16 +61,7 @@ export function BeforeMatch({ match, onClose }: { match: Match; onClose: () => v
       .catch((e: unknown) => notify({ level: "error", code: "E-PLAY-002", message: "The match result wasn't saved.", context: e instanceof Error ? e.message : String(e) }))
       .finally(refresh);
   };
-  const simulate = async () => {
-    try {
-      await engine().playSeason({ kind: "ids", ids: [match.id] }, onProgress(() => {}));
-      notify({ level: "success", message: "Match simulated" });
-    } catch (e) {
-      notify({ level: "error", code: "E-PLAY-002", message: "The match wasn't simulated.", context: e instanceof Error ? e.message : String(e) });
-    }
-    await refresh();
-    onClose();
-  };
+  const simulate = () => simulateMatch(match.id).then(onClose);
   const rival = idols?.find((i) => i.id === opponent);
   const mine = idols?.find((i) => i.id === me?.id);
   const deck = series?.start.sides.A;
