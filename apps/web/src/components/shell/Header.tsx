@@ -4,6 +4,7 @@ import { useLocation } from "@tanstack/react-router";
 import { Search } from "@sabung/ui/icons";
 import { exportNotices, useNotices } from "../../data/notices";
 import { useCurrentSeason } from "../../data/seasonQuery";
+import { useWorld } from "../../data/useWorld";
 import { WorldSwitch } from "../career/WorldSwitch";
 import { panelFor } from "./nav";
 
@@ -13,12 +14,13 @@ export function Header({ onSearch }: { onSearch?: () => void }) {
   const unread = useNotices((s) => s.unread);
   const markRead = useNotices((s) => s.markRead);
   const season = useCurrentSeason();
+  const career = useWorld() === "career" ? "Career · " : "";
   return (
     <header className="sticky top-0 z-20 flex items-center gap-3 bg-bg-base/90 px-4 py-3 shadow-[0_1px_0_rgb(255_77_99/0.2),0_12px_30px_-18px_black] backdrop-blur md:px-8">
       <h1 className="section-title min-w-0 flex-1 truncate text-xl md:text-2xl">{panelFor(pathname)?.label ?? "Not found"}</h1>
       <WorldSwitch />
       <span className="hidden rounded-control bg-surface-hover/60 px-2 py-0.5 text-xs text-text-secondary sm:inline" data-testid="season-chip">
-        {season ? `${season.name} · ${season.status === "draft" ? "Draft" : season.status}` : "No season yet"}
+        {career}{season ? `${season.name} · ${season.status === "draft" ? "Draft" : season.status}` : "No season yet"}
       </span>
       <button
         type="button"

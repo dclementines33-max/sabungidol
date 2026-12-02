@@ -97,6 +97,7 @@ describe("AppShell (agreed shell)", () => {
     for (const name of ["Tier List", "Ranking", "Arenas", "Hall of Shame", "Input Data", "Marble Race"]) expect(within(rail).queryByRole("link", { name })).toBeNull();
     expect(within(rail).getByRole("link", { name: "Rating Manager" })).toBeTruthy();
     expect(spacesIn("sabung")).toBe(SPACES); // the normal world keeps every panel
+    expect(screen.getByTestId("season-chip").textContent).toMatch(/^Career · /);
   });
   it("titles the page and marks the active link", async () => {
     await showShellAt("/wiki/career");
