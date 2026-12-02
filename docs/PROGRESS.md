@@ -23,7 +23,7 @@ after her match; header chip "Career ·". NEXT (Claude's suggestion, user to pic
 3. Small: Series result league points + move chips (data not shown yet); header title truncates at 1280 px ("NEW CAR");
    dead `xl:` padding in gwent/GameWon.tsx; check Career Home + Before the match at 375 px by eye.
 
-## ▶ DECK ONLINE UX UPDATE (2026-12-02) — branch `deck-ux` (worktree ../sabung-idol-deck-ux), NOT merged/deployed
+## ▶ DECK ONLINE UX UPDATE (2026-12-02) — MERGED to main + DEPLOYED (version c372ab9a); worktree ../sabung-idol-deck-ux (branch deck-ux)
 User asked (Deck Online only, Sabung Idol untouched): Indonesian text, see discards again, drag & drop, every card tappable
 for full info, leader info in play, fix Stand-in shown as HERO + other bugs, phone layout, per-faction deck before play,
 photos from his Full backup. Spec `docs/superpowers/specs/2026-12-02-deck-online-ux-design.md` + mockup
@@ -39,7 +39,7 @@ them (marker public/photos/.backup). EASY TO BREAK: board breakpoint is 1024 px 
 unplayable hand cards are `data-unplayable` (not disabled) so they still open info — e2e selects
 `button:not([data-unplayable])`. Bugs fixed: Stand-in HERO tag; phone sheet see-through (--panel undefined); Pass/Leader
 missing 768–1023 px; info layer behind the board. NEXT: Task 10 online deck builder = mockup `OnlineDeck.html` first
-(user approval), then Pick.cardIds + server validateDeck. Then merge deck-ux to main + deploy on the user's word.
+(user approval), then Pick.cardIds + server validateDeck. Live check 2026-12-02: real browsers 3/3 (both lock in at once, a move goes through). NOTE: `scripts/smoke.mjs` (Node WebSocket) is flaky against PRODUCTION only — a message sent right after another socket closes is sometimes held until the next one (5/5 ok on local wrangler dev); check prod with a browser script instead. Photos are baked in BOTH checkouts (main + worktree).
 
 ## ▶ SABUNG DECK ONLINE (2026-12-02) — LIVE https://sabung-deck.sabung-api.workers.dev (version 3329021b, main f7651df)
 User: Gwent on its own site, 2 players online via a link; data built in (repo photos `seed/idols.json`, 235/287 cards

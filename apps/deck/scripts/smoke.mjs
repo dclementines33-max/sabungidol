@@ -32,7 +32,7 @@ assert.equal((await b.next((m) => m.t === "room")).seat, "B");
 
 const c = open(code, "tok-c", "Eve");
 await c.hello();
-assert.equal((await c.next()).text, "Room full");
+assert.equal((await c.next()).text, "Room penuh");
 c.close();
 
 const leaders = await (await fetch(`${base}/api/leaders`)).json();
@@ -44,7 +44,7 @@ assert.ok(seen.game.sides.B.hand.every((card) => card.id.startsWith("hidden:")),
 assert.ok(seen.game.sides.A.hand.every((card) => !card.id.startsWith("hidden:")), "own hand visible");
 
 await a.send({ t: "act", action: { type: "pass", side: "B" } });
-assert.equal((await a.next((m) => m.t === "error")).text, "Not your card");
+assert.equal((await a.next((m) => m.t === "error")).text, "Bukan kartu kamu");
 
 const again = open(code, "tok-a", "");
 await again.hello();
