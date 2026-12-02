@@ -11,6 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { type CSSProperties, useMemo, useRef, useState } from "react";
 import { CAREER_STATE, career } from "../../data/careerClient";
 import { engine } from "../../data/engineClient";
+import { playRestOfRound } from "../../data/playRestOfRound";
 import { simulateMatch } from "../../data/simulateMatch";
 import { IDOLS_QUERY } from "../../data/IdolDataProvider";
 import { notify } from "../../data/notices";
@@ -57,7 +58,7 @@ export function BeforeMatch({ match, onClose }: { match: Match; onClose: () => v
     if (saved.current) return;
     saved.current = true;
     career({ kind: "acceptGwent", matchId: match.id, rounds: roundsForMatch(s, "A", match.idolA === me.id) })
-      .then((r) => notify({ level: "success", message: `Result saved: ${r.scoreA}–${r.scoreB}` }))
+      .then((r) => { notify({ level: "success", message: `Result saved: ${r.scoreA}–${r.scoreB}` }); return playRestOfRound(match.id); })
       .catch((e: unknown) => notify({ level: "error", code: "E-PLAY-002", message: "The match result wasn't saved.", context: e instanceof Error ? e.message : String(e) }))
       .finally(refresh);
   };

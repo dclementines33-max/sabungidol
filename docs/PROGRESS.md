@@ -20,8 +20,9 @@ form chips (last 5 league results), AI level + Bo/cards chips, Simulate on the s
 with Before the match), Coming up with Bo + AI columns (Play kept: it opens Before the match), league table (8 rows
 around her, `tr.me`), top story about her from `seasonStory` (else the season's top story), card gacha teaser. The user
 said ONLY Career Home bothered him (Sabung Idol screens are fine). Header season chip says "Career · Season 1 · live" in the Career world (no matchday: would need a query in the shell).
-OPEN QUESTION to the user: after his match, other matches do NOT simulate by themselves (bulk play on the Play page /
-competition panels skips his matches, spec §5.1) — asked whether he wants auto-sim after his match is saved.
+USER PICKED auto (2026-12-02): after her match is saved (Gwent or Simulate) `data/playRestOfRound.ts` plays the rest of
+that round — a league matchday in every league (target comps + round), a cup round in that cup; her own matches stay
+for her (skipsPlayer). If the Play page already played ahead, it adds nothing (no toast).
 NEXT: card gacha / credits (spec §2 "next update").
 
 ### Mockup polish (done)
