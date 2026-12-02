@@ -27,7 +27,11 @@ USER (2026-12-02): Career Home + Before the match looked like "pasted layout, no
 (design/NOTES.md, `penjelasan untuk perubahan keseluru.txt`: bold, experimental, ANTI-GRID, editorial / Swiss punk / spatial,
 no boxes, grunge textures) on EVERY screen, also ones with a mockup (the old Hub/PreMatch mockups were a box grid). New
 mockups for his approval: design/mockups/sabung-deck/Hub2.html (1680×1016 content area) + PreMatch2.html (1920×1080),
-served by launch.json "mockups" (:5192). Build only after he approves.
+served by launch.json "mockups" (:5192). APPROVED + BUILT + DEPLOYED 5098802b (commit 8689646): Hub2 → CareerHome.tsx +
+career/careerHub.css (`ch-`, stacked below 1600 px, the mockup from 1600 px; huge words fit via `--len` + container
+units); PreMatch2 → BeforeMatch.tsx + career/careerPreMatch.css (`pm-`, phone first, poster from 1024 px, vertical
+names). Photos load at size 1024. The design order is now in the global skill `design-brief` (~/.claude/skills),
+`~/.claude/CLAUDE.md`, the project CLAUDE.md and design/NOTES.md: read rules → mockup → approval → build.
 RULE: there is NO xl: breakpoint (tokens.css: sm 640 / md 1024 / lg 1440 only) — xl: classes do nothing (one left in
 gwent/GameWon.tsx, padding only). Career Home goes 3 columns at min-[1680px] (menu open needs it).
 NEXT: card gacha / credits (spec §2 "next update").
