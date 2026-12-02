@@ -4,6 +4,7 @@ import {
   Archive, ChartColumn, Contact, Cards, Crown, Database, FilePlus2, Gauge, GitCompareArrows, House, LayoutDashboard, Marble, Medal,
   Newspaper, Ranks, Settings, Skull, Swords, Tiers, TrendingUp, Trophy, UserRoundX, Users, UsersRound, type Icon as IconType,
 } from "@sabung/ui/icons";
+import type { World } from "../../data/world";
 
 export type NavItem = { label: string; to: string; icon: IconType; phase: number };
 export type NavSpace = { id: "play" | "wiki" | "studio"; label: string; items: NavItem[] };
@@ -58,6 +59,11 @@ export const SPACES: NavSpace[] = [
     ],
   },
 ];
+
+// Panels with nothing to do with Sabung Deck or the career (user, 2026-12-02): not in the Career world's menu or pages.
+export const NOT_IN_CAREER = new Set(["/wiki/ranking", "/wiki/tiers", "/wiki/arenas", "/wiki/shame", "/studio/input", "/studio/marble"]);
+export const spacesIn = (world: World): NavSpace[] =>
+  world === "sabung" ? SPACES : SPACES.map((s) => ({ ...s, items: s.items.filter((i) => !NOT_IN_CAREER.has(i.to)) }));
 
 const ALL = [...SPACES.flatMap((s) => s.items), ...COMPETITIONS];
 

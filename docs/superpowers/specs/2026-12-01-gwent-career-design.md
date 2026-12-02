@@ -17,7 +17,9 @@ game is themed to Sabung Idol (idol photos as cards, idol terms, a new arena). I
 Goals
 - A separate "Career" world with a full Sabung season and ALL the normal panels and statistics (Home/Dashboard,
   competition panels, Hall of Champions, All-time Records, Career Stats, H2H, Season Story, Wiki…), kept apart from the
-  normal Sabung Idol data.
+  normal Sabung Idol data. CHANGED (user, 2026-12-02): the Career world leaves out the panels that do nothing for
+  Sabung Deck or the career — Ranking, Tier List, Arenas, Hall of Shame, Input Data, Marble Race (menu and page;
+  `NOT_IN_CAREER` in `components/shell/nav.ts`). The Sabung Idol world keeps every panel.
 - His idol's matches are played as Gwent (or simulated with one button when he is tired).
 - Gwent rules = Witcher 3 rules, re-skinned. The only deliberate rule changes are listed in §6.1.
 - Attractive visuals and animation everywhere (mockups + motion storyboard are the bar).

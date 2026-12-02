@@ -3,7 +3,8 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { BookOpen, House, Search, Swords, Wrench } from "@sabung/ui/icons";
 import { useState } from "react";
-import { type NavSpace, SPACES, spaceOf } from "./nav";
+import { useWorld } from "../../data/useWorld";
+import { type NavSpace, spaceOf, spacesIn } from "./nav";
 import { NavSheet } from "./NavSheet";
 
 const ICON = { play: Swords, wiki: BookOpen, studio: Wrench };
@@ -23,7 +24,7 @@ export function BottomBar({ onSearch }: { onSearch?: () => void }) {
       </button>
     );
   };
-  const [play, wiki, studio] = SPACES;
+  const [play, wiki, studio] = spacesIn(useWorld());
   return (
     <>
       <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-bg-raised pb-[env(safe-area-inset-bottom)] sm:hidden">

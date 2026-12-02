@@ -1,12 +1,13 @@
 // What the command palette can find (PRD §8): every panel, the 9 competitions, and the commands
 // that exist so far. Idols, groups and season commands join when their data exists (Fase 2–3).
 import { type Icon as IconType, PanelLeft, CheckCheck } from "@sabung/ui/icons";
-import { COMPETITIONS, SPACES } from "./nav";
+import type { World } from "../../data/world";
+import { COMPETITIONS, spacesIn } from "./nav";
 
 export type PaletteItem = { id: string; label: string; group: string; icon: IconType; to?: string; command?: string };
 
-export function paletteItems(): PaletteItem[] {
-  const panels = SPACES.flatMap((space) =>
+export function paletteItems(world: World = "sabung"): PaletteItem[] {
+  const panels = spacesIn(world).flatMap((space) =>
     space.items.map((item) => ({ id: item.to, label: item.label, group: space.label, icon: item.icon, to: item.to })));
   const competitions = COMPETITIONS.map((item) => ({ id: item.to, label: item.label, group: "Competitions", icon: item.icon, to: item.to }));
   const commands = [

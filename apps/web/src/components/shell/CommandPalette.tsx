@@ -4,6 +4,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useNavigate } from "@tanstack/react-router";
 import { Search } from "@sabung/ui/icons";
 import { useEffect, useId, useMemo, useState } from "react";
+import { useWorld } from "../../data/useWorld";
 import { filterItems, type PaletteItem, paletteItems } from "./paletteItems";
 
 export function CommandPalette({ open, onOpenChange, onCommand }: {
@@ -12,7 +13,8 @@ export function CommandPalette({ open, onOpenChange, onCommand }: {
   onCommand: (command: string) => void;
 }) {
   const navigate = useNavigate();
-  const items = useMemo(paletteItems, []);
+  const world = useWorld();
+  const items = useMemo(() => paletteItems(world), [world]);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const id = useId();

@@ -8,7 +8,7 @@ import { useNotices } from "../../data/notices";
 import { PANEL_ERROR_CODE, PanelError } from "../PanelError";
 import { PanelPlaceholder } from "../PanelPlaceholder";
 import { AppShell } from "./AppShell";
-import { COMPETITIONS, SPACES, panelFor } from "./nav";
+import { COMPETITIONS, SPACES, panelFor, spacesIn } from "./nav";
 
 afterEach(() => {
   cleanup();
@@ -89,6 +89,15 @@ describe("a crashing panel (PRD §14.2)", () => {
 });
 
 describe("AppShell (agreed shell)", () => {
+  it("the Career world leaves out the panels with nothing to do with Sabung Deck (user, 2026-12-02)", async () => {
+    localStorage.setItem("sabung-world", "career");
+    await showShellAt("/wiki/tiers");
+    expect(screen.getByText("Not in the Career world")).toBeTruthy();
+    const rail = screen.getAllByRole("navigation", { name: "Main navigation" })[0]!;
+    for (const name of ["Tier List", "Ranking", "Arenas", "Hall of Shame", "Input Data", "Marble Race"]) expect(within(rail).queryByRole("link", { name })).toBeNull();
+    expect(within(rail).getByRole("link", { name: "Rating Manager" })).toBeTruthy();
+    expect(spacesIn("sabung")).toBe(SPACES); // the normal world keeps every panel
+  });
   it("titles the page and marks the active link", async () => {
     await showShellAt("/wiki/career");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Career Stats");

@@ -1,11 +1,13 @@
 // Left rail (agreed shell): icons only from 640 px, full width from 1024 px unless the user collapsed it.
 import { Link } from "@tanstack/react-router";
 import { PanelLeftClose, PanelLeftOpen } from "@sabung/ui/icons";
-import { SPACES } from "./nav";
+import { useWorld } from "../../data/useWorld";
+import { spacesIn } from "./nav";
 import { SpaceLinks } from "./SpaceLinks";
 
 export function NavRail({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const label = collapsed ? "never" : "wide";
+  const spaces = spacesIn(useWorld());
   return (
     <nav
       aria-label="Main navigation"
@@ -16,7 +18,7 @@ export function NavRail({ collapsed, onToggle }: { collapsed: boolean; onToggle:
         <span className={collapsed ? "sr-only" : "sr-only md:not-sr-only"}>Sabung Idol</span>
       </Link>
       <div className="flex-1 space-y-6">
-        {SPACES.map((space) => (
+        {spaces.map((space) => (
           <section key={space.id} aria-labelledby={`rail-${space.id}`}>
             <h2 id={`rail-${space.id}`} className={`${collapsed ? "sr-only" : "sr-only md:not-sr-only"} kicker m-0 mb-1 block px-3`}>
               {space.label}
