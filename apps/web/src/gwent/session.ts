@@ -14,6 +14,8 @@ export function actorOf(s: GameState, you: Side): Side | null {
   return s.turn;
 }
 
+export type GwentSession = ReturnType<typeof useGwentSession>;
+
 export function useGwentSession({ start, you, level, thinkMs = [800, 1600], onAction }: {
   start: GameState; you: Side; level: AiLevel; thinkMs?: [number, number]; onAction?: (s: GameState) => void;
 }) {

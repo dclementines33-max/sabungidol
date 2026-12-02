@@ -4,7 +4,7 @@
 // store; `onAction` sees every applied action (Career saves the live series there).
 import { type AiLevel, type Card, type GameState, scoreOf, type Side } from "@sabung/gwent";
 import { type ReactNode, useMemo, useState } from "react";
-import { useGwentSession } from "../../gwent/session";
+import { type GwentSession, useGwentSession } from "../../gwent/session";
 import { BoardRows } from "./BoardRows";
 import { cardName } from "./CardView";
 import { CornerPanel, PassLeader } from "./CornerPanel";
@@ -21,14 +21,15 @@ export type StageProps = {
   faces?: { you?: string | null; ai?: string | null };
   onAction?: (s: GameState) => void; endActions?: () => ReactNode; onLeave: () => void;
   thinkMs?: [number, number];
+  useSession?: (p: { start: GameState; you: Side; level: AiLevel; onAction?: (s: GameState) => void; thinkMs?: [number, number] }) => GwentSession; // online play: the room drives the board
 };
 
 // The big word slammed over the board for a moment (motion storyboard).
 const FLASH: Record<string, string> = { pass: "Pass", dispatch: "Exposed", savage: "Exposed", leaderScorch: "Exposed", tieFlip: "Spotlight" };
 const LED_LABEL = "text-[11px] font-extrabold tracking-[.2em] text-[var(--text2)] uppercase";
 
-export default function GwentStage({ start, you, level, names, faces, onAction, endActions, onLeave, thinkMs }: StageProps) {
-  const session = useGwentSession({ start, you, level, onAction, thinkMs });
+export default function GwentStage({ start, you, level, names, faces, onAction, endActions, onLeave, thinkMs, useSession = useGwentSession }: StageProps) {
+  const session = useSession({ start, you, level, onAction, thinkMs });
   const { state, legal, selected, select, options, act, yourMove, thinking } = session;
   const [leaderOpen, setLeaderOpen] = useState(false);
   const ai: Side = you === "A" ? "B" : "A";

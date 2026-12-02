@@ -1,5 +1,24 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "jsx": "react-jsx", "types": ["vite/client", "@cloudflare/workers-types", "node"], "resolveJsonModule": true },
-  "include": ["src", "scripts", "e2e", "vite.config.ts", "playwright.config.ts"]
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "types": [
+      "vite/client",
+      "@cloudflare/workers-types",
+      "node"
+    ],
+    "resolveJsonModule": true,
+    "paths": {
+      "@web/*": [
+        "../web/src/*"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "scripts",
+    "e2e",
+    "vite.config.ts",
+    "playwright.config.ts"
+  ]
 }
