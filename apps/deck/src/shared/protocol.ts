@@ -12,5 +12,5 @@ export type ClientMsg =
   | { t: "rematch" };
 
 export type ServerMsg =
-  | { t: "room"; seat: Seat; names: Partial<Record<Seat, string>>; bestOf: BestOf; picked: Seat[]; yourPick?: Pick; game: GameState | null }
+  | { t: "room"; seat: Seat; names: Partial<Record<Seat, string>>; bestOf: BestOf; picked: Seat[]; online: Seat[]; yourPick?: Pick; game: GameState | null }
   | { t: "error"; text: string };

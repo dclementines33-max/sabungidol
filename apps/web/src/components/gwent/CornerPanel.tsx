@@ -40,7 +40,7 @@ function Corner({ state, side, name, face, mine, level, thinking }: {
 }
 
 export function CornerPanel({ state, you, names, faces, level, legal, thinking, onAct, onLeader }: {
-  state: GameState; you: Side; names: { you: string; ai: string }; faces?: { you?: string | null; ai?: string | null }; level: AiLevel;
+  state: GameState; you: Side; names: { you: string; ai: string }; faces?: { you?: string | null; ai?: string | null }; level?: AiLevel;
   legal: Action[]; thinking: boolean; onAct: (a: Action) => void; onLeader: () => void;
 }) {
   const ai: Side = you === "A" ? "B" : "A";

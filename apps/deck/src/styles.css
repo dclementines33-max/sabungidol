@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "@sabung/ui/theme.css";
+
+@source "../../../packages/ui/src";
+@source "../../web/src/components/gwent";
+@source "./";

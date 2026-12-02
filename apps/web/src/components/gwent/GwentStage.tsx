@@ -17,11 +17,11 @@ import "./gwent.css";
 import "./sabungDeck.css";
 
 export type StageProps = {
-  start: GameState; you: Side; level: AiLevel; names: { you: string; ai: string };
+  start: GameState; you: Side; level?: AiLevel; names: { you: string; ai: string }; // no level = a human rival (online)
   faces?: { you?: string | null; ai?: string | null };
   onAction?: (s: GameState) => void; endActions?: () => ReactNode; onLeave: () => void;
   thinkMs?: [number, number];
-  useSession?: (p: { start: GameState; you: Side; level: AiLevel; onAction?: (s: GameState) => void; thinkMs?: [number, number] }) => GwentSession; // online play: the room drives the board
+  useSession?: (p: { start: GameState; you: Side; level?: AiLevel; onAction?: (s: GameState) => void; thinkMs?: [number, number] }) => GwentSession; // online play: the room drives the board
 };
 
 // The big word slammed over the board for a moment (motion storyboard).
