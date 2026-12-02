@@ -1,11 +1,14 @@
 // Your hand under the arena, fanned as in the mockup (Main.html: each card a few degrees further round and lower toward the
-// ends; the picked card lifts and glows). Pick a card to see what it does; pick it again to put it back.
+// ends; the picked card lifts and glows). Pick a card to see what it does; pick it again to put it back. A playable card
+// can also be dragged onto the stage (`drag` = usePointerDrag's bind; the dragged one fades while its ghost moves).
 import type { GameState, Side } from "@sabung/gwent";
+import type { usePointerDrag } from "@web/components/dnd/usePointerDrag";
 import { specialPhoto } from "./specialPhoto";
 import { CardView } from "./CardView";
 
-export function HandFan({ state, you, selected, onSelect, canPlay }: {
+export function HandFan({ state, you, selected, onSelect, canPlay, drag, dragging }: {
   state: GameState; you: Side; selected: string | null; onSelect: (id: string | null) => void; canPlay: (id: string) => boolean;
+  drag: ReturnType<typeof usePointerDrag>["bind"]; dragging: string | null;
 }) {
   const hand = state.sides[you].hand;
   const mid = (hand.length - 1) / 2;
@@ -17,7 +20,7 @@ export function HandFan({ state, you, selected, onSelect, canPlay }: {
         const picked = selected === c.id;
         return (
           <span key={c.id} className="contents">
-            <span className="block" style={{ transform: picked ? `rotate(${off}deg) translateY(-40px)` : `rotate(${off * 3}deg) translateY(${off * off * 2}px)`, transition: "transform .18s", marginRight: i < hand.length - 1 ? -14 : 0 }}>
+            <span className="block touch-pan-x" {...(canPlay(c.id) ? drag(c.id) : {})} style={{ opacity: dragging === c.id ? 0.3 : 1, transform: picked ? `rotate(${off}deg) translateY(-40px)` : `rotate(${off * 3}deg) translateY(${off * off * 2}px)`, transition: "transform .18s", marginRight: i < hand.length - 1 ? -14 : 0 }}>
               <CardView card={c} rowMark photo={c.kind === "special" ? specialPhoto(state, you, c, "hand") : undefined}
                 selected={picked} disabled={!canPlay(c.id)} onClick={() => onSelect(picked ? null : c.id)} />
             </span>

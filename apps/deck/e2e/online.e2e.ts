@@ -16,6 +16,24 @@ async function move(p: Page) {
   } else await p.getByRole("button", { name: "Pass" }).click();
 }
 
+// Drag a unit from the hand onto a lane that lights up; the idol lands there.
+async function dragPlay(p: Page) {
+  const card = p.getByRole("group", { name: /^Tangan kamu/ }).getByRole("button", { name: /kekuatan/ }).and(p.locator(":enabled")).first();
+  const name = (await card.getAttribute("aria-label"))!.split(",")[0]!;
+  const from = (await card.boundingBox())!;
+  await p.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await p.mouse.down();
+  await p.mouse.move(from.x + from.width / 2, from.y - 80, { steps: 6 });
+  const lane = p.locator(".sd-lane.drop").first();
+  await expect(lane).toBeVisible();
+  const to = (await lane.boundingBox())!;
+  await p.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+  await p.mouse.up();
+  const ways = p.getByRole("list", { name: "Cara memainkan" }).getByRole("button");
+  if (await ways.count()) await ways.first().click();
+  await expect(p.getByRole("list", { name: /^Idol / }).getByRole("button", { name: new RegExp(`^${name},`) }).first()).toBeVisible();
+}
+
 test("two players play a whole series online", async ({ browser }) => {
   const a = await newPlayer(browser);
   await a.goto("/");
@@ -43,6 +61,9 @@ test("two players play a whole series online", async ({ browser }) => {
   await b.getByRole("button", { name: "Lock in" }).click();
 
   for (const p of [a, b]) await p.getByRole("button", { name: "Simpan semua" }).click({ timeout: 30_000 });
+  const first = (await a.getByRole("status").filter({ hasText: "Giliran kamu" }).isVisible()) ? a : b;
+  await expect(first.getByRole("status").filter({ hasText: "Giliran kamu" })).toBeVisible();
+  await dragPlay(first);
   await a.screenshot({ path: "test-results/online-board.png" });
 
   const result = a.getByRole("region", { name: "Hasil seri" });

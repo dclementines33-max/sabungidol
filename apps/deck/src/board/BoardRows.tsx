@@ -14,7 +14,9 @@ function fanchantOn(state: GameState, side: Side, row: Row): SpecialCard {
   return state.sides[side].field.find((c) => c.id === e?.cardId) ?? { kind: "special", id: `horn-${side}-${row}`, special: "fanchant" };
 }
 
-export function BoardRows({ state, side, owner, mirrored, mine, onInfo }: { state: GameState; side: Side; owner: string; mirrored?: boolean; mine?: boolean; onInfo: (id: string) => void }) {
+export function BoardRows({ state, side, owner, mirrored, mine, onInfo, accepts }: {
+  state: GameState; side: Side; owner: string; mirrored?: boolean; mine?: boolean; onInfo: (id: string) => void; accepts: ((target: string) => boolean) | null; // null = no drag
+}) {
   const rows: Row[] = mirrored ? ["rap", "dance", "vocal"] : ["vocal", "dance", "rap"];
   return (
     <>
@@ -27,7 +29,8 @@ export function BoardRows({ state, side, owner, mirrored, mine, onInfo }: { stat
         const strongest = [...cards].filter((c) => !c.standIn).sort((a, b) => b.strength - a.strength)[0]?.idolId ?? null;
         const colour = horn ? "var(--gold)" : incident ? "var(--hot)" : total === 0 ? "var(--muted)" : undefined;
         return (
-          <section key={row} aria-label={`${owner}: row ${ROW_NAMES[row]}, ${total}`} className={`sd-lane ${incident ? "smoke gw-incident" : ""} ${horn ? "chant gw-horn" : ""}`}
+          <section key={row} aria-label={`${owner}: row ${ROW_NAMES[row]}, ${total}`} data-drop={`${side}:${row}`} data-drop-label={`Lepas di sini · ${ROW_NAMES[row]}`}
+            className={`sd-lane ${incident ? "smoke gw-incident" : ""} ${horn ? "chant gw-horn" : ""} ${accepts ? (accepts(`${side}:${row}`) ? "drop" : "dim") : ""}`}
             style={{ "--side": mine ? "var(--hot)" : "var(--cool)" } as CSSProperties}>
             <span className="rowname" style={horn ? { color: "var(--gold)" } : undefined}>
               {rowIcon(row)}{ROW_NAMES[row]}{incident ? ` · ${INCIDENT[row]}` : ""}{horn ? " · fanchant ×2" : ""}
@@ -35,7 +38,7 @@ export function BoardRows({ state, side, owner, mirrored, mine, onInfo }: { stat
             {horn ? <CardView card={fanchantOn(state, side, row)} w={50} photo={strongest} onClick={fanchantOn(state, side, row).id.startsWith("horn-") ? undefined : () => onInfo(fanchantOn(state, side, row).id)} /> : <span className="slot" aria-hidden="true">{slotIcon()}</span>}
             <p aria-hidden="true" className="rs m-0" style={{ color: colour }}><span>{total}</span></p>
             <ol aria-label={`Idol ${ROW_NAMES[row]}`} className="cards">
-              {cards.map((c, i) => <li key={c.id} className="gw-land"><CardView card={c} strength={str[i]} w={66} onClick={() => onInfo(c.id)} /></li>)}
+              {cards.map((c, i) => <li key={c.id} className="gw-land" data-drop={`card:${c.id}`}><CardView card={c} strength={str[i]} w={66} onClick={() => onInfo(c.id)} /></li>)}
             </ol>
           </section>
         );
