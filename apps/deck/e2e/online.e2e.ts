@@ -8,8 +8,10 @@ const newPlayer = async (browser: Browser) => (await browser.newContext({ viewpo
 async function move(p: Page) {
   const next = p.getByRole("button", { name: /^(Game berikutnya|Lihat hasil)$/ });
   if (await next.isVisible()) return next.click();
+  const info = p.getByRole("button", { name: "Tutup ✕" }); // a card tapped as the turn passed opens its info instead
+  if (await info.isVisible()) return info.click();
   if (!(await p.getByRole("status").filter({ hasText: "Giliran kamu" }).isVisible())) return;
-  const card = p.getByRole("group", { name: /^Tangan kamu/ }).locator("button:enabled").first();
+  const card = p.getByRole("group", { name: /^Tangan kamu/ }).locator("button:not([data-unplayable])").first();
   if (await card.count()) {
     await card.click();
     await p.getByRole("list", { name: "Cara memainkan" }).getByRole("button").first().click();
@@ -18,7 +20,7 @@ async function move(p: Page) {
 
 // Drag a unit from the hand onto a lane that lights up; the idol lands there.
 async function dragPlay(p: Page) {
-  const card = p.getByRole("group", { name: /^Tangan kamu/ }).getByRole("button", { name: /kekuatan/ }).and(p.locator(":enabled")).first();
+  const card = p.getByRole("group", { name: /^Tangan kamu/ }).getByRole("button", { name: /kekuatan/ }).and(p.locator(":not([data-unplayable])")).first();
   const name = (await card.getAttribute("aria-label"))!.split(",")[0]!;
   const from = (await card.boundingBox())!;
   await p.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
@@ -122,7 +124,7 @@ test("two players play a series on phones", async ({ browser }) => {
   await expect(last).toBeInViewport();
   expect(await last.evaluate((el) => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })).toBe(true); // not covered
   await p.screenshot({ path: "test-results/phone-board.png" });
-  await p.getByRole("group", { name: /^Tangan kamu/ }).getByRole("button", { name: /kekuatan/ }).and(p.locator(":enabled")).first().click(); // an idol, so one lands on the stage
+  await p.getByRole("group", { name: /^Tangan kamu/ }).getByRole("button", { name: /kekuatan/ }).and(p.locator(":not([data-unplayable])")).first().click(); // an idol, so one lands on the stage
   const play = p.getByRole("list", { name: "Cara memainkan" }).getByRole("button").first();
   await play.click({ trial: true });
   await p.screenshot({ path: "test-results/phone-sheet.png" });

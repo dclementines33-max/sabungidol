@@ -84,7 +84,7 @@ export default function GwentStage({ start, you, names, faces, endActions, onLea
         <div className="sd-dock">
         <PhoneMine state={state} side={you} onInfo={setInfo} onPile={setPile} />
         <p className="m-0 flex items-center justify-between lg:hidden"><span className="sd-kick text-[9px] whitespace-nowrap">Tangan · {state.sides[you].hand.length}</span><span className="sd-cap text-[10px] whitespace-nowrap">pencet = info · tahan & tarik = main · geser →</span></p>
-        <HandFan state={state} you={you} selected={selected} onSelect={(id) => { setLeaderOpen(false); select(id); }}
+        <HandFan state={state} you={you} selected={selected} onInfo={openInfo} onSelect={(id) => { setLeaderOpen(false); select(id); }}
           canPlay={(id) => legal.some((a) => a.type === "play" && a.cardId === id)} drag={bind} dragging={drag?.id ?? null} />
         <PassLeader pass={pass} leaderReady={legal.some((a) => a.type === "leader")} leaderText={LEADER_TEXT[state.sides[you].leader.ability]} onAct={doAct} onLeader={openLeader} className="flex gap-2 lg:hidden" />
         </div>

@@ -67,6 +67,12 @@ describe("Gelanggang board", () => {
     expect(screen.getByRole("dialog", { name: "Sisa deck kamu" })).toBeTruthy();
   });
 
+  it("on the rival's turn a hand card still opens its info", () => {
+    show(game({ hand: [unit("Ari", 5)] }, {}, "B"));
+    fireEvent.click(screen.getByRole("button", { name: "Ari, kekuatan 5, belum bisa dimainkan" }));
+    expect(screen.getByRole("dialog", { name: "Info: Ari" }).textContent).toMatch(/Di tangan · kamu/);
+  });
+
   it("a selected Dispatch previews who it knocks out", () => {
     show(game({ hand: [special("dispatch", "d1")] }, { board: board({ dance: [unit("Winter", 9, ["dance"])] }) }));
     fireEvent.click(screen.getByRole("button", { name: "Dispatch" }));

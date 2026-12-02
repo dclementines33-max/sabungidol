@@ -65,7 +65,7 @@
 .sd-card.leader { --frame: linear-gradient(150deg, #ffe0a0, #7d0018 40%, #010003 60%, #f0c75e); }
 .sd-card.standin { --frame: linear-gradient(155deg, #a99bf0, #340a13); }
 button.sd-card { cursor: pointer; transition: transform .18s; }
-button.sd-card:disabled { cursor: default; filter: saturate(.7) brightness(.85); }
+button.sd-card[data-unplayable] { filter: saturate(.7) brightness(.85); } /* still opens its info */
 .sd-card.picked { box-shadow: 0 0 0 3px var(--hot), 0 0 40px 2px rgb(255 77 99 / .6), 0 18px 30px -8px #000; }
 
 /* ---------- Arena ---------- */

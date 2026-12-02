@@ -6,8 +6,8 @@ import type { usePointerDrag } from "@web/components/dnd/usePointerDrag";
 import { specialPhoto } from "./specialPhoto";
 import { CardView } from "./CardView";
 
-export function HandFan({ state, you, selected, onSelect, canPlay, drag, dragging }: {
-  state: GameState; you: Side; selected: string | null; onSelect: (id: string | null) => void; canPlay: (id: string) => boolean;
+export function HandFan({ state, you, selected, onSelect, onInfo, canPlay, drag, dragging }: {
+  state: GameState; you: Side; selected: string | null; onSelect: (id: string | null) => void; onInfo: (id: string) => void; canPlay: (id: string) => boolean;
   drag: ReturnType<typeof usePointerDrag>["bind"]; dragging: string | null;
 }) {
   const hand = state.sides[you].hand;
@@ -22,7 +22,7 @@ export function HandFan({ state, you, selected, onSelect, canPlay, drag, draggin
           <span key={c.id} className="contents">
             <span className="block touch-pan-x" {...(canPlay(c.id) ? drag(c.id) : {})} style={{ opacity: dragging === c.id ? 0.3 : 1, transform: picked ? `rotate(${off}deg) translateY(-40px)` : `rotate(${off * 3}deg) translateY(${off * off * 2}px)`, transition: "transform .18s", marginRight: i < hand.length - 1 ? -14 : 0 }}>
               <CardView card={c} rowMark photo={c.kind === "special" ? specialPhoto(state, you, c, "hand") : undefined}
-                selected={picked} disabled={!canPlay(c.id)} onClick={() => onSelect(picked ? null : c.id)} />
+                selected={picked} disabled={!canPlay(c.id)} onClick={() => (canPlay(c.id) ? onSelect(picked ? null : c.id) : onInfo(c.id))} />
             </span>
           </span>
         );
