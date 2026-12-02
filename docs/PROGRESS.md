@@ -23,6 +23,35 @@ after her match; header chip "Career ·". NEXT (Claude's suggestion, user to pic
 3. Small: Series result league points + move chips (data not shown yet); header title truncates at 1280 px ("NEW CAR");
    dead `xl:` padding in gwent/GameWon.tsx; check Career Home + Before the match at 375 px by eye.
 
+## ▶ SABUNG DECK ONLINE (2026-12-02) — LIVE https://sabung-deck.sabung-api.workers.dev (version 3329021b, main f7651df)
+User: Gwent on its own site, 2 players online via a link; data built in (repo photos `seed/idols.json`, 235/287 cards
+matched by name+group, rest placeholder); deck = faction + leader, cards auto (`buildAiDeck`); server holds the game
+(Durable Object per room, `viewFor` hides the rival hand). Doc: `docs/superpowers/specs/2026-12-02-sabung-deck-online-design.md`
+APPROVED; plan `docs/superpowers/plans/2026-12-02-sabung-deck-online.md`, branch `deck-online` (ledger in
+`.superpowers/sdd/2026-12-02-sabung-deck-online/progress.md`). Tasks 1–5 DONE: `apps/deck` (@sabung/deck) = room rules
+(server/room.ts), viewFor (hides rival hand/deck + leaky log ids), Worker + RoomObject Durable Object (wrangler.jsonc,
+`node scripts/smoke.mjs http://localhost:8790` after `wrangler dev --port 8790`), photos baked by scripts/buildPhotos.mjs
+(235/287, gitignored output), useOnlineSession (redraw is simultaneous online). GwentStage got an optional `useSession`
+prop. Mockup `design/mockups/sabung-deck/Online.html` APPROVED → Tasks 7–8 DONE (branch deck-online, 8 commits
+3eb3027..f7651df, merged to main + DEPLOYED 2026-12-02; live e2e 2/2 + smoke ok): Home (`pages/Home.tsx`), name step for a link opener (main.tsx), Room setup
+(`pages/Setup.tsx`), states + board (`pages/RoomView.tsx`, GwentStage with useOnlineSession), `online.css` (`on-` prefix).
+Server sends `online` seats ("<friend> dropped out" banner). Web board: StageProps.level optional (no "AI" words for a
+human rival). e2e `apps/deck/e2e/online.e2e.ts` (two contexts, whole series, reload mid-game, rematch; `pnpm --filter
+@sabung/deck exec playwright test`, ~40 s). Run locally: `pnpm --filter @sabung/deck build` then `wrangler dev --port 8790`
+in apps/deck → http://localhost:8790. Deploy (user's word): `pnpm --filter @sabung/deck build && pnpm --filter
+@sabung/deck exec wrangler deploy` → sabung-deck.<account>.workers.dev. EASY TO BREAK: main.tsx must import styles.css
+FIRST (layer order; else Tailwind base beats the `components` layer). Card v2 parked.
+
+## ▶ CARD V2 MOCKUP (2026-12-02) — waiting for the user's OK
+User: other Career screens are fine for now; before the gacha, redesign the Gwent card + card versions for the gacha.
+Mockups (not committed, :5192): `design/mockups/sabung-deck/Cards2.html` (game kinds: idol by tier, hero, leader, specials,
+incidents, 64/40 px sizes) + `Rarity.html` (5 gacha versions Stage/Encore/Era/Signed/Black Label, draft pull rates);
+shared `cards2.css` (`.gc`, "torn poster": no frame, cut corner, torn tier tab, halftone/scratches). Claude's proposal:
+versions are cosmetic only (same strength). USER (2026-12-02): mockup "aman so far"; NO automatic photo sync into the
+career world (the career copies photo records only at start). He adds gallery photos in the normal world first, then says
+go; Claude may use them freely for the gacha (for mockups: ask for a Full backup .sabung, OPFS is unreachable from here).
+Next after his go: gacha brainstorm (credits, price, rates, duplicates) → build.
+
 ## ▶ SABUNG DECK PHASE 3 DONE — GATE APPROVED (2026-12-02, user: "permainan gwent sudah oke").
 
 DONE (2026-12-02, polish session; DEPLOYED aa6922e3, commits 3c77f43 9179709 8e3fc49 baccd4e + 3-column fix): (1) the Career world hides 6 panels the user agreed have nothing to do
