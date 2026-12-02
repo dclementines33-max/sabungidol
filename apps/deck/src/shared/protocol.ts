@@ -14,3 +14,7 @@ export type ClientMsg =
 export type ServerMsg =
   | { t: "room"; seat: Seat; names: Partial<Record<Seat, string>>; bestOf: BestOf; picked: Seat[]; online: Seat[]; yourPick?: Pick; game: GameState | null }
   | { t: "error"; text: string };
+
+// Errors the page turns into their own screens (the server sends exactly these).
+export const ROOM_FULL = "Room penuh";
+export const ROOM_NOT_FOUND = "Room tidak ditemukan";

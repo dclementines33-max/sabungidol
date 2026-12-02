@@ -27,7 +27,7 @@ export function DeckEditor({ faction, initial, onSave, onAuto, onClose }: {
   const [last, setLast] = useState<Card | null>(null);
   const [phoneTab, setPhoneTab] = useState<"coll" | "deck">("coll");
   const sum = deckSummary(ids);
-  useEffect(() => window.scrollTo(0, 0), []); // the Room may be scrolled down to Atur deck
+  useEffect(() => { window.scrollTo(0, 0); }, []); // block body: new Chrome returns a Promise, which React would call as cleanup
   const q = query.trim().toLowerCase();
   const units = POOL.units.filter((u) => (tab === "faction" ? u.faction === faction : u.faction === "neutral"))
     .filter((u) => (filter === "all" ? true : filter === "hero" ? u.hero : u.rows.includes(filter)))

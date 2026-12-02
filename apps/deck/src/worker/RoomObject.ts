@@ -1,7 +1,7 @@
 // One room (Durable Object): keeps the Room value in storage, takes messages from its WebSockets, and sends each seat
 // its own view after every change. Idle 24 h → deleted (alarm).
 import { DurableObject } from "cloudflare:workers";
-import type { ClientMsg, Seat, ServerMsg } from "../shared/protocol";
+import { type ClientMsg, ROOM_FULL, ROOM_NOT_FOUND, type Seat, type ServerMsg } from "../shared/protocol";
 import { act, newRoom, pickSide, rematch, type Room, setBestOf, takeSeat } from "../server/room";
 import { viewFor } from "../server/viewFor";
 
@@ -25,14 +25,14 @@ export class RoomObject extends DurableObject {
 
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer) {
     const room = await this.load();
-    if (!room) return this.send(ws, { t: "error", text: "Room tidak ditemukan" });
+    if (!room) return this.send(ws, { t: "error", text: ROOM_NOT_FOUND });
     let msg: ClientMsg;
     try { msg = JSON.parse(String(raw)); } catch { return this.send(ws, { t: "error", text: "Pesan tidak valid" }); }
     const seat = (ws.deserializeAttachment() as Tag).seat;
     let next: Room | string;
     if (msg.t === "hello") {
       const got = takeSeat(room, String(msg.token ?? ""), String(msg.name ?? "").slice(0, 24));
-      if (got === "full") return this.send(ws, { t: "error", text: "Room penuh" });
+      if (got === "full") return this.send(ws, { t: "error", text: ROOM_FULL });
       ws.serializeAttachment({ seat: got.seat } satisfies Tag);
       next = got.room;
     } else if (!seat) return this.send(ws, { t: "error", text: "Sapa dulu" });
