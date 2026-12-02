@@ -10,6 +10,7 @@ file only when the task touches it. Keep this file current: update it at the end
   step; the user said "run several steps in a row, efficiently" â€” stop only for real decisions.
 
 ## ▶ SABUNG DECK PHASE 3 — MOCKUP POLISH DONE (2026-12-02). Waiting for the user (Phase 3 gate).
+DEPLOYED to production 3d77c317 (user said deploy; gate not yet approved). Deploy = web build, then `pnpm --filter @sabung/api exec wrangler deploy` (auto mode blocks it: the user switches the permission mode).
 
 NEW RULE (user 2026-12-02, in CLAUDE.md + design/NOTES.md): a screen that has its own mockup is built EXACTLY like it
 (layout, colours, sizes, type, decoration) — the mockups were made from the theme tokens. How: `components/gwent/
