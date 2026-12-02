@@ -23,6 +23,14 @@ after her match; header chip "Career ·". NEXT (Claude's suggestion, user to pic
 3. Small: Series result league points + move chips (data not shown yet); header title truncates at 1280 px ("NEW CAR");
    dead `xl:` padding in gwent/GameWon.tsx; check Career Home + Before the match at 375 px by eye.
 
+## ▶ HANDOVER (2026-12-03, deck-online session) — all saved
+Everything is committed on `main` (= branch `deck-ux`, worktree ../sabung-idol-deck-ux, same commit); live = 39dfe60f.
+NOT pushed to GitHub (main is ~83 commits ahead of origin; Graphify's map is old until a push). Mockups stay uncommitted in
+`design/mockups/sabung-deck/` (OnlineUX.html, OnlineDeck.html — both approved). Plan ledger done and removed.
+Open small items: Esc closes both the viewer and an info sheet opened from it; rerun buildPhotos with the backup path if
+the card list changes; `scripts/smoke.mjs` is flaky against production only (use a browser check). Sabung Idol's own
+Gwent still shows a Stand-in as HERO (fixed only in the online copy).
+
 ## ▶ DECK ONLINE UX UPDATE (2026-12-02) — MERGED to main + DEPLOYED (version c372ab9a); worktree ../sabung-idol-deck-ux (branch deck-ux)
 User asked (Deck Online only, Sabung Idol untouched): Indonesian text, see discards again, drag & drop, every card tappable
 for full info, leader info in play, fix Stand-in shown as HERO + other bugs, phone layout, per-faction deck before play,
