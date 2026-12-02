@@ -23,6 +23,11 @@ said ONLY Career Home bothered him (Sabung Idol screens are fine). Header season
 USER PICKED auto (2026-12-02): after her match is saved (Gwent or Simulate) `data/playRestOfRound.ts` plays the rest of
 that round — a league matchday in every league (target comps + round), a cup round in that cup; her own matches stay
 for her (skipsPlayer). If the Play page already played ahead, it adds nothing (no toast).
+USER (2026-12-02): Career Home + Before the match looked like "pasted layout, no design" — he wants the design brief
+(design/NOTES.md, `penjelasan untuk perubahan keseluru.txt`: bold, experimental, ANTI-GRID, editorial / Swiss punk / spatial,
+no boxes, grunge textures) on EVERY screen, also ones with a mockup (the old Hub/PreMatch mockups were a box grid). New
+mockups for his approval: design/mockups/sabung-deck/Hub2.html (1680×1016 content area) + PreMatch2.html (1920×1080),
+served by launch.json "mockups" (:5192). Build only after he approves.
 RULE: there is NO xl: breakpoint (tokens.css: sm 640 / md 1024 / lg 1440 only) — xl: classes do nothing (one left in
 gwent/GameWon.tsx, padding only). Career Home goes 3 columns at min-[1680px] (menu open needs it).
 NEXT: card gacha / credits (spec §2 "next update").

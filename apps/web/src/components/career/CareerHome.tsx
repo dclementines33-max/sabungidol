@@ -1,6 +1,6 @@
-// Career Home (spec §5), built like the mockup (design/mockups/sabung-deck/Hub.html): `/` in the Career world — your idol's
-// card with her league place, W-D-L, games won and form, her next match on a stage (Play opens Before the match, Simulate
-// uses the normal engine), what is coming up, her league table and the season's top story about her.
+// Career Home (spec §5), built like the approved mockup design/mockups/sabung-deck/Hub2.html (editorial / Swiss punk, no
+// boxed frames): `/` in the Career world — her next match as the centre piece (Play opens Before the match, Simulate uses
+// the normal engine), her card and form, her season as a sentence, what is coming up, her league table and top story.
 import { topNews } from "@sabung/engine";
 import { HAND_SIZE, levelForRating, rowsOf } from "@sabung/gwent";
 import { classifyMatch, readSeasonConfig, seasonBestOf } from "@sabung/shared";
@@ -19,15 +19,13 @@ import { rowIcon, silhouette } from "../gwent/deckIcons";
 import { KICKER, headline } from "../story/storyText";
 import { PlayMatchDialog } from "../play/PlayMatchDialog";
 import "../gwent/sabungDeck.css";
+import "./careerHub.css";
 
 const AI = { easy: "Easy", normal: "Normal", hard: "Hard", expert: "Expert" };
-const FORM = { W: "hot", D: "", L: "cool" };
 const nth = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
-const lock = (
-  <svg className="sd-ic text-[26px] text-[var(--gold)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-    <rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a4 4 0 0 1 8 0v2M12 12v3" />
-  </svg>
-);
+const count = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
+// A huge word that always fits its column: the font shrinks with the longest word (careerHub.css .ch-word).
+const fit = (text: string, max: number) => ({ "--len": Math.max(3, ...text.split(" ").map((w) => w.length)), "--max": `${max}px` }) as CSSProperties;
 
 export function CareerHome() {
   const source = useIdolSource();
@@ -65,102 +63,123 @@ export function CareerHome() {
   const row = view?.standings.find((r) => r.idolId === me.id);
   const games = row ? row.gamesWon + row.gamesLost : 0;
   const table = view?.standings ?? [];
-  const from = Math.max(0, Math.min((row?.rank ?? 1) - 5, table.length - 8));
+  const from = Math.max(0, Math.min((row?.rank ?? 1) - 4, table.length - 7));
   const story = topNews(stories.filter((s) => Object.values(s).includes(me.id)), 1)[0] ?? topNews(stories, 1)[0];
   const name = (id: string) => source.idol(id)?.name ?? id;
+  const form = [...(view?.form[me.id] ?? [])].reverse(); // newest on top
+  const rivalName = next ? (rival(next)?.name ?? "?") : "";
   return (
-    <div className="sd grid gap-7 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] min-[1680px]:grid-cols-[360px_minmax(0,1fr)_360px]">
-      <section aria-labelledby="you" className="flex flex-col gap-4">
-        <span className="sd-kick">My career</span>
-        <span className="sd-card t-a self-center" style={{ "--w": "230px" } as CSSProperties}>
-          <span className="art">{idol ? <IdolPhoto idolId={me.id} size={256} className="" /> : silhouette()}</span>
-          {idol && <span className="pw">{idol.rating}</span>}
-          <span className="ric">{rowIcon(rowsOf(role)[0]!)}</span>
-          <span className="plate"><span className="grp">{me.custom ? "Custom · " : ""}{idol?.groupName ?? "Soloist"}</span><h2 id="you" className="nm m-0">{me.name}</h2><span className="abl">{role?.split(", ")[0] ?? "All-rounder"}</span></span>
-        </span>
-        <dl className="m-0 grid grid-cols-3 gap-2 text-center">
-          <div className="sd-panel px-1 py-2.5"><dd className="sd-score m-0 text-[24px] whitespace-nowrap">{row ? nth(row.rank) : "–"}</dd><dt className="sd-cap text-[10px]">{league ? label(league) : "No league"}</dt></div>
-          <div className="sd-panel px-1 py-2.5"><dd className="sd-score m-0 text-[24px] whitespace-nowrap">{row ? `${row.wins}-${row.draws}-${row.losses}` : "–"}</dd><dt className="sd-cap text-[10px]">W-D-L</dt></div>
-          <div className="sd-panel px-1 py-2.5"><dd className="sd-score m-0 text-[24px] whitespace-nowrap">{games ? `${Math.round((row!.gamesWon / games) * 100)}%` : "–"}</dd><dt className="sd-cap text-[10px]">games won</dt></div>
-        </dl>
-        {!!view?.form[me.id]?.length && (
-          <div role="group" className="flex items-center gap-1.5" aria-label={`Form: ${view.form[me.id]!.join(" ")}`}>
-            <span className="sd-cap mr-1.5" aria-hidden="true">Form</span>
-            {view.form[me.id]!.map((f, i) => <span key={i} className={`sd-chip ${FORM[f]}`} aria-hidden="true"><span>{f}</span></span>)}
+    <div className="sd sd-stage ch">
+      <div className="ch-grit" aria-hidden="true" />
+      <span className="ch-ghost" aria-hidden="true">{season?.name ?? "Career"}</span>
+      <span className="ch-dots right-[30%] top-10 h-[220px] w-[130px]" aria-hidden="true" />
+
+      <div className="ch-hero">
+        <div className="ch-left">
+          <div className="ch-me">
+            {form.length > 0 && (
+              <ul className="ch-form" aria-label={`Form: ${view!.form[me.id]!.join(" ")}`}>
+                <li className="lbl" aria-hidden="true">Form</li>
+                {form.map((f, i) => <li key={i} className={f} aria-hidden="true">{f}</li>)}
+              </ul>
+            )}
+            <span className="sd-card t-a ch-card" style={{ "--w": "250px" } as CSSProperties}>
+              <span className="art">{idol ? <IdolPhoto idolId={me.id} size={1024} className="" /> : silhouette()}</span>
+              {idol && <span className="pw">{idol.rating}</span>}
+              <span className="ric">{rowIcon(rowsOf(role)[0]!)}</span>
+              <span className="plate"><span className="grp">{me.custom ? "Custom · " : ""}{idol?.groupName ?? "Soloist"}</span><h2 id="you" className="nm m-0">{me.name}</h2><span className="abl">{role?.split(", ")[0] ?? "All-rounder"}</span></span>
+            </span>
           </div>
-        )}
-        <Link to="/career/deck" className="sd-btn ghost small self-start"><span>Your decks</span></Link>
-        <div className="sd-panel mt-auto flex items-center gap-3 px-4 py-3.5 opacity-60">
-          {lock}
-          <div><div className="text-[13px] font-extrabold">Card gacha</div><div className="sd-cap text-[11px]">Credits from wins · next update</div></div>
-        </div>
-      </section>
-      <div className="flex min-w-0 flex-col gap-[18px]">
-        {state.live && (
-          <Link to="/play/$comp" params={{ comp: classifyMatch(state.live.matchId).comp }} className="sd-btn gold self-start">
-            <span>Resume your series · {classifyMatch(state.live.matchId).comp}</span>
-          </Link>
-        )}
-        {next && (
-          <section aria-label="Next match" className="sd-stage relative grid min-h-[370px] grid-cols-2 overflow-hidden shadow-[0_0_0_1px_rgb(255_77_99/.2)]">
-            <div className="relative z-[1] flex flex-col justify-end gap-2 bg-[linear-gradient(90deg,rgb(125_0_24/.45),transparent)] p-[26px]">
-              <span className="sd-kick">Next match · {next.round}</span>
-              <span className="text-[clamp(28px,3vw,40px)] leading-[.95] font-black uppercase [font-stretch:120%]">You<br /><span className="sd-vs text-[30px]">vs</span> {rival(next)?.name ?? "?"}</span>
-              <span className="sd-cap">{rival(next)?.groupName ?? "Solo"} · rating {rival(next)?.rating ?? "?"} · {label(next.comp)}</span>
-              <div className="mt-1 flex flex-wrap gap-2">
-                <span className="sd-chip cool"><span>AI level · {ai(next)}</span></span>
-                <span className="sd-chip"><span>Bo{bo(next)} · {HAND_SIZE[bo(next)]} cards</span></span>
-                <span className="sd-chip"><span>Gelanggang</span></span>
-              </div>
-              <div className="mt-3.5 flex flex-wrap gap-2.5">
-                <button type="button" className="sd-btn" onClick={() => setOpen(next.id)}><span>Play next match</span></button>
-                <button type="button" className="sd-btn ghost" onClick={() => void simulateMatch(next.id)}><span>Simulate</span></button>
-              </div>
+          {next && (
+            <div className="ch-you">
+              <span className="ch-ticks ml-auto" aria-hidden="true" />
+              <div className="ch-word" style={fit("You", 120)}><span>You</span></div>
+              <p className="ch-sub">{rival(next)?.groupName ?? "Solo"} · rating {rival(next)?.rating ?? "?"}. The AI plays her at <b>{ai(next)}</b>: a stronger deck and sharper passing as the rating climbs. Best of {bo(next)}, {HAND_SIZE[bo(next)]} cards to start, in the Gelanggang.</p>
             </div>
-            <span className="sd-portrait relative h-full w-full bg-transparent [clip-path:none] [&_img]:h-full [&_img]:object-cover [&_img]:[mask:linear-gradient(90deg,transparent,#000_35%)]">{rival(next) ? <IdolPhoto idolId={rivalId(next)} size={256} className="" /> : silhouette()}</span>
-          </section>
-        )}
-        <section aria-labelledby="next" className="flex flex-col gap-2.5">
-          <h2 id="next" className="sd-h-sec text-xl">Coming up</h2>
-          {mine.length === 0 && <p className="sd-cap m-0">No match of hers is waiting right now.</p>}
-          <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-            {mine.map((m) => (
-              <li key={m.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 bg-[rgb(42_9_18/.45)] px-3.5 py-2.5 md:grid-cols-[120px_minmax(0,1fr)_90px_110px_auto]">
-                <span className="hidden text-[11px] font-extrabold tracking-[.12em] text-[var(--text2)] uppercase md:block">{m.round}</span>
-                <span className="min-w-0 truncate font-extrabold">vs {rival(m)?.name ?? "?"} <span className="sd-cap">· {rival(m)?.groupName ?? "Solo"}<span className="md:hidden"> · {m.round}</span></span></span>
-                <span className="sd-chip hidden justify-self-start md:inline-block"><span>Bo{bo(m)}</span></span>
-                <span className="sd-cap hidden text-right md:block">AI {ai(m)}</span>
-                <button type="button" onClick={() => setOpen(m.id)} className="sd-btn small"><span>Play</span></button>
+          )}
+        </div>
+
+        <section aria-label="Next match" className="ch-match">
+          {state.live && (
+            <Link to="/play/$comp" params={{ comp: classifyMatch(state.live.matchId).comp }} className="sd-btn gold">
+              <span>Resume your series · {classifyMatch(state.live.matchId).comp}</span>
+            </Link>
+          )}
+          <span className="sd-kick">{next ? `Next match · ${next.round} · ${label(next.comp)}` : "Next match"}</span>
+          {next ? (<>
+            <div className="ch-square">
+              <span className="ch-circle">{rival(next) ? <IdolPhoto idolId={rivalId(next)} size={1024} className="" /> : silhouette()}</span>
+            </div>
+            <div className="ch-go">
+              <button type="button" className="sd-btn" onClick={() => setOpen(next.id)}><span>Play next match</span></button>
+              <button type="button" className="sd-btn line" onClick={() => void simulateMatch(next.id)}><span>Simulate</span></button>
+            </div>
+          </>) : (
+            <p className="ch-say">{live ? "No match of hers is waiting right now." : `${season?.name ?? "The season"} has not started: start it on the Play page.`}</p>
+          )}
+        </section>
+
+        <div className="ch-right">
+          {story && (
+            <Link to="/story" className="ch-news" lang="id">
+              <span className="sd-kick">{KICKER[story.kind]}</span>
+              <q>{headline(story, name, label)}</q>
+              <span className="sd-cap">More in Season Story</span>
+            </Link>
+          )}
+          {next && (
+            <div className="ch-rival">
+              <span className="ch-ticks" aria-hidden="true" />
+              <div className="ch-word" style={fit(rivalName, 104)}><span>{rivalName}</span></div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="ch-low">
+        <div>
+          <span className="sd-kick">My career</span>
+          <p className="ch-say">
+            {row
+              ? <><b>{nth(row.rank)}</b> in {label(league!)}.<br />{count(row.wins, "win", "wins")}, {count(row.draws, "draw", "draws")}, {count(row.losses, "loss", "losses")}{games ? <>; <b>{Math.round((row.gamesWon / games) * 100)}%</b> of games won.</> : "."}</>
+              : league ? `Her season in ${label(league)} starts with her first match.` : "She plays in no league."}
+          </p>
+          <div className="ch-links">
+            <Link to="/career/deck">Your decks</Link>
+            <span className="ch-stamp"><b>Next update</b> Card gacha · credits from wins</span>
+          </div>
+        </div>
+
+        <section aria-labelledby="next" className="ch-tix">
+          <h2 id="next" className="sr-only">Coming up</h2>
+          <ul>
+            {mine.slice(1).map((m) => (
+              <li key={m.id}>
+                <span className="rd">{m.round}</span>
+                <span className="nm">{rival(m)?.name ?? "?"}<small>{rival(m)?.groupName ?? "Solo"}{m.comp === next?.comp ? "" : ` · ${label(m.comp)}`}</small></span>
+                <span className="meta">Bo{bo(m)} · AI {ai(m)}<button type="button" onClick={() => setOpen(m.id)}>Play</button></span>
               </li>
             ))}
           </ul>
+          {mine.length < 2 && <p className="sd-cap m-0">No other match of hers is waiting.</p>}
         </section>
-      </div>
-      <aside aria-label="League and news" className="flex flex-col gap-[18px] md:col-span-2 min-[1680px]:col-span-1">
+
         {table.length > 0 && (
-          <section aria-labelledby="league">
-            <h2 id="league" className="sd-h-sec mb-2 text-xl">{label(league!)}</h2>
-            <table className="sd-table">
-              <thead><tr><th scope="col">#</th><th scope="col">Idol</th><th scope="col">P</th><th scope="col" className="text-center">Pts</th></tr></thead>
+          <section aria-labelledby="league" className="ch-bill">
+            <h2 id="league">{label(league!)}</h2>
+            <table>
+              <thead className="sr-only"><tr><th scope="col">Place</th><th scope="col">Idol</th><th scope="col">Points</th></tr></thead>
               <tbody>
-                {table.slice(from, from + 8).map((r) => (
+                {table.slice(from, from + 7).map((r) => (
                   <tr key={r.idolId} className={r.idolId === me.id ? "me" : ""}>
-                    <td className="rk">{r.rank}</td><td>{name(r.idolId)}</td><td>{r.played}</td><td className="pts">{r.points}</td>
+                    <td className="r">{r.rank}</td><td>{name(r.idolId)}</td><td className="p">{r.points}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </section>
         )}
-        {story && (
-          <Link to="/story" className="sd-panel flex flex-col gap-2 px-[18px] py-4 text-[var(--text)] no-underline shadow-[inset_3px_0_0_var(--hot)] hover:text-[var(--gold)]">
-            <span className="sd-kick" lang="id">{KICKER[story.kind]}</span>
-            <span lang="id" className="text-[19px] leading-[1.15] font-black uppercase">{headline(story, name, label)}</span>
-            <span className="sd-cap">More in Season Story</span>
-          </Link>
-        )}
-        {!live && <p className="sd-cap m-0">{season ? `${season.name} has not started: start it on the Play page.` : "No season yet."}</p>}
-      </aside>
+      </div>
       <PlayMatchDialog matchId={open} onClose={() => setOpen(null)} />
     </div>
   );

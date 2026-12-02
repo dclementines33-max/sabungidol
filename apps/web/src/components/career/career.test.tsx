@@ -44,14 +44,14 @@ describe("CareerHome", () => {
     render(<CareerHome />);
     expect(await screen.findByRole("link", { name: /Resume/ })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Nadia" })).toBeTruthy();
-    expect(await screen.findByText("vs Winter", { exact: false })).toBeTruthy();
+    expect((await screen.findAllByText("Winter")).length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "Simulate" })).toBeTruthy();
   });
   it("shows her league place, W-D-L, games won, form and the league table (mockup Hub)", async () => {
     state = { started: true, player: { id: "me", name: "Nadia", custom: true, league: "D1A" }, decks: {}, live: null };
     render(<CareerHome />);
     expect(await screen.findByText("2nd")).toBeTruthy();
-    expect(screen.getByText("2-0-1")).toBeTruthy();
+    expect(screen.getByText(/2 wins, 0 draws, 1 loss/)).toBeTruthy();
     expect(screen.getByText("60%")).toBeTruthy();
     expect(screen.getByLabelText("Form: W L W")).toBeTruthy();
     expect(screen.getAllByRole("row").map((r) => r.className)).toEqual(["", "", "me"]);

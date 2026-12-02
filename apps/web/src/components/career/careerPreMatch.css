@@ -1,0 +1,64 @@
+/* Before the match v2 (design/mockups/sabung-deck/PreMatch2.html, user-approved 2026-12-02): a fight poster, the tale of
+   the tape between two full-height duotone photos. No boxed frames. Phone first; the poster from 1024 px. */
+@layer components {
+.pm { position: relative; min-height: 100dvh; overflow: hidden; background: #000; display: flex; flex-direction: column; }
+.pm-top { position: relative; height: 52dvh; min-height: 340px; }
+.pm-side { position: absolute; top: 0; bottom: 0; width: 56%; overflow: hidden; }
+.pm-side img, .pm-side > span { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; filter: grayscale(1) contrast(1.15) brightness(.9); }
+.pm-side::after { content: ""; position: absolute; inset: 0; mix-blend-mode: multiply; pointer-events: none; }
+.pm-side.red { left: 0; clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%); }
+.pm-side.red::after { background: linear-gradient(90deg, #ff2d4a, #7d0018 70%); }
+.pm-side.blue { right: 0; clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%); }
+.pm-side.blue::after { background: linear-gradient(270deg, #6fa3c8, #25435d 70%); }
+.pm-fade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 40%, rgb(0 0 0 / .95) 96%), radial-gradient(60% 50% at 50% 45%, rgb(0 0 0 / .5), transparent 70%); }
+.pm-slash { position: absolute; left: 50%; top: -40px; width: 70px; height: calc(100% + 80px); translate: -50% 0; rotate: 12deg; background: #000; box-shadow: 0 0 60px rgb(255 77 99 / .35); }
+.pm-vs { position: absolute; left: 50%; top: 18%; translate: -50% 0; rotate: -8deg; font: 400 clamp(64px, 8vw, 150px)/1 var(--sd-score); color: var(--hot); text-shadow: 0 0 40px rgb(255 77 99 / .8), 0 0 2px #fff; }
+.pm-tag { position: absolute; left: 50%; top: 14px; translate: -50% 0; white-space: nowrap; }
+.pm-dots { position: absolute; left: 0; right: 0; top: 0; height: 60px; opacity: .3; background: radial-gradient(circle, rgb(255 255 255 / .5) 0 1.3px, transparent 1.7px) 0 0 / 10px 10px; }
+.pm-corner { display: block; margin-bottom: 6px; font: 800 11px/1 var(--display); letter-spacing: .26em; text-transform: uppercase; }
+.pm-name { position: absolute; bottom: 18px; width: 46%; container-type: inline-size; }
+.pm-name.l { left: 16px; } .pm-name.r { right: 16px; text-align: right; }
+.pm-name h2 { margin: 0; font: 900 min(56px, calc(125cqi / var(--len))) / .84 var(--display); font-stretch: 125%; letter-spacing: -.02em; text-transform: uppercase; color: #fff; text-shadow: 0 20px 60px rgb(0 0 0 / .5); }
+
+/* the tape */
+.pm-tape { position: relative; width: min(760px, calc(100% - 32px)); margin: 8px auto 0; }
+.pm-tape > div { display: grid; grid-template-columns: minmax(0, 1fr) 110px minmax(0, 1fr); align-items: center; min-height: 48px; }
+.pm-tape > div + div { box-shadow: inset 0 1px 0 rgb(185 211 226 / .12); }
+.pm-tape dt { order: 2; text-align: center; font: 800 10px/1 var(--display); letter-spacing: .24em; text-transform: uppercase; color: var(--text2); }
+.pm-tape dd { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 clamp(16px, 1.6vw, 24px)/1.1 var(--display); font-stretch: 112%; color: #fff; }
+.pm-tape dd.a { order: 1; text-align: right; } .pm-tape dd.b { order: 3; }
+.pm-tape .num { font: 400 clamp(22px, 2vw, 30px)/1 var(--sd-score); }
+.pm-bar { display: inline-block; height: 8px; vertical-align: middle; }
+.pm-meter { display: inline-flex; gap: 4px; align-items: flex-end; vertical-align: middle; margin-right: 12px; }
+.pm-meter i { width: 12px; background: rgb(185 211 226 / .2); transform: skewX(-12deg); } .pm-meter i.on { background: var(--cool); }
+
+/* the floor */
+.pm-floor { position: relative; display: flex; flex-direction: column; gap: 32px; padding: 32px 16px 40px; }
+.pm-deck { display: flex; align-items: center; gap: 20px; margin-top: 16px; }
+.pm-deck p, .pm-rules { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text); }
+.pm-deck b, .pm-rules b { color: #fff; }
+.pm-go { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.pm-go .sd-btn { min-height: 76px; width: min(420px, 100%); font-size: 24px; letter-spacing: .2em; }
+.pm-alt { display: flex; gap: 34px; }
+.pm-alt button { padding: 0 0 6px; border: 0; background: none; color: var(--text); font: 800 13px/1 var(--display); letter-spacing: .2em; text-transform: uppercase; cursor: pointer; box-shadow: 0 2px 0 var(--text2); }
+.pm-alt button.back { color: var(--text2); box-shadow: none; }
+.pm-alt button:hover, .pm-alt button:focus-visible { color: var(--gold); }
+.pm-rules { font: 600 16px/1.5 var(--display); }
+.pm-rules small { display: block; margin-top: 12px; font-size: 13px; color: var(--text2); }
+
+@media (min-width: 1024px) {
+  .pm-top { position: absolute; inset: 0; height: auto; }
+  .pm-fade { background: linear-gradient(180deg, transparent 45%, rgb(0 0 0 / .92) 78%), radial-gradient(60% 50% at 50% 45%, rgb(0 0 0 / .55), transparent 70%); }
+  .pm-slash { width: 130px; }
+  .pm-tag { top: 40px; }
+  .pm-vs { top: 92px; }
+  .pm-name { top: 40px; bottom: auto; width: auto; height: 66dvh; container-type: normal; writing-mode: vertical-rl; }
+  .pm-name.l { left: 34px; rotate: 180deg; text-align: left; } .pm-name.r { right: 34px; }
+  .pm-name h2 { font-size: min(96px, calc(66dvh / var(--len) * 1.2)); }
+  .pm-corner { display: inline-block; margin: 0 0 0 18px; }
+  .pm-name.r .pm-corner { margin: 0 18px 0 0; }
+  .pm-tape { margin-top: 27dvh; }
+  .pm-floor { margin-top: auto; display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 1fr) minmax(0, 560px); align-items: end; gap: 40px; padding: 30px 70px 56px; }
+  .pm-rules { text-align: right; }
+}
+}

@@ -52,6 +52,7 @@ test("Career: start through the screens, play her match as Sabung Deck, resume a
 
   // Her next match → Before the match → Play.
   await page.goto("/");
+  await page.setViewportSize({ width: 1920, height: 1080 }); // the user's screen
   const coming = page.getByRole("region", { name: "Coming up" }).getByRole("listitem");
   await expect(coming.first()).toBeVisible({ timeout: 60_000 });
   await page.screenshot({ path: "test-results/career-home.png" });

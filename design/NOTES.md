@@ -8,9 +8,11 @@ The design system itself (colours, type, spacing, components) lives in code:
 tokens disagree, the reference says *what* the page shows; its colours and sizes are matched to the
 tokens, not copied.
 
-**Exception — mockups (user, 2026-12-02):** a page that has its own mockup (`design/mockups/…`, e.g. the
-Sabung Deck screens in `design/mockups/sabung-deck/`) is built exactly like the mockup: layout, colours,
-sizes, type and decoration are copied as they are. The mockups were made from the theme tokens already.
+**Order for every screen (user, 2026-12-02 — the `design-brief` skill):** read the brief below (`penjelasan untuk
+perubahan keseluru.txt`) and 1–2 references → make a mockup at 1920 × 1080 and get the user's approval → build it
+exactly (responsive to 375 px). The brief wins over any mockup: a mockup that is a plain grid of boxes (the first
+Hub.html / PreMatch.html) is redone first, never copied. Approved v2 mockups: `design/mockups/sabung-deck/Hub2.html`
+(Career Home) and `PreMatch2.html` (Before the match).
 
 ## How to add a reference
 
