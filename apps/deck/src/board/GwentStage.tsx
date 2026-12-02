@@ -6,6 +6,7 @@ import { type ReactNode, useMemo, useState } from "react";
 import type { GwentSession } from "./session";
 import { BoardRows } from "./BoardRows";
 import { CardInfo, type InfoTarget } from "./CardInfo";
+import { type Pile, PileViewer } from "./PileViewer";
 import { cardName } from "./CardView";
 import { CornerPanel, PassLeader } from "./CornerPanel";
 import { HandFan } from "./HandFan";
@@ -33,6 +34,7 @@ export default function GwentStage({ start, you, names, faces, endActions, onLea
   const [leaderOpen, setLeaderOpen] = useState(false);
   const [info, setInfo] = useState<InfoTarget | null>(null);
   const openInfo = (id: string) => setInfo({ card: id });
+  const [pile, setPile] = useState<Pile | null>(null);
   const ai: Side = you === "A" ? "B" : "A";
   const cards = useMemo(() => {
     const all = new Map<string, Card>();
@@ -51,7 +53,7 @@ export default function GwentStage({ start, you, names, faces, endActions, onLea
 
   return (
     <div className="sd sd-board sd-grain gw-stage">
-      <CornerPanel state={state} you={you} names={names} faces={face} legal={legal} thinking={thinking} onAct={doAct} onLeader={openLeader} />
+      <CornerPanel state={state} you={you} names={names} faces={face} legal={legal} thinking={thinking} onAct={doAct} onLeader={openLeader} onInfo={setInfo} onPile={setPile} />
       <section aria-label="Gelanggang" className="sd-arena flex min-w-0 flex-col overflow-clip">
         <div className="sd-crowd" style={{ top: 0, ["--dir" as string]: "180deg" }} />
         <div className="sd-ghostword" aria-hidden="true">GELANGGANG</div>
@@ -80,6 +82,7 @@ export default function GwentStage({ start, you, names, faces, endActions, onLea
       </section>
       <PlayPanel state={state} you={you} rival={names.ai} card={card} choices={choices} names={names_} onInfo={openInfo} onAct={doAct} onCancel={() => { select(null); setLeaderOpen(false); }} />
       {flash && <p key={state.log.length} aria-hidden="true" className="gw-flash pointer-events-none fixed inset-0 z-20 m-0 grid place-items-center font-[family-name:var(--display)] text-[clamp(64px,12vw,180px)] font-black text-[var(--hot)] uppercase [font-stretch:125%]">{flash}</p>}
+      {pile && <PileViewer state={state} you={you} rival={names.ai} pile={pile} onTab={setPile} onInfo={openInfo} onClose={() => setPile(null)} />}
       {info && ("leader" in info || cards.has(info.card)) && <CardInfo state={state} you={you} rival={names.ai} target={info} onClose={() => setInfo(null)} />}
       <Overlays state={state} you={you} names={names} faces={face} act={doAct} cardOf={(id) => cards.get(id)} endActions={endActions} />
     </div>

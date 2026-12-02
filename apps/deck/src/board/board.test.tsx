@@ -41,6 +41,28 @@ describe("Gelanggang board", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("both leaders show their skill and state, also on a phone; a leader opens its info", () => {
+    show(game());
+    const rival = screen.getByRole("region", { name: "Biru · Lawan: Karina" });
+    expect(rival.textContent).toMatch(/Intip 3 kartu lawan/);
+    expect(rival.textContent).toMatch(/Siap dipakai/);
+    const mine = screen.getByRole("region", { name: "Merah · Kamu: Nadia" });
+    const line = within(mine).getByRole("button", { name: /^Leader Hanni/ });
+    expect(line.textContent).toMatch(/Lipat dua row Rap kamu/);
+    for (let el: HTMLElement | null = line; el; el = el.parentElement) expect(el.className).not.toMatch(/max-md:hidden/);
+    fireEvent.click(line);
+    expect(screen.getByRole("dialog", { name: "Info: Hanni" })).toBeTruthy();
+  });
+
+  it("the deck and discard counters open the viewer", () => {
+    show(game());
+    const mine = screen.getByRole("region", { name: "Merah · Kamu: Nadia" });
+    fireEvent.click(within(mine).getByRole("button", { name: /buangan/ }));
+    expect(screen.getByRole("dialog", { name: "Buangan kamu" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^Sisa deck kamu/ }));
+    expect(screen.getByRole("dialog", { name: "Sisa deck kamu" })).toBeTruthy();
+  });
+
   it("a selected Dispatch previews who it knocks out", () => {
     show(game({ hand: [special("dispatch", "d1")] }, { board: board({ dance: [unit("Winter", 9, ["dance"])] }) }));
     fireEvent.click(screen.getByRole("button", { name: "Dispatch" }));

@@ -1,15 +1,34 @@
-// The board's left panel, as in the mockup (Main.html LEFT PANEL): your friend's corner (portrait, name, faction, leader card,
-// faction line, hand/deck/discard), the series (a lightstick per game needed, lit when won; a chip per game), your corner,
-// Pass and your Leader.
+// The board's left panel (Main.html LEFT PANEL + OnlineUX.html frame 1): each corner with portrait, name, faction, the
+// leader line (card, skill, ready / used / always on; a tap opens its info) and hand / deck / discard (deck and discard
+// open the viewer); the series between them; Pass and your Leader.
 import { seriesTarget } from "@sabung/engine";
 import { type Action, FACTION_NAMES, type GameState, type Side } from "@sabung/gwent";
 import { IdolPhoto } from "@sabung/ui";
 import type { CSSProperties } from "react";
+import { leaderFacts } from "./cardFacts";
+import type { InfoTarget } from "./CardInfo";
 import { FACTION_TEXT, LEADER_TEXT } from "./cardText";
+import type { Pile } from "./PileViewer";
 import { leaderIcon, silhouette } from "./deckIcons";
 
-function Corner({ state, side, name, face, mine, thinking }: {
-  state: GameState; side: Side; name: string; face?: string | null; mine?: boolean; thinking?: boolean;
+const STATE_TONE: Record<string, string> = { "Siap dipakai": "var(--gold)", "Selalu aktif": "var(--cool)" };
+
+export function LeaderLine({ state, side, onInfo, small }: { state: GameState; side: Side; onInfo: (t: InfoTarget) => void; small?: boolean }) {
+  const l = leaderFacts(state, side);
+  return (
+    <button type="button" className="sd-leaderline" aria-label={`Leader ${l.leader.name}: ${l.text} · ${l.state}`} onClick={() => onInfo({ leader: side })}>
+      <span className="sd-card leader" style={{ "--w": small ? "34px" : "52px" } as CSSProperties} aria-hidden="true"><span className="art">{l.leader.idolId && <IdolPhoto idolId={l.leader.idolId} size={256} className="" />}</span></span>
+      <span className="flex min-w-0 flex-col gap-0.5 text-left">
+        <span className="text-[10px] font-extrabold tracking-[.16em] text-[var(--text2)] uppercase">Leader · {l.leader.name}</span>
+        <span className="text-[12px] leading-snug text-[var(--text)]">{l.text}</span>
+        <span className="text-[10px] font-extrabold tracking-[.16em] uppercase" style={{ color: STATE_TONE[l.state] ?? "var(--muted)" }}>{l.state}</span>
+      </span>
+    </button>
+  );
+}
+
+function Corner({ state, side, name, face, mine, thinking, onInfo, onPile }: {
+  state: GameState; side: Side; name: string; face?: string | null; mine?: boolean; thinking?: boolean; onInfo: (t: InfoTarget) => void; onPile: (p: Pile) => void;
 }) {
   const sd = state.sides[side];
   const tone = mine ? "var(--hot)" : "var(--cool)";
@@ -23,32 +42,27 @@ function Corner({ state, side, name, face, mine, thinking }: {
           <span className={`sd-chip ${mine ? "hot" : "cool"} self-start`}><span>{FACTION_NAMES[sd.faction]}</span></span>
         </div>
       </div>
-      <div className="flex items-center gap-2.5 max-md:hidden">
-        <span className="sd-card leader" style={{ "--w": "46px" } as CSSProperties} aria-hidden="true"><span className="art">{sd.leader.idolId && <IdolPhoto idolId={sd.leader.idolId} size={256} className="" />}</span></span>
-        <div className="flex flex-col gap-0.5">
-          <span className="text-[10px] font-extrabold tracking-[.16em] text-[var(--text2)] uppercase">Faksi · {FACTION_NAMES[sd.faction]}</span>
-          <span className="sd-cap text-[11px]">{FACTION_TEXT[sd.faction]}. Leader {sd.leader.name}: {LEADER_TEXT[sd.leader.ability]}{sd.leaderUsed ? " · sudah dipakai" : ""}.</span>
-        </div>
+      <LeaderLine state={state} side={side} onInfo={onInfo} />
+      <span className="sd-cap text-[11px] max-md:hidden">Faksi {FACTION_NAMES[sd.faction]}: {FACTION_TEXT[sd.faction]}.</span>
+      <div className="sd-counts">
+        <span><b className="sd-score">{sd.hand.length}</b>tangan</span>
+        {mine ? <button type="button" onClick={() => onPile("deck")}><b className="sd-score">{sd.deck.length}</b>deck</button> : <span><b className="sd-score">{sd.deck.length}</b>deck</span>}
+        <button type="button" onClick={() => onPile(mine ? "mine" : "theirs")}><b className="sd-score">{sd.discard.length}</b>buangan</button>
       </div>
-      <dl className="m-0 grid grid-cols-3 gap-1.5">
-        {([["tangan", sd.hand.length], ["deck", sd.deck.length], ["buangan", sd.discard.length]] as const).map(([k, v]) => (
-          <div key={k} className="sd-panel sd-count"><dd className="sd-score m-0 text-xl">{v}</dd><dt className="sd-cap text-[10px]">{k}</dt></div>
-        ))}
-      </dl>
     </section>
   );
 }
 
-export function CornerPanel({ state, you, names, faces, legal, thinking, onAct, onLeader }: {
+export function CornerPanel({ state, you, names, faces, legal, thinking, onAct, onLeader, onInfo, onPile }: {
   state: GameState; you: Side; names: { you: string; ai: string }; faces?: { you?: string | null; ai?: string | null };
-  legal: Action[]; thinking: boolean; onAct: (a: Action) => void; onLeader: () => void;
+  legal: Action[]; thinking: boolean; onAct: (a: Action) => void; onLeader: () => void; onInfo: (t: InfoTarget) => void; onPile: (p: Pile) => void;
 }) {
   const ai: Side = you === "A" ? "B" : "A";
   const wins = (s: Side) => state.games.filter((g) => g === s).length;
   const pips = (s: Side, cool: boolean) => Array.from({ length: seriesTarget(state.bestOf) }, (_, i) => <span key={i} className={`sd-pip ${i < wins(s) ? `on ${cool ? "cool" : ""}` : ""}`} />);
   return (
     <aside aria-label="Pemain dan seri" className="sd-left sd-panel">
-      <Corner state={state} side={ai} name={names.ai} face={faces?.ai} thinking={thinking} />
+      <Corner state={state} side={ai} name={names.ai} face={faces?.ai} thinking={thinking} onInfo={onInfo} onPile={onPile} />
       <section aria-label={`Seri: kamu ${wins(you)}, ${names.ai} ${wins(ai)}`} className="sd-rule flex flex-1 flex-col justify-center gap-3.5 border-b border-[rgb(185_211_226/.08)] py-4">
         <span className="sd-kick">Seri · Best of {state.bestOf}</span>
         <div aria-hidden="true" className="flex items-center justify-between">
@@ -64,7 +78,7 @@ export function CornerPanel({ state, you, names, faces, legal, thinking, onAct, 
           {state.phase !== "over" && <li className="sd-chip gold"><span>G{state.games.length + 1} · live</span></li>}
         </ol>
       </section>
-      <Corner state={state} side={you} name={names.you} face={faces?.you} mine />
+      <Corner state={state} side={you} name={names.you} face={faces?.you} mine onInfo={onInfo} onPile={onPile} />
       <PassLeader pass={legal.find((a) => a.type === "pass")} leaderReady={legal.some((a) => a.type === "leader")} leaderText={LEADER_TEXT[state.sides[you].leader.ability]} onAct={onAct} onLeader={onLeader} className="flex gap-2.5 max-md:hidden" />
     </aside>
   );
@@ -77,7 +91,7 @@ export function PassLeader({ pass, leaderReady, leaderText, onAct, onLeader, cla
   return (
     <div className={className}>
       <button type="button" className="sd-btn ghost flex-1" disabled={!pass} onClick={() => pass && onAct(pass)}><span>Pass</span></button>
-      <button type="button" className="sd-btn ghost w-[52px] p-0" aria-label="Pakai leader" title={leaderText} disabled={!leaderReady} onClick={onLeader}><span className="text-xl">{leaderIcon()}</span></button>
+      <button type="button" className={`sd-btn ${leaderReady ? "gold" : "ghost"} px-4`} aria-label="Pakai leader" title={leaderText} disabled={!leaderReady} onClick={onLeader}><span className="flex items-center gap-2">{leaderIcon()} Leader</span></button>
     </div>
   );
 }

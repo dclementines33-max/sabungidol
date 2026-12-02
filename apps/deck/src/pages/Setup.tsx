@@ -3,7 +3,7 @@
 import { type BestOf, FACTION_NAMES, FACTIONS, type Faction } from "@sabung/gwent";
 import { IdolPhoto } from "@sabung/ui";
 import { type CSSProperties, useState } from "react";
-import { FACTION_TEXT, LEADER_TEXT } from "../board/cardText";
+import { FACTION_TEXT, LEADER_PASSIVE, LEADER_TEXT } from "../board/cardText";
 import { deckIdolSource } from "../client/idolSource";
 import { POOL } from "../shared/pool";
 import type { ClientMsg, Seat, ServerMsg } from "../shared/protocol";
@@ -61,7 +61,7 @@ export function Setup({ code, room, send }: { code: string; room: Extract<Server
               </button>
             ))}
           </div>
-          <p className="on-say"><b>{leader.name}</b> · {LEADER_TEXT[leader.ability]}. Deck kamu dibuat otomatis dari idol {FACTION_NAMES[faction]}.</p>
+          <p className="on-say"><b>{leader.name}</b> · {LEADER_TEXT[leader.ability]}{LEADER_PASSIVE.has(leader.ability) ? " (selalu aktif)" : " (sekali per seri)"}. Deck kamu dibuat otomatis dari idol {FACTION_NAMES[faction]}.</p>
           <button type="button" className="sd-btn on-big self-start" disabled={locked} onClick={() => send({ t: "pick", pick: { faction, leaderId: leader.id } })}>
             <span>{locked ? "Sudah lock in" : "Lock in"}</span>
           </button>
