@@ -23,7 +23,7 @@ export type StageProps = {
 };
 
 // The big word slammed over the board for a moment (motion storyboard).
-const FLASH: Record<string, string> = { pass: "Pass", dispatch: "Exposed", savage: "Exposed", leaderScorch: "Exposed", tieFlip: "Spotlight" };
+const FLASH: Record<string, string> = { pass: "Pass", dispatch: "Tersingkir", savage: "Tersingkir", leaderScorch: "Tersingkir", tieFlip: "Spotlight" };
 const LED_LABEL = "text-[11px] font-extrabold tracking-[.2em] text-[var(--text2)] uppercase";
 
 export default function GwentStage({ start, you, names, faces, endActions, onLeave, useSession }: StageProps) {
@@ -59,21 +59,21 @@ export default function GwentStage({ start, you, names, faces, endActions, onLea
             <div className="sd-led">
               <p className="m-0 flex items-baseline gap-3"><span className="sd-score text-[38px]" style={{ color: "var(--cool)" }}>{score[ai].total}</span><span className={`${LED_LABEL} led-name`}>{names.ai}</span></p>
               <div className="flex flex-col items-center gap-1">
-                <span className="led-game font-[family-name:var(--display)] text-[11px] font-extrabold tracking-[.4em] text-[var(--hot)] [font-stretch:125%]">GELANGGANG · GAME {state.games.length + 1} OF {state.bestOf}</span>
-                <p role="status" className="sd-chip gold m-0"><span>{state.phase === "over" ? "Series over" : yourMove ? "Your turn" : thinking ? `${names.ai} is thinking…` : "…"}</span></p>
+                <span className="led-game font-[family-name:var(--display)] text-[11px] font-extrabold tracking-[.4em] text-[var(--hot)] [font-stretch:125%]">GELANGGANG · GAME {state.games.length + 1} DARI {state.bestOf}</span>
+                <p role="status" className="sd-chip gold m-0"><span>{state.phase === "over" ? "Seri selesai" : yourMove ? "Giliran kamu" : thinking ? `${names.ai} sedang mikir…` : "…"}</span></p>
               </div>
-              <p className="m-0 flex items-baseline gap-3"><span className={`${LED_LABEL} led-name`}>You</span><span className="sd-score text-[38px]" style={{ color: "var(--hot)", textShadow: "0 0 18px rgb(255 77 99 / .6)" }}>{score[you].total}</span></p>
+              <p className="m-0 flex items-baseline gap-3"><span className={`${LED_LABEL} led-name`}>Kamu</span><span className="sd-score text-[38px]" style={{ color: "var(--hot)", textShadow: "0 0 18px rgb(255 77 99 / .6)" }}>{score[you].total}</span></p>
             </div>
-            <BoardRows state={state} side={you} owner="You" mine />
+            <BoardRows state={state} side={you} owner="Kamu" mine />
           </div>
         </div>
         <div className="sd-dock">
-        <p className="m-0 flex items-center justify-between md:hidden"><span className="sd-kick text-[9px]">Your hand · {state.sides[you].hand.length}</span><span className="sd-cap text-[10px]">Tap a card to see it</span></p>
+        <p className="m-0 flex items-center justify-between md:hidden"><span className="sd-kick text-[9px]">Tangan kamu · {state.sides[you].hand.length}</span><span className="sd-cap text-[10px]">Pencet kartu untuk lihat</span></p>
         <HandFan state={state} you={you} selected={selected} onSelect={(id) => { setLeaderOpen(false); select(id); }}
           canPlay={(id) => legal.some((a) => a.type === "play" && a.cardId === id)} />
         <PassLeader pass={pass} leaderReady={legal.some((a) => a.type === "leader")} leaderText={LEADER_TEXT[state.sides[you].leader.ability]} onAct={doAct} onLeader={openLeader} className="flex gap-2 md:hidden" />
         </div>
-        <div className="relative flex justify-end px-3 pb-3"><button type="button" className="sd-btn ghost small" onClick={onLeave}><span>Leave</span></button></div>
+        <div className="relative flex justify-end px-3 pb-3"><button type="button" className="sd-btn ghost small" onClick={onLeave}><span>Keluar</span></button></div>
       </section>
       <PlayPanel state={state} you={you} rival={names.ai} card={card} choices={choices} names={names_} onAct={doAct} onCancel={() => { select(null); setLeaderOpen(false); }} />
       {flash && <p key={state.log.length} aria-hidden="true" className="gw-flash pointer-events-none fixed inset-0 z-20 m-0 grid place-items-center font-[family-name:var(--display)] text-[clamp(64px,12vw,180px)] font-black text-[var(--hot)] uppercase [font-stretch:125%]">{flash}</p>}

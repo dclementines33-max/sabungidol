@@ -10,8 +10,8 @@ const show = () => render(<IdolSourceProvider source={deckIdolSource}><Home /></
 
 it("joins only with a full 6-letter code, in capitals", () => {
   show();
-  const join = screen.getByRole("button", { name: "Join" }) as HTMLButtonElement;
-  const code = screen.getByLabelText("Got a code from a friend?") as HTMLInputElement;
+  const join = screen.getByRole("button", { name: "Masuk" }) as HTMLButtonElement;
+  const code = screen.getByLabelText("Dapat kode dari teman?") as HTMLInputElement;
   fireEvent.change(code, { target: { value: "kxr" } });
   expect([code.value, join.disabled]).toEqual(["KXR", true]);
   fireEvent.change(code, { target: { value: "kxrmta" } });
@@ -20,9 +20,9 @@ it("joins only with a full 6-letter code, in capitals", () => {
 
 it("needs a name to make a room", () => {
   show();
-  const make = screen.getByRole("button", { name: "Make a room" }) as HTMLButtonElement;
-  fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "  " } });
+  const make = screen.getByRole("button", { name: "Buat room" }) as HTMLButtonElement;
+  fireEvent.change(screen.getByLabelText("Nama kamu"), { target: { value: "  " } });
   expect(make.disabled).toBe(true);
-  fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Dani" } });
+  fireEvent.change(screen.getByLabelText("Nama kamu"), { target: { value: "Dani" } });
   expect(make.disabled).toBe(false);
 });

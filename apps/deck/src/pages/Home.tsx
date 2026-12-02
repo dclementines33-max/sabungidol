@@ -18,7 +18,7 @@ export function Home() {
     saveName(name.trim());
     setBusy(true);
     const res = await fetch("/api/rooms", { method: "POST" }).catch(() => null);
-    if (!res?.ok) { setBusy(false); return setError("Could not make a room. Check your connection and try again."); }
+    if (!res?.ok) { setBusy(false); return setError("Gagal membuat room. Cek koneksi kamu lalu coba lagi."); }
     location.assign(`/r/${((await res.json()) as { code: string }).code}`);
   };
   const join = () => { if (name.trim()) saveName(name.trim()); location.assign(`/r/${code}`); };
@@ -34,19 +34,19 @@ export function Home() {
       <div className="on-home-main">
         <div className="flex flex-col gap-5">
           <span className="sd-kick">Sabung Deck</span>
-          <h1 className="on-huge">Bring<br />a friend</h1>
-          <p className="on-say">Make a room, send the link, and play a full Sabung Deck series against each other. Your hand stays yours: neither of you can see the other's cards.</p>
+          <h1 className="on-huge">Ajak<br />teman</h1>
+          <p className="on-say">Buat room, kirim link-nya, lalu main satu seri Sabung Deck penuh melawan temanmu. Kartu di tanganmu rahasia: kalian tidak bisa melihat kartu satu sama lain.</p>
         </div>
-        <label className="flex max-w-[420px] flex-col gap-2"><span className="on-label">Your name</span>
+        <label className="flex max-w-[420px] flex-col gap-2"><span className="on-label">Nama kamu</span>
           <input className="on-input" value={name} maxLength={24} autoComplete="nickname" onChange={(e) => setName(e.target.value)} /></label>
-        <button type="button" className="sd-btn on-big self-start" disabled={!name.trim() || busy} onClick={make}><span>Make a room</span></button>
+        <button type="button" className="sd-btn on-big self-start" disabled={!name.trim() || busy} onClick={make}><span>Buat room</span></button>
         {error && <p role="alert" className="on-say" style={{ color: "var(--hot)" }}>{error}</p>}
         <div className="h-px max-w-[760px] bg-[linear-gradient(90deg,var(--text2),transparent)]" />
         <div className="flex flex-wrap items-end gap-6">
-          <label className="flex flex-col gap-3"><span className="on-label">Got a code from a friend?</span>
+          <label className="flex flex-col gap-3"><span className="on-label">Dapat kode dari teman?</span>
             <input className="on-input on-code" value={code} maxLength={6} autoComplete="off" spellCheck={false}
               onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ""))} onKeyDown={(e) => { if (e.key === "Enter" && code.length === 6) join(); }} /></label>
-          <button type="button" className="sd-btn on-big on-line" disabled={code.length !== 6} onClick={join}><span>Join</span></button>
+          <button type="button" className="sd-btn on-big on-line" disabled={code.length !== 6} onClick={join}><span>Masuk</span></button>
         </div>
       </div>
     </main>

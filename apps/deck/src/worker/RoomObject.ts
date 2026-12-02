@@ -25,22 +25,22 @@ export class RoomObject extends DurableObject {
 
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer) {
     const room = await this.load();
-    if (!room) return this.send(ws, { t: "error", text: "Room not found" });
+    if (!room) return this.send(ws, { t: "error", text: "Room tidak ditemukan" });
     let msg: ClientMsg;
-    try { msg = JSON.parse(String(raw)); } catch { return this.send(ws, { t: "error", text: "Bad message" }); }
+    try { msg = JSON.parse(String(raw)); } catch { return this.send(ws, { t: "error", text: "Pesan tidak valid" }); }
     const seat = (ws.deserializeAttachment() as Tag).seat;
     let next: Room | string;
     if (msg.t === "hello") {
       const got = takeSeat(room, String(msg.token ?? ""), String(msg.name ?? "").slice(0, 24));
-      if (got === "full") return this.send(ws, { t: "error", text: "Room full" });
+      if (got === "full") return this.send(ws, { t: "error", text: "Room penuh" });
       ws.serializeAttachment({ seat: got.seat } satisfies Tag);
       next = got.room;
-    } else if (!seat) return this.send(ws, { t: "error", text: "Say hello first" });
+    } else if (!seat) return this.send(ws, { t: "error", text: "Sapa dulu" });
     else if (msg.t === "bestOf") next = setBestOf(room, seat, msg.bestOf);
     else if (msg.t === "pick") next = pickSide(room, seat, msg.pick, crypto.randomUUID());
-    else if (msg.t === "act") { try { next = act(room, seat, msg.action); } catch { next = "Bad move"; } } // a malformed action must not break the room
-    else if (msg.t === "rematch") next = room.game?.phase === "over" ? rematch(room) : "The series is not over";
-    else next = "Unknown message";
+    else if (msg.t === "act") { try { next = act(room, seat, msg.action); } catch { next = "Langkah tidak valid"; } } // a malformed action must not break the room
+    else if (msg.t === "rematch") next = room.game?.phase === "over" ? rematch(room) : "Seri belum selesai";
+    else next = "Pesan tidak dikenal";
     if (typeof next === "string") return this.send(ws, { t: "error", text: next });
     await this.save(next);
     this.broadcast(next);

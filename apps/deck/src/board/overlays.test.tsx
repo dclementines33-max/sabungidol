@@ -23,19 +23,19 @@ const ready = (s: GameState): GameState => ({ ...s, sides: { A: { ...s.sides.A, 
 describe("overlays", () => {
   it("JYP chooses who starts", () => {
     show(series("jyp", "hybe"));
-    fireEvent.click(screen.getByRole("button", { name: "They start" }));
-    expect(screen.queryByRole("button", { name: "They start" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Lawan mulai" }));
+    expect(screen.queryByRole("button", { name: "Lawan mulai" })).toBeNull();
   });
 
   it("Redraw: pick up to 2, then redraw and start; Keep all keeps the hand", () => {
     const s = ready(series());
     show(s);
-    const dialog = screen.getByRole("region", { name: "Redraw" });
+    const dialog = screen.getByRole("region", { name: "Tukar kartu awal" });
     const cards = dialog.querySelectorAll("button[aria-pressed]");
     fireEvent.click(cards[0]!); fireEvent.click(cards[1]!); fireEvent.click(cards[2]!);
     expect(dialog.querySelectorAll("button[aria-pressed=true]")).toHaveLength(2);
-    fireEvent.click(screen.getByRole("button", { name: "Redraw 2 & start" }));
-    expect(screen.queryByRole("region", { name: "Redraw" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Tukar 2 & mulai" }));
+    expect(screen.queryByRole("region", { name: "Tukar kartu awal" })).toBeNull();
   });
 
   it("a tied game says who won it and why (Review Focus 4), then the next game; a game already won when the board opens is not shown again", () => {
@@ -43,11 +43,11 @@ describe("overlays", () => {
     // Both rows empty, the rival passed: your Pass ends the game 0–0 and SM (you) wins the tie.
     const tied: GameState = { ...s, phase: "turn", turn: "A", sides: { A: { ...s.sides.A, mulliganDone: true }, B: { ...s.sides.B, mulliganDone: true, passed: true } } };
     show(tied);
-    fireEvent.click(within(screen.getByRole("complementary", { name: "Corners and series" })).getByRole("button", { name: "Pass" }));
-    expect(screen.getByRole("heading", { name: "You take it" })).toBeTruthy();
-    expect(screen.getByText("Tied game: SM wins its ties")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Next game" }));
-    expect(screen.queryByRole("heading", { name: "You take it" })).toBeNull();
+    fireEvent.click(within(screen.getByRole("complementary", { name: "Pemain dan seri" })).getByRole("button", { name: "Pass" }));
+    expect(screen.getByRole("heading", { name: "Kamu menang" })).toBeTruthy();
+    expect(screen.getByText("Game seri: SM menang kalau seri")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Game berikutnya" }));
+    expect(screen.queryByRole("heading", { name: "Kamu menang" })).toBeNull();
   });
 
   it("the series result shows the final score, every game and the caller's actions", () => {
@@ -55,9 +55,9 @@ describe("overlays", () => {
     const over: GameState = { ...s, phase: "over", result: "B", games: ["A", "B", "B"], roundScores: [{ A: 30, B: 20 }, { A: 10, B: 25 }, { A: 12, B: 19 }],
       log: [...s.log, { kind: "gameWon", side: "A", detail: { A: 30, B: 20 } }, { kind: "gameWon", side: "B", detail: { A: 10, B: 25 } }, { kind: "gameWon", side: "B", detail: { A: 12, B: 19 } }] };
     show(over, () => <button type="button">Play again</button>);
-    expect(screen.getByRole("heading", { name: "Karina wins the series" })).toBeTruthy();
-    expect(within(screen.getByRole("region", { name: "Series result" })).getByText("1 – 2")).toBeTruthy();
-    expect(screen.getByRole("list", { name: "Game by game" }).textContent).toContain("Game 3 · Karina 19–12");
+    expect(screen.getByRole("heading", { name: "Karina juara seri" })).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Hasil seri" })).getByText("1 – 2")).toBeTruthy();
+    expect(screen.getByRole("list", { name: "Game demi game" }).textContent).toContain("Game 3 · Karina 19–12");
     expect(screen.getByRole("button", { name: "Play again" })).toBeTruthy();
   });
 });

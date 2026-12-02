@@ -24,10 +24,10 @@ function NameFirst({ code }: { code: string }) {
       <div className="on-grit" />
       <form className="on-state" onSubmit={(e) => { e.preventDefault(); if (name.trim()) go(); }}>
         <span className="sd-kick">Room {code}</span>
-        <h1>A friend is waiting</h1>
-        <label className="flex w-full max-w-[420px] flex-col gap-2"><span className="on-label">Your name</span>
+        <h1>Temanmu sudah menunggu</h1>
+        <label className="flex w-full max-w-[420px] flex-col gap-2"><span className="on-label">Nama kamu</span>
           <input className="on-input" value={name} maxLength={24} autoComplete="nickname" autoFocus onChange={(e) => setName(e.target.value)} /></label>
-        <button type="submit" className="sd-btn on-big" disabled={!name.trim()}><span>Enter the room</span></button>
+        <button type="submit" className="sd-btn on-big" disabled={!name.trim()}><span>Masuk room</span></button>
       </form>
     </main>
   );

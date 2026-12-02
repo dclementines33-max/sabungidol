@@ -27,14 +27,14 @@ export function BoardRows({ state, side, owner, mirrored, mine }: { state: GameS
         const strongest = [...cards].filter((c) => !c.standIn).sort((a, b) => b.strength - a.strength)[0]?.idolId ?? null;
         const colour = horn ? "var(--gold)" : incident ? "var(--hot)" : total === 0 ? "var(--muted)" : undefined;
         return (
-          <section key={row} aria-label={`${owner}: ${ROW_NAMES[row]} row, ${total}`} className={`sd-lane ${incident ? "smoke gw-incident" : ""} ${horn ? "chant gw-horn" : ""}`}
+          <section key={row} aria-label={`${owner}: row ${ROW_NAMES[row]}, ${total}`} className={`sd-lane ${incident ? "smoke gw-incident" : ""} ${horn ? "chant gw-horn" : ""}`}
             style={{ "--side": mine ? "var(--hot)" : "var(--cool)" } as CSSProperties}>
             <span className="rowname" style={horn ? { color: "var(--gold)" } : undefined}>
               {rowIcon(row)}{ROW_NAMES[row]}{incident ? ` · ${INCIDENT[row]}` : ""}{horn ? " · fanchant ×2" : ""}
             </span>
             {horn ? <CardView card={fanchantOn(state, side, row)} w={50} photo={strongest} /> : <span className="slot" aria-hidden="true">{slotIcon()}</span>}
             <p aria-hidden="true" className="rs m-0" style={{ color: colour }}><span>{total}</span></p>
-            <ol aria-label={`${ROW_NAMES[row]} idols`} className="cards">
+            <ol aria-label={`Idol ${ROW_NAMES[row]}`} className="cards">
               {cards.map((c, i) => <li key={c.id} className="gw-land"><CardView card={c} strength={str[i]} w={66} /></li>)}
             </ol>
           </section>

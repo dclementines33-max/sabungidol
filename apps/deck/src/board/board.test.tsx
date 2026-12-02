@@ -28,38 +28,38 @@ afterEach(cleanup);
 describe("Gelanggang board", () => {
   it("shows both sides' rows with their scores; heroes are marked", () => {
     show(game({ board: board({ vocal: [unit("v1", 4), unit("h", 11, ["vocal"], { hero: true })] }) }, { board: board({ rap: [unit("r1", 6, ["rap"])] }) }));
-    expect(screen.getByRole("region", { name: "You: Vocal row, 15" })).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Karina: Rap row, 6" })).toBeTruthy();
-    expect(screen.getByRole("img", { name: "h, strength 11, hero" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Kamu: row Vocal, 15" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Karina: row Rap, 6" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "h, kekuatan 11, hero" })).toBeTruthy();
   });
 
   it("a selected Dispatch previews who it knocks out", () => {
     show(game({ hand: [special("dispatch", "d1")] }, { board: board({ dance: [unit("Winter", 9, ["dance"])] }) }));
     fireEvent.click(screen.getByRole("button", { name: "Dispatch" }));
-    expect(screen.getByText(/knocks out Winter/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
+    expect(screen.getByText(/menyingkirkan Winter/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Mainkan" })).toBeTruthy();
   });
 
   it("an All-rounder asks for her row; nothing is spent until one is picked, Cancel keeps her (Review Focus 2)", () => {
     show(game({ hand: [unit("Ari", 5, ["vocal", "dance"])] }));
-    fireEvent.click(screen.getByRole("button", { name: "Ari, strength 5" }));
-    const ways = screen.getByRole("list", { name: "Ways to play it" });
-    expect(within(ways).getAllByRole("button").map((b) => b.textContent)).toEqual(["Vocal row", "Dance row"]);
-    expect(screen.queryByRole("button", { name: "Play" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.getByRole("group", { name: "Your hand, 1 cards" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Ari, strength 5" }));
-    fireEvent.click(screen.getByRole("button", { name: "Dance row" }));
-    expect(screen.getByRole("region", { name: "You: Dance row, 5" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Ari, kekuatan 5" }));
+    const ways = screen.getByRole("list", { name: "Cara memainkan" });
+    expect(within(ways).getAllByRole("button").map((b) => b.textContent)).toEqual(["Row Vocal", "Row Dance"]);
+    expect(screen.queryByRole("button", { name: "Mainkan" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Batal" }));
+    expect(screen.getByRole("group", { name: "Tangan kamu, 1 kartu" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Ari, kekuatan 5" }));
+    fireEvent.click(screen.getByRole("button", { name: "Row Dance" }));
+    expect(screen.getByRole("region", { name: "Kamu: row Dance, 5" })).toBeTruthy();
   });
 
   it("Pass waits for your turn; the leader is offered until used", () => {
     const { unmount } = show(game({}, {}, "B"));
-    expect((within(screen.getByRole("complementary", { name: "Corners and series" })).getByRole("button", { name: "Pass" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((within(screen.getByRole("complementary", { name: "Pemain dan seri" })).getByRole("button", { name: "Pass" }) as HTMLButtonElement).disabled).toBe(true);
     unmount();
     show(game());
-    fireEvent.click(within(screen.getByRole("complementary", { name: "Corners and series" })).getByRole("button", { name: "Use leader" }));
-    fireEvent.click(screen.getByRole("button", { name: "Use the leader" }));
-    expect((within(screen.getByRole("complementary", { name: "Corners and series" })).getByRole("button", { name: "Use leader" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(within(screen.getByRole("complementary", { name: "Pemain dan seri" })).getByRole("button", { name: "Pakai leader" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pakai skill leader" }));
+    expect((within(screen.getByRole("complementary", { name: "Pemain dan seri" })).getByRole("button", { name: "Pakai leader" }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

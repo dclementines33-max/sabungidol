@@ -9,7 +9,7 @@ export function previewOf(state: GameState, action: Action, you: Side, names: (i
   const delta = (s: Side) => after[s].total - before[s].total;
   const sign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
   const out = next.log.slice(state.log.length).flatMap((e) => (e.detail?.knockedOut as string[] | undefined) ?? []);
-  const parts = [`You ${sign(delta(you))}`, `${rival} ${sign(delta(them))}`];
-  if (out.length) parts.push(`knocks out ${out.map(names).join(", ")}`);
+  const parts = [`Kamu ${sign(delta(you))}`, `${rival} ${sign(delta(them))}`];
+  if (out.length) parts.push(`menyingkirkan ${out.map(names).join(", ")}`);
   return `${parts.join(" · ")} → ${after[you].total}–${after[them].total}`;
 }

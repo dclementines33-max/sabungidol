@@ -9,7 +9,7 @@ import { ABILITY_TEXT, ROW_NAMES, SPECIAL_TEXT } from "./cardText";
 import { FX, rowIcon, specialIcon } from "./deckIcons";
 
 const TIER = (s: number) => (s >= 11 ? "t-sp" : s >= 10 ? "t-s" : s >= 8 ? "t-a" : s >= 6 ? "t-b" : "t-c");
-const ABILITY_LABEL: Record<string, string> = { leaderAura: "Leader aura", fullUnit: "Full unit", chemistry: "Chemistry", collab: "Collab feature", comeback: "Comeback", savage: "Savage" };
+const ABILITY_LABEL: Record<string, string> = { leaderAura: "Aura leader", fullUnit: "Full unit", chemistry: "Chemistry", collab: "Collab", comeback: "Comeback", savage: "Savage" };
 const INCIDENT_ROW: Record<string, string> = { micFeedback: "Vocal", smokeMachine: "Dance", powerCut: "Rap" };
 
 export function cardName(card: Card): string {
@@ -18,7 +18,7 @@ export function cardName(card: Card): string {
 
 export function cardHelp(card: Card): string {
   if (card.kind === "special") return SPECIAL_TEXT[card.special];
-  const parts = [card.hero && !card.standIn ? "Hero: no effect touches her" : "", ...card.abilities.map((a) => ABILITY_TEXT[a]), card.rows.length > 1 ? "All-rounder: Vocal or Dance" : ""];
+  const parts = [card.hero && !card.standIn ? "Hero: kebal semua efek (insiden, Fanchant, Dispatch)" : "", ...card.abilities.map((a) => ABILITY_TEXT[a]), card.rows.length > 1 ? "All-rounder: bisa di Vocal atau Dance" : ""];
   return parts.filter(Boolean).join(" · ");
 }
 
@@ -35,10 +35,10 @@ export function CardView({ card, strength, photo, w = 104, sub, rowMark, selecte
   const change = unit && !hero && base !== null && now !== null ? Math.sign(now - base) : 0;
   const face = unit ? (standIn ? null : unit.idolId) : photo ?? null;
   const name = standIn ? "Stand-in" : cardName(card);
-  const label = `${name}${now !== null ? `, strength ${now}` : ""}${hero ? ", hero" : ""}`;
+  const label = `${name}${now !== null ? `, kekuatan ${now}` : ""}${hero ? ", hero" : ""}`;
   const kind = special ? `special ${special.special in INCIDENT_ROW || special.special === "soundCheck" ? "incident" : ""}` : standIn ? "standin" : `${TIER(now ?? 0)} ${hero ? "hero" : ""}`;
   const style = { "--w": `${w}px`, ...(special ? { "--fx": FX[special.special] } : {}) } as CSSProperties;
-  const group = special ? sub ?? (INCIDENT_ROW[special.special] ? `Incident · ${INCIDENT_ROW[special.special]}` : special.special === "soundCheck" ? "Incident" : "Special") : sub ?? unit?.group;
+  const group = special ? sub ?? (INCIDENT_ROW[special.special] ? `Insiden · ${INCIDENT_ROW[special.special]}` : special.special === "soundCheck" ? "Insiden" : "Spesial") : sub ?? unit?.group;
   const body = (
     <>
       {hero && <span aria-hidden="true" className="herotag">HERO</span>}
@@ -51,7 +51,7 @@ export function CardView({ card, strength, photo, w = 104, sub, rowMark, selecte
         {unit && unit.rows.length > 1 && w >= 80 && <span aria-hidden="true" className="abl">{`${ROW_NAMES.vocal} / ${ROW_NAMES.dance}`}</span>}
       </span>
       {now !== null && !special && (
-        <><span className="sr-only">, strength</span>{" "}<span className={`pw ${change > 0 ? "up" : change < 0 ? "down" : ""}`}>{now}</span></>
+        <><span className="sr-only">, kekuatan</span>{" "}<span className={`pw ${change > 0 ? "up" : change < 0 ? "down" : ""}`}>{now}</span></>
       )}
       {hero && <span className="sr-only">, hero</span>}
     </>

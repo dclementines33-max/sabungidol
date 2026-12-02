@@ -6,5 +6,5 @@ export function CopyLink() {
   const copy = async () => {
     try { await navigator.clipboard.writeText(location.href); setDone(true); setTimeout(() => setDone(false), 1800); } catch { /* no clipboard: the link is on screen */ }
   };
-  return <button type="button" className="sd-btn self-start" onClick={copy} aria-label="Copy link"><span>{done ? "Copied" : "Copy link"}</span></button>;
+  return <button type="button" className="sd-btn self-start" onClick={copy} aria-label="Salin link"><span>{done ? "Tersalin" : "Salin link"}</span></button>;
 }

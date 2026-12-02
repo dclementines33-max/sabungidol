@@ -10,8 +10,8 @@ export function HandFan({ state, you, selected, onSelect, canPlay }: {
   const hand = state.sides[you].hand;
   const mid = (hand.length - 1) / 2;
   return (
-    <div role="group" tabIndex={0} aria-label={`Your hand, ${hand.length} cards`} className="sd-hand focus-visible:outline-2 focus-visible:outline-accent-bright">
-      {hand.length === 0 && <p className="sd-cap m-0">No cards left in your hand.</p>}
+    <div role="group" tabIndex={0} aria-label={`Tangan kamu, ${hand.length} kartu`} className="sd-hand focus-visible:outline-2 focus-visible:outline-accent-bright">
+      {hand.length === 0 && <p className="sd-cap m-0">Tidak ada kartu lagi di tangan.</p>}
       {hand.map((c, i) => {
         const off = i - mid;
         const picked = selected === c.id;

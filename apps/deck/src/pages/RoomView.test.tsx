@@ -21,14 +21,14 @@ afterEach(cleanup);
 describe("RoomView", () => {
   it("says the room is not found and offers a new one", () => {
     show({ status: "notFound" });
-    expect(screen.getByRole("heading", { name: /room not found/i })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Make a new room" }).getAttribute("href")).toBe("/");
+    expect(screen.getByRole("heading", { name: /room tidak ditemukan/i })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Buat room baru" }).getAttribute("href")).toBe("/");
   });
 
   it("tells the host to wait for the friend and offers the link", () => {
     show({ status: "open", room: room() });
-    expect(screen.getByText(/waiting for your friend/i)).toBeTruthy();
-    expect(screen.getAllByRole("button", { name: "Copy link" }).length).toBeGreaterThan(0);
+    expect(screen.getByText(/menunggu temanmu/i)).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Salin link" }).length).toBeGreaterThan(0);
   });
 
   it("locks in the picked faction and leader", () => {
@@ -58,6 +58,6 @@ describe("RoomView", () => {
     const game = viewFor(r.game!, "A");
     show({ status: "open", room: room({ names: { A: "Dani", B: "Rio" }, picked: ["A", "B"], online: ["A"], game }) });
     expect(screen.getByRole("region", { name: "Gelanggang" })).toBeTruthy();
-    expect(screen.getByText(/rio dropped out/i)).toBeTruthy();
+    expect(screen.getByText(/rio terputus/i)).toBeTruthy();
   });
 });

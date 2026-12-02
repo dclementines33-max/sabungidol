@@ -24,7 +24,7 @@ export function Setup({ code, room, send }: { code: string; room: Extract<Server
   const leader = leaders.find((l) => l.id === leaderId) ?? leaders[0]!;
   const pickFaction = (f: Faction) => { setFaction(f); setLeaderId(leadersOf(f)[0]!.id); };
   const friendName = names[friend];
-  const status = !friendName ? "Waiting for your friend" : !online.includes(friend) ? `${friendName} dropped out` : picked.includes(friend) ? `${friendName} is locked in` : "Picking a faction";
+  const status = !friendName ? "Menunggu temanmu" : !online.includes(friend) ? `${friendName} terputus` : picked.includes(friend) ? `${friendName} sudah lock in` : "Sedang memilih faksi";
 
   return (
     <main className="sd on">
@@ -33,7 +33,7 @@ export function Setup({ code, room, send }: { code: string; room: Extract<Server
       <div className="on-room">
         <div className="on-share">
           <span className="sd-kick">Room {code}</span>
-          <p className="on-say">Send this link to your friend. The room stays open for 24 hours.</p>
+          <p className="on-say">Kirim link ini ke temanmu. Room tetap terbuka 24 jam.</p>
           <span className="on-url">{location.host}/r/{code}</span>
           <CopyLink />
         </div>
@@ -42,16 +42,16 @@ export function Setup({ code, room, send }: { code: string; room: Extract<Server
           <div className="on-bo" role="group" aria-label="Best of">
             {BEST_OF.map((n) => <button key={n} type="button" aria-label={`Best of ${n}`} aria-pressed={bestOf === n} disabled={seat !== "A"} onClick={() => send({ t: "bestOf", bestOf: n })}>{n}</button>)}
           </div>
-          <span className="sd-cap max-w-[300px] text-[13px]">{seat === "A" ? "You set this as the host." : `${names.A ?? "The host"} sets this.`} Best of 4 can end 2–2.</span>
+          <span className="sd-cap max-w-[300px] text-[13px]">{seat === "A" ? "Kamu yang mengatur, sebagai tuan rumah." : `${names.A ?? "Tuan rumah"} yang mengatur.`} Best of 4 bisa berakhir 2–2.</span>
         </div>
-        <section className="on-you flex flex-col gap-6" aria-label="You">
-          <div><span className="sd-kick">You</span><h1 className="on-huge mt-2" style={{ fontSize: "clamp(56px, 6vw, 110px)" }}>{names[seat]}</h1></div>
-          <div className="on-fac" role="group" aria-label="Your faction">
+        <section className="on-you flex flex-col gap-6" aria-label="Kamu">
+          <div><span className="sd-kick">Kamu</span><h1 className="on-huge mt-2" style={{ fontSize: "clamp(56px, 6vw, 110px)" }}>{names[seat]}</h1></div>
+          <div className="on-fac" role="group" aria-label="Faksi kamu">
             {FACTIONS.map((f) => <button key={f} type="button" aria-pressed={faction === f} disabled={locked} onClick={() => pickFaction(f)}>{FACTION_NAMES[f]}</button>)}
           </div>
           <span className="sd-cap text-[13px]">{FACTION_TEXT[faction]}.</span>
           <span className="sd-kick">Leader · {FACTION_NAMES[faction]}</span>
-          <div className="on-leaders" role="group" aria-label="Your leader">
+          <div className="on-leaders" role="group" aria-label="Leader kamu">
             {leaders.map((l) => (
               <button key={l.id} type="button" aria-pressed={l.id === leader.id} disabled={locked} aria-label={`${l.name}: ${LEADER_TEXT[l.ability]}`} onClick={() => setLeaderId(l.id)}>
                 <span className="sd-card leader" style={{ "--w": l.id === leader.id ? "140px" : "118px" } as CSSProperties}>
@@ -61,17 +61,17 @@ export function Setup({ code, room, send }: { code: string; room: Extract<Server
               </button>
             ))}
           </div>
-          <p className="on-say"><b>{leader.name}</b> · {LEADER_TEXT[leader.ability]}. Your deck is built for you from {FACTION_NAMES[faction]}'s idols.</p>
+          <p className="on-say"><b>{leader.name}</b> · {LEADER_TEXT[leader.ability]}. Deck kamu dibuat otomatis dari idol {FACTION_NAMES[faction]}.</p>
           <button type="button" className="sd-btn on-big self-start" disabled={locked} onClick={() => send({ t: "pick", pick: { faction, leaderId: leader.id } })}>
-            <span>{locked ? "Locked in" : "Lock in"}</span>
+            <span>{locked ? "Sudah lock in" : "Lock in"}</span>
           </button>
-          {room && locked && <span className="sd-cap text-[13px]">You'll see {friendName ?? "your friend"}'s faction and leader once you both lock in. The series starts right away.</span>}
+          {room && locked && <span className="sd-cap text-[13px]">Faksi dan leader {friendName ?? "temanmu"} kelihatan begitu kalian berdua lock in. Seri langsung dimulai.</span>}
         </section>
-        <section className="on-friend" aria-label="Your friend">
+        <section className="on-friend" aria-label="Temanmu">
           {FRIEND_PHOTO && <div className="on-duo blue" aria-hidden="true"><IdolPhoto idolId={FRIEND_PHOTO} size={1024} className="" /></div>}
-          <div className="relative"><span className="sd-kick">Your friend</span><h2 className="on-huge mt-2" style={{ fontSize: "clamp(56px, 6vw, 110px)" }}>{friendName ?? "…"}</h2></div>
+          <div className="relative"><span className="sd-kick">Temanmu</span><h2 className="on-huge mt-2" style={{ fontSize: "clamp(56px, 6vw, 110px)" }}>{friendName ?? "…"}</h2></div>
           <p className="on-status relative" role="status"><span className="on-pulse" />{status}</p>
-          {!friendName && <div className="relative flex flex-col gap-3"><p className="on-say">Nobody has opened the link yet. Send it again if they lost it.</p><CopyLink /></div>}
+          {!friendName && <div className="relative flex flex-col gap-3"><p className="on-say">Belum ada yang membuka link-nya. Kirim lagi kalau hilang.</p><CopyLink /></div>}
         </section>
       </div>
     </main>

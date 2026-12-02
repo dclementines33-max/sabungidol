@@ -16,20 +16,20 @@ export function takeSeat(r: Room, token: string, name: string): { room: Room; se
   if (own) return { room: name ? { ...r, names: { ...r.names, [own]: name } } : r, seat: own };
   const free = (["A", "B"] as const).find((s) => !r.tokens[s]);
   if (!free) return "full";
-  return { room: { ...r, tokens: { ...r.tokens, [free]: token }, names: { ...r.names, [free]: name || (free === "A" ? "Host" : "Guest") } }, seat: free };
+  return { room: { ...r, tokens: { ...r.tokens, [free]: token }, names: { ...r.names, [free]: name || (free === "A" ? "Tuan rumah" : "Tamu") } }, seat: free };
 }
 
 export function setBestOf(r: Room, seat: Seat, bestOf: BestOf): Room | string {
-  if (seat !== "A") return "Only the host sets Best of";
-  if (![3, 4, 5, 7].includes(bestOf)) return "Best of 3, 4, 5 or 7";
-  if (r.game) return "The series has started";
+  if (seat !== "A") return "Hanya tuan rumah yang mengatur Best of";
+  if (![3, 4, 5, 7].includes(bestOf)) return "Best of 3, 4, 5 atau 7";
+  if (r.game) return "Seri sudah dimulai";
   return { ...r, bestOf };
 }
 
 export function pickSide(r: Room, seat: Seat, pick: Pick, seed: string): Room | string {
-  if (r.game) return "The series has started";
+  if (r.game) return "Seri sudah dimulai";
   const leader = POOL.leaders.find((l) => l.id === pick.leaderId);
-  if (!leader || leader.faction !== pick.faction) return "Pick a leader of that faction";
+  if (!leader || leader.faction !== pick.faction) return "Pilih leader dari faksi itu";
   const room = { ...r, picks: { ...r.picks, [seat]: pick } };
   const { A, B } = room.picks;
   if (!A || !B) return room;
@@ -38,8 +38,8 @@ export function pickSide(r: Room, seat: Seat, pick: Pick, seed: string): Room | 
 }
 
 export function act(r: Room, seat: Seat, action: Action): Room | string {
-  if (!r.game) return "The series has not started";
-  if (action.side !== seat) return "Not your card";
+  if (!r.game) return "Seri belum dimulai";
+  if (action.side !== seat) return "Bukan kartu kamu";
   const problem = problemOf(r.game, action);
   return problem ?? { ...r, game: apply(r.game, action) };
 }
