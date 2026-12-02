@@ -14,11 +14,11 @@ function Corner({ state, side, name, face, mine, level, thinking }: {
   const sd = state.sides[side];
   const tone = mine ? "var(--hot)" : "var(--cool)";
   return (
-    <section aria-label={`${mine ? "Red corner · You" : "Blue corner · AI"}: ${name}`} className="flex flex-col gap-3">
+    <section aria-label={`${mine ? "Red corner · You" : `Blue corner${level ? " · AI" : ""}`}: ${name}`} className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
         <span className="sd-portrait" style={{ boxShadow: `inset 0 0 0 2px ${tone}` }}>{face ? <IdolPhoto idolId={face} size={256} className="" /> : silhouette()}</span>
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="sd-kick" style={{ color: tone }}>{mine ? "Red corner · You" : "Blue corner · AI"}</span>
+          <span className="sd-kick" style={{ color: tone }}>{mine ? "Red corner · You" : `Blue corner${level ? " · AI" : ""}`}</span>
           <span className={`sd-name ${thinking ? "gw-think" : ""}`}>{name}</span>
           {level ? <span className="sd-chip cool self-start"><span>AI level · {level}</span></span> : <span className="sd-chip hot self-start"><span>{FACTION_NAMES[sd.faction]}</span></span>}
         </div>

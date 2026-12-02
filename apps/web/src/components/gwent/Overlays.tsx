@@ -68,7 +68,7 @@ export function Overlays({ state, you, names, faces, act, cardOf, endActions }: 
             <button type="button" className="sd-btn" disabled={!picked.length} onClick={() => act({ type: "mulligan", side: you, cardIds: picked })}><span>{`Redraw ${picked.length} & start`}</span></button>
             <button type="button" className="sd-btn ghost" onClick={() => act({ type: "mulligan", side: you, cardIds: [] })}><span>Keep all</span></button>
           </div>
-          <p className="sd-cap m-0 flex items-center gap-2.5"><span className="sd-chip cool"><span>{names.ai}</span></span>{state.sides[ai].mulliganDone ? "is ready." : "AI is choosing its redraw…"}</p>
+          <p className="sd-cap m-0 flex items-center gap-2.5"><span className="sd-chip cool"><span>{names.ai}</span></span>{state.sides[ai].mulliganDone ? "is ready." : "is choosing a redraw…"}</p>
         </section>
       </Layer>
     );
