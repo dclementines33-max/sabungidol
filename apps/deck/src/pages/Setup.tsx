@@ -7,7 +7,10 @@ import { FACTION_TEXT, LEADER_PASSIVE, LEADER_TEXT } from "../board/cardText";
 import { deckIdolSource } from "../client/idolSource";
 import { POOL } from "../shared/pool";
 import type { ClientMsg, Seat, ServerMsg } from "../shared/protocol";
+import { clearDeck, loadDeck, saveDeck } from "../client/savedDecks";
 import { CopyLink } from "./CopyLink";
+import { DeckEditor } from "./DeckEditor";
+import { autoDeck, DeckLine } from "./DeckLine";
 
 const BEST_OF: BestOf[] = [3, 4, 5, 7];
 const FRIEND_PHOTO = POOL.leaders.find((l) => !/Karina|Wonyoung/.test(l.name) && deckIdolSource.photo(l.idolId, 1024))?.idolId; // a leader not on Home, with a seed photo
@@ -22,9 +25,17 @@ export function Setup({ code, room, send }: { code: string; room: Extract<Server
   const [leaderId, setLeaderId] = useState(yourPick?.leaderId ?? leadersOf("idols")[0]!.id);
   const leaders = leadersOf(faction);
   const leader = leaders.find((l) => l.id === leaderId) ?? leaders[0]!;
-  const pickFaction = (f: Faction) => { setFaction(f); setLeaderId(leadersOf(f)[0]!.id); };
+  const [deck, setDeck] = useState(() => loadDeck(yourPick?.faction ?? "idols"));
+  const [editing, setEditing] = useState(false);
+  const pickFaction = (f: Faction) => { setFaction(f); setLeaderId(leadersOf(f)[0]!.id); setDeck(loadDeck(f)); };
   const friendName = names[friend];
   const status = !friendName ? "Menunggu temanmu" : !online.includes(friend) ? `${friendName} terputus` : picked.includes(friend) ? `${friendName} sudah lock in` : "Sedang memilih faksi";
+
+  if (editing) return (
+    <DeckEditor faction={faction} initial={deck ?? autoDeck(faction)}
+      onSave={(ids) => { saveDeck(faction, ids); setDeck(ids); setEditing(false); }}
+      onAuto={() => { clearDeck(faction); setDeck(null); setEditing(false); }} onClose={() => setEditing(false)} />
+  );
 
   return (
     <main className="sd on">
@@ -61,8 +72,9 @@ export function Setup({ code, room, send }: { code: string; room: Extract<Server
               </button>
             ))}
           </div>
-          <p className="on-say"><b>{leader.name}</b> · {LEADER_TEXT[leader.ability]}{LEADER_PASSIVE.has(leader.ability) ? " (selalu aktif)" : " (sekali per seri)"}. Deck kamu dibuat otomatis dari idol {FACTION_NAMES[faction]}.</p>
-          <button type="button" className="sd-btn on-big self-start" disabled={locked} onClick={() => send({ t: "pick", pick: { faction, leaderId: leader.id } })}>
+          <p className="on-say"><b>{leader.name}</b> · {LEADER_TEXT[leader.ability]}{LEADER_PASSIVE.has(leader.ability) ? " (selalu aktif)" : " (sekali per seri)"}.</p>
+          <DeckLine faction={faction} deck={deck} locked={locked} onEdit={() => setEditing(true)} />
+          <button type="button" className="sd-btn on-big self-start" disabled={locked} onClick={() => send({ t: "pick", pick: { faction, leaderId: leader.id, ...(deck ? { cardIds: deck } : {}) } })}>
             <span>{locked ? "Sudah lock in" : "Lock in"}</span>
           </button>
           {room && locked && <span className="sd-cap text-[13px]">Faksi dan leader {friendName ?? "temanmu"} kelihatan begitu kalian berdua lock in. Seri langsung dimulai.</span>}

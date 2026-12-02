@@ -1,0 +1,72 @@
+/* The deck editor and the Room's deck line (approved mockup OnlineDeck.html). No boxed frames: type as meters, skewed
+   fills, single rules between setlist strips, a giant outlined faction word bleeding off the left edge. Phone first:
+   one column with Koleksi / Deck tabs and a bottom bar; the mockup's three columns from 1024 px. */
+@layer components {
+.on-deck { min-height: 100dvh; padding: 14px 16px 96px; display: flex; flex-direction: column; gap: 14px;
+  background: radial-gradient(50% 30% at 30% 0%, rgb(125 0 24 / .45), transparent 70%), radial-gradient(40% 40% at 90% 100%, rgb(37 67 93 / .35), transparent 70%), #010003; }
+.on-deck-ghost { position: absolute; left: -24px; top: -20px; pointer-events: none; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap;
+  font: 900 clamp(140px, 26vw, 360px)/.78 var(--display); font-stretch: 125%; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1.5px rgb(255 77 99 / .2); }
+.on-deck-rules { position: relative; display: flex; flex-direction: column; gap: 6px; }
+.on-back { align-self: flex-start; border: 0; padding: 0; background: none; cursor: pointer; font: 700 13px/1 var(--display); color: var(--text2); }
+.on-deck-title { display: none; font-size: clamp(56px, 4.2vw, 80px) !important; overflow-wrap: normal !important; margin: 8px 0 14px; }
+.on-meters { display: flex; gap: 18px; }
+.on-meter { margin: 0; display: flex; align-items: baseline; gap: 8px; }
+.on-meter b { font-size: 30px; font-weight: 400; color: #fff; } .on-meter small { font: 800 9px/1.5 var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--text2); }
+.on-meter .on-long { display: none; } .on-meter .on-short { display: inline; }
+.on-ok { color: var(--cool) !important; } .on-bad { color: var(--hot) !important; } .on-gold { color: var(--gold) !important; }
+.on-rowbars { display: none; flex-direction: column; gap: 10px; margin: 14px 0 22px; }
+.on-rowbar { margin: 0; display: grid; grid-template-columns: 80px 1fr 44px; align-items: center; gap: 10px; font: 800 11px/1 var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--text2); }
+.on-rowbar i { display: block; height: 8px; background: linear-gradient(90deg, var(--accent), var(--hot)); transform: skewX(-14deg); }
+.on-rowbar b { font-size: 18px; font-weight: 400; color: #fff; letter-spacing: 0; text-align: right; }
+.on-problem { color: var(--hot) !important; font-weight: 700; font-size: 14px; }
+.on-deck-actions, .on-deck-note { display: none; }
+.on-phone-tabs { position: relative; }
+.on-deck-coll, .on-deck-set { position: relative; display: flex; flex-direction: column; gap: 16px; }
+.on-deck[data-phone-tab="coll"] .on-deck-set, .on-deck[data-phone-tab="deck"] .on-deck-coll { display: none; }
+.on-deck-filters { display: flex; flex-direction: column; gap: 12px; }
+.on-search { font-size: 18px; max-width: 320px; box-shadow: inset 0 -2px 0 var(--text2); }
+.on-coll { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 10px; justify-items: center; }
+.on-coll .sd-card { --w: 100px !important; }
+.on-slot { position: relative; transition: transform .15s; }
+.on-slot.in .sd-card { box-shadow: 0 0 0 3px var(--hot), 0 0 30px -4px rgb(255 77 99 / .8), 0 14px 26px -10px #000; }
+.on-slot.out .sd-card { filter: saturate(.55) brightness(.72); }
+.on-mark { position: absolute; z-index: 5; right: -8px; top: -10px; min-width: 26px; height: 26px; padding: 0 5px; display: grid; place-items: center; pointer-events: none;
+  transform: skewX(-12deg); font: 900 14px/1 var(--display); background: #1a0609; color: var(--text2); box-shadow: inset 0 0 0 1px var(--steel); }
+.on-mark > span { transform: skewX(12deg); }
+.on-slot.in .on-mark { background: var(--hot); color: #fff; box-shadow: none; }
+.on-last { min-height: 2.9em; } .on-last b { color: #fff; }
+.on-deck-set h4 { margin: 14px 0 4px; display: flex; justify-content: space-between; font: 800 12px/1 var(--display); letter-spacing: .24em; text-transform: uppercase; color: var(--hot); }
+.on-strip { margin: 0; display: grid; grid-template-columns: 38px minmax(0, 1fr) auto 30px; align-items: center; gap: 10px; min-height: 44px; border-top: 1px solid rgb(185 211 226 / .08); }
+.on-strip b:not(.sd-score) { display: block; font: 900 14px/1.1 var(--display); text-transform: uppercase; color: #fff; }
+.on-strip em { display: block; font: 600 10px/1.4 var(--display); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); }
+.on-strip .sd-score { font-size: 18px; font-weight: 400; color: #fff; } .on-strip.hero .sd-score { color: var(--gold); }
+.on-strip button { border: 0; background: none; cursor: pointer; font: 900 20px/1 var(--display); color: var(--muted); } .on-strip button:hover { color: var(--hot); }
+.on-th { width: 38px; height: 38px; overflow: hidden; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); background: #1a0609; }
+.on-th img, .on-th > div { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.on-deck-bar { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; align-items: center; padding: 12px 14px; background: #0b0306; box-shadow: 0 -1px 0 rgb(255 77 99 / .25); }
+.on-deck-bar .sd-btn { min-height: 46px; padding: 0 16px; font-size: 13px; white-space: nowrap; } .on-deck-bar .sd-btn:first-child { flex: 1; }
+/* the Room's deck line */
+.on-deckline { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 24px 40px; padding-top: 24px; box-shadow: inset 0 2px 0 0 transparent; background: linear-gradient(90deg, var(--hot), transparent) top left / 100% 2px no-repeat; }
+.on-fan { position: relative; width: 236px; height: 140px; flex: none; }
+.on-fan > span { position: absolute; }
+.on-deckstats { margin: 0; display: flex; gap: 26px; align-items: baseline; }
+.on-deckstats span { display: flex; align-items: baseline; gap: 8px; font: 700 11px/1 var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--text2); }
+.on-deckstats b { font-size: 44px; font-weight: 400; color: #fff; letter-spacing: 0; }
+@media (min-width: 1024px) {
+  .on-deck { display: grid; grid-template-columns: 340px minmax(0, 1fr) 380px; align-items: start; gap: 56px; padding: 60px 60px 60px 150px; }
+  .on-deck-title, .on-rowbars, .on-deck-actions, .on-deck-note { display: flex; }
+  .on-deck-title { display: block; }
+  .on-deck-actions { flex-direction: column; gap: 12px; }
+  .on-meters { flex-direction: column; gap: 0; }
+  .on-meter { padding: 12px 0; border-top: 1px solid rgb(185 211 226 / .12); gap: 14px; }
+  .on-meter b { font-size: 60px; } .on-meter small { font-size: 11px; } .on-meter .on-long { display: inline; } .on-meter .on-short { display: none; }
+  .on-phone-tabs, .on-deck-bar { display: none; }
+  .on-deck[data-phone-tab] .on-deck-set, .on-deck[data-phone-tab] .on-deck-coll { display: flex; }
+  .on-deck-filters { flex-direction: row; justify-content: space-between; align-items: flex-end; }
+  .on-coll { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 30px 14px; padding-top: 12px; }
+  .on-coll .sd-card { --w: 120px !important; }
+  .on-slot { transform: rotate(var(--tilt, 0deg)) translateY(var(--drop, 0px)); }
+  .on-slot:hover { transform: rotate(0deg) translateY(-6px); }
+  .on-deck-set { position: sticky; top: 40px; max-height: calc(100dvh - 80px); overflow: auto; gap: 0; }
+}
+}

@@ -13,9 +13,10 @@ async function move(p: Page) {
   if (!(await p.getByRole("status").filter({ hasText: "Giliran kamu" }).isVisible())) return;
   const card = p.getByRole("group", { name: /^Tangan kamu/ }).locator("button:not([data-unplayable])").first();
   if (await card.count()) {
-    await card.click();
-    await p.getByRole("list", { name: "Cara memainkan" }).getByRole("button").first().click();
-  } else await p.getByRole("button", { name: "Pass" }).click();
+    // short timeouts: a game-won screen can land between the turn check and the click; the next round retries
+    await card.click({ timeout: 3000 }).catch(() => {});
+    await p.getByRole("list", { name: "Cara memainkan" }).getByRole("button").first().click({ timeout: 3000 }).catch(() => {});
+  } else await p.getByRole("button", { name: "Pass" }).click({ timeout: 3000 }).catch(() => {});
 }
 
 // Drag a unit from the hand onto a lane that lights up; the idol lands there.
@@ -142,4 +143,42 @@ test("two players play a series on phones", async ({ browser }) => {
     await a.waitForTimeout(100);
   }
   await expect(result).toBeVisible();
+});
+
+// A player builds a deck in the Room (take an idol out, the rules stop Save, put another in, save), locks in, and the
+// series deals exactly that deck: the new idol is in hand or deck, the removed one nowhere.
+test("a player plays with the deck they built", async ({ browser }) => {
+  const a = await newPlayer(browser);
+  await a.goto("/");
+  await a.getByLabel("Nama kamu").fill("Dani");
+  await a.getByRole("button", { name: "Buat room" }).click();
+  await expect(a).toHaveURL(/\/r\/[A-Z]{6}$/);
+  const b = await newPlayer(browser);
+  await b.goto(a.url());
+  await b.getByLabel("Nama kamu").fill("Rio");
+  await b.getByRole("button", { name: "Masuk room" }).click();
+
+  await a.getByRole("button", { name: "HYBE" }).click();
+  await a.getByRole("button", { name: "Atur deck" }).click();
+  const out = a.getByRole("button", { name: /^Keluarkan / }).first();
+  const removed = (await out.getAttribute("aria-label"))!.replace("Keluarkan ", "");
+  await out.click();
+  await expect(a.getByRole("alert").filter({ hasText: "Butuh 22 idol" }).first()).toBeVisible();
+  await expect(a.getByRole("button", { name: "Simpan deck" }).first()).toBeDisabled();
+  const add = a.locator(`.on-slot.out button:not([aria-label^="${removed},"])`).first(); // not the one just taken out
+  const added = (await add.getAttribute("aria-label"))!.split(",")[0]!;
+  await add.click();
+  await a.getByRole("button", { name: "Simpan deck" }).first().click();
+  await expect(a.getByText("Deck kamu · HYBE")).toBeVisible();
+
+  await a.getByRole("button", { name: "Lock in" }).click();
+  await b.getByRole("button", { name: "Lock in" }).click();
+  for (const p of [a, b]) await p.getByRole("button", { name: "Simpan semua" }).click({ timeout: 30_000 });
+  for (const p of [a, b]) await expect(p.getByRole("region", { name: "Tukar kartu awal" })).toHaveCount(0);
+  const hand = await a.getByRole("group", { name: /^Tangan kamu/ }).innerText();
+  await a.getByRole("complementary", { name: "Pemain dan seri" }).getByRole("button", { name: /^\d+ deck$/ }).click();
+  const deck = await a.getByRole("dialog", { name: "Sisa deck kamu" }).innerText();
+  const all = `${hand}\n${deck}`.toUpperCase();
+  expect(all).toContain(added.toUpperCase());
+  expect(all).not.toContain(removed.toUpperCase());
 });

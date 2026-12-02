@@ -85,3 +85,30 @@ describe("rematch", () => {
     expect([r.game, r.picks.A, r.picks.B, r.bestOf, r.tokens.A, r.tokens.B]).toEqual([null, undefined, undefined, 4, "tA", "tB"]);
   });
 });
+
+describe("pickSide with a chosen deck", () => {
+  const hybe = POOL.units.filter((u) => u.faction === "hybe").map((u) => u.id);
+  const sm = POOL.units.find((u) => u.faction === "sm")!.id;
+  const pick = (cardIds: unknown) => ({ faction: "hybe" as const, leaderId: leaderOf("hybe"), cardIds: cardIds as string[] });
+
+  it("deals exactly the chosen cards", () => {
+    const ids = [...hybe.slice(0, 22), "fanchant-1", "dispatch-2"];
+    let r = pickSide(seated(), "A", pick(ids), "s") as Room;
+    r = pickSide(r, "B", { faction: "sm", leaderId: leaderOf("sm") }, "s") as Room;
+    const dealt = [...r.game!.sides.A.deck, ...r.game!.sides.A.hand].map((c) => c.id).sort();
+    expect(dealt).toEqual([...ids].sort());
+  });
+
+  it("refuses a deck that breaks the rules or was tampered with", () => {
+    const bad: unknown[] = [
+      hybe.slice(0, 21), // too few idols
+      [...hybe.slice(0, 21), sm], // another faction's idol
+      [...hybe.slice(0, 21), hybe[0]], // the same idol twice
+      [...hybe.slice(0, 22), "nobody"], // a card that does not exist
+      [...hybe.slice(0, 22), ...["fanchant-1", "fanchant-2", "fanchant-3", "dispatch-1", "dispatch-2", "dispatch-3", "standIn-1", "standIn-2", "standIn-3", "soundCheck-1", "soundCheck-2"]], // 11 specials
+      "not a list",
+      [1, 2, 3],
+    ];
+    for (const ids of bad) expect(pickSide(seated(), "A", pick(ids), "s")).toMatch(/^Deck tidak sah/);
+  });
+});

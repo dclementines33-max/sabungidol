@@ -1,6 +1,6 @@
 // One online room as a value (no I/O): seats, Best of, the two picks and the series. Every change returns a new room,
 // or a string saying why it was refused. The Durable Object (worker/RoomObject.ts) stores and broadcasts it.
-import { type Action, apply, type BestOf, buildAiDeck, createSeries, type GameState, problemOf } from "@sabung/gwent";
+import { type Action, apply, type BestOf, buildAiDeck, type Card, createSeries, type Faction, type GameState, type LeaderCard, problemOf, validateDeck } from "@sabung/gwent";
 import { POOL } from "../shared/pool";
 import type { Pick, Seat } from "../shared/protocol";
 
@@ -26,14 +26,25 @@ export function setBestOf(r: Room, seat: Seat, bestOf: BestOf): Room | string {
   return { ...r, bestOf };
 }
 
+// A deck a player built (ids from the network, so checked here): known cards, no card twice, and the deck rules.
+const BY_ID = new Map<string, Card>([...POOL.units, ...POOL.specials].map((c) => [c.id, c]));
+function deckOf(ids: unknown, faction: Faction, leader: LeaderCard | null): Card[] | string {
+  const bad = "Deck tidak sah — atur lagi di Atur deck";
+  if (!Array.isArray(ids) || ids.length > 80 || !ids.every((id) => typeof id === "string" && BY_ID.has(id)) || new Set(ids).size !== ids.length) return bad;
+  const cards = ids.map((id) => BY_ID.get(id)!);
+  return !leader || validateDeck(cards, leader, faction).ok ? cards : bad;
+}
+
 export function pickSide(r: Room, seat: Seat, pick: Pick, seed: string): Room | string {
   if (r.game) return "Seri sudah dimulai";
   const leader = POOL.leaders.find((l) => l.id === pick.leaderId);
   if (!leader || leader.faction !== pick.faction) return "Pilih leader dari faksi itu";
+  const chosen = pick.cardIds === undefined ? null : deckOf(pick.cardIds, pick.faction, leader);
+  if (typeof chosen === "string") return chosen;
   const room = { ...r, picks: { ...r.picks, [seat]: pick } };
   const { A, B } = room.picks;
   if (!A || !B) return room;
-  const side = (s: Seat, p: Pick) => ({ faction: p.faction, deck: buildAiDeck(POOL, p.faction, "expert", `${seed}|${s}`).cards, leader: POOL.leaders.find((l) => l.id === p.leaderId)! });
+  const side = (s: Seat, p: Pick) => ({ faction: p.faction, deck: p.cardIds ? (deckOf(p.cardIds, p.faction, null) as Card[]) : buildAiDeck(POOL, p.faction, "expert", `${seed}|${s}`).cards, leader: POOL.leaders.find((l) => l.id === p.leaderId)! });
   return { ...room, game: createSeries({ seed, bestOf: r.bestOf, allowDraw: r.bestOf === 4, A: side("A", A), B: side("B", B) }) };
 }
 

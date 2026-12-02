@@ -2,7 +2,7 @@
 import type { Action, BestOf, Faction, GameState } from "@sabung/gwent";
 
 export type Seat = "A" | "B";
-export type Pick = { faction: Faction; leaderId: string };
+export type Pick = { faction: Faction; leaderId: string; cardIds?: string[] }; // no cardIds = the auto deck
 
 export type ClientMsg =
   | { t: "hello"; token: string; name: string }
