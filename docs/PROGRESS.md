@@ -9,7 +9,13 @@ file only when the task touches it. Keep this file current: update it at the end
 - The user writes Indonesian; answer in Indonesian. Plan a phase, wait for approval, then build step by
   step; the user said "run several steps in a row, efficiently" â€” stop only for real decisions.
 
-## ▶ SABUNG DECK PHASE 3 — MOCKUP POLISH DONE (2026-12-02). Waiting for the user (Phase 3 gate).
+## ▶ SABUNG DECK PHASE 3 DONE — GATE APPROVED (2026-12-02, user: "permainan gwent sudah oke").
+
+NEXT (user 2026-12-02, own session): polish design/layout where it still looks like a prototype (Career Home first),
+and in the Career world remove the panels that do nothing for Sabung Deck / the career (this CHANGES spec §2, which kept
+ALL normal panels: confirm the list with the user first). After that: card gacha / credits (spec §2 "next update").
+
+### Mockup polish (done)
 DEPLOYED to production 3d77c317 (user said deploy; gate not yet approved). Deploy = web build, then `pnpm --filter @sabung/api exec wrangler deploy` (auto mode blocks it: the user switches the permission mode).
 
 NEW RULE (user 2026-12-02, in CLAUDE.md + design/NOTES.md): a screen that has its own mockup is built EXACTLY like it
