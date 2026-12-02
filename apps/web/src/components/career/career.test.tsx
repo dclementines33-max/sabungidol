@@ -17,7 +17,7 @@ vi.mock("../../data/engineClient", () => ({ engine: () => ({
 }) }));
 vi.mock("@tanstack/react-router", () => ({ Link: ({ to, params, children }: { to: string; params?: { comp: string }; children: React.ReactNode }) => <a href={params ? to.replace("$comp", params.comp) : to}>{children}</a> }));
 vi.mock("../play/PlayMatchDialog", () => ({ PlayMatchDialog: () => null }));
-vi.mock("@sabung/ui", () => ({ IdolPhoto: () => null, useIdolSource: () => ({ idol: (id: string) => ({ name: id === "x" ? "Winter" : id }) }) }));
+vi.mock("@sabung/ui", () => ({ IdolPhoto: () => null, IdolCard: ({ idolId }: { idolId: string }) => <article data-testid="idol-card">{idolId}</article>, useIdolSource: () => ({ idol: (id: string) => ({ name: id === "x" ? "Winter" : id }) }) }));
 
 const { WorldSwitch } = await import("./WorldSwitch");
 const { CareerHome } = await import("./CareerHome");
@@ -54,7 +54,7 @@ describe("CareerHome", () => {
     expect(screen.getByText(/2 wins, 0 draws, 1 loss/)).toBeTruthy();
     expect(screen.getByText("60%")).toBeTruthy();
     expect(screen.getByLabelText("Form: W L W")).toBeTruthy();
+    expect(screen.getByTestId("idol-card").textContent).toBe("me"); // the Sabung Idol card, not a Gwent card (user, 2026-12-02)
     expect(screen.getAllByRole("row").map((r) => r.className)).toEqual(["", "", "me"]);
-    expect(screen.getByText("Main Vocalist")).toBeTruthy();
   });
 });

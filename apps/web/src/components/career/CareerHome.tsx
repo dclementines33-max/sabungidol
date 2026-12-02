@@ -2,20 +2,19 @@
 // boxed frames): `/` in the Career world — her next match as the centre piece (Play opens Before the match, Simulate uses
 // the normal engine), her card and form, her season as a sentence, what is coming up, her league table and top story.
 import { topNews } from "@sabung/engine";
-import { HAND_SIZE, levelForRating, rowsOf } from "@sabung/gwent";
+import { HAND_SIZE, levelForRating } from "@sabung/gwent";
 import { classifyMatch, readSeasonConfig, seasonBestOf } from "@sabung/shared";
-import { IdolPhoto, useIdolSource } from "@sabung/ui";
+import { IdolCard, IdolPhoto, useIdolSource } from "@sabung/ui";
 import { useQuery } from "@tanstack/react-query";
 import { type CSSProperties, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useBranding } from "../../data/branding";
 import { CAREER_STATE, career } from "../../data/careerClient";
 import { engine } from "../../data/engineClient";
-import { IDOLS_QUERY } from "../../data/IdolDataProvider";
 import { queryClient } from "../../data/queryClient";
 import { SEASON_QUERY, useCurrentSeason } from "../../data/seasonQuery";
 import { simulateMatch } from "../../data/simulateMatch";
-import { rowIcon, silhouette } from "../gwent/deckIcons";
+import { silhouette } from "../gwent/deckIcons";
 import { KICKER, headline } from "../story/storyText";
 import { PlayMatchDialog } from "../play/PlayMatchDialog";
 import "../gwent/sabungDeck.css";
@@ -37,7 +36,6 @@ export function CareerHome() {
   const { data: pending = [] } = useQuery({ queryKey: ["career-pending"], queryFn: async () => (await engine().seasonOverview()).pending, enabled: live, staleTime: 0 }, queryClient);
   const league = state?.player?.league ?? null;
   const { data: view } = useQuery({ queryKey: [...SEASON_QUERY, "league", league, season?.status], queryFn: () => engine().leagueView(league!), enabled: live && !!league }, queryClient);
-  const { data: idols } = useQuery({ queryKey: IDOLS_QUERY, queryFn: () => engine().listIdols() }, queryClient);
   const { data: stories = [] } = useQuery({ queryKey: ["season-story", season?.id], queryFn: () => engine().seasonStory(season!.id), staleTime: 0, enabled: live }, queryClient);
   if (!state) return <p className="text-text-secondary">Loading your career…</p>;
   if (!state.started || !state.player) {
@@ -59,7 +57,6 @@ export function CareerHome() {
   const bo = (m: (typeof mine)[number]) => seasonBestOf(config, m.comp, m.stage, m.round);
   const next = mine[0];
   const idol = source.idol(me.id);
-  const role = idols?.find((i) => i.id === me.id)?.role ?? null;
   const row = view?.standings.find((r) => r.idolId === me.id);
   const games = row ? row.gamesWon + row.gamesLost : 0;
   const table = view?.standings ?? [];
@@ -83,12 +80,10 @@ export function CareerHome() {
                 {form.map((f, i) => <li key={i} className={f} aria-hidden="true">{f}</li>)}
               </ul>
             )}
-            <span className="sd-card t-a ch-card" style={{ "--w": "250px" } as CSSProperties}>
-              <span className="art">{idol ? <IdolPhoto idolId={me.id} size={1024} className="" /> : silhouette()}</span>
-              {idol && <span className="pw">{idol.rating}</span>}
-              <span className="ric">{rowIcon(rowsOf(role)[0]!)}</span>
-              <span className="plate"><span className="grp">{me.custom ? "Custom · " : ""}{idol?.groupName ?? "Soloist"}</span><h2 id="you" className="nm m-0">{me.name}</h2><span className="abl">{role?.split(", ")[0] ?? "All-rounder"}</span></span>
-            </span>
+            <div className="ch-card [&>.tcg-card]:w-[250px]">
+              <h2 id="you" className="sr-only">{me.name}</h2>
+              {idol && <IdolCard idolId={me.id} />}
+            </div>
           </div>
           {next && (
             <div className="ch-you">
