@@ -42,6 +42,9 @@ describe("setBestOf", () => {
     expect((setBestOf(r, "A", 5) as Room).bestOf).toBe(5);
     expect(typeof setBestOf(started(), "A", 5)).toBe("string");
   });
+  it("refuses a Best of the game does not have (it comes from the network)", () => {
+    expect(setBestOf(seated(), "A", 9 as never)).toBe("Best of 3, 4, 5 or 7");
+  });
 });
 
 describe("pickSide", () => {

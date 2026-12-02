@@ -38,7 +38,7 @@ export class RoomObject extends DurableObject {
     } else if (!seat) return this.send(ws, { t: "error", text: "Say hello first" });
     else if (msg.t === "bestOf") next = setBestOf(room, seat, msg.bestOf);
     else if (msg.t === "pick") next = pickSide(room, seat, msg.pick, crypto.randomUUID());
-    else if (msg.t === "act") next = act(room, seat, msg.action);
+    else if (msg.t === "act") { try { next = act(room, seat, msg.action); } catch { next = "Bad move"; } } // a malformed action must not break the room
     else if (msg.t === "rematch") next = room.game?.phase === "over" ? rematch(room) : "The series is not over";
     else next = "Unknown message";
     if (typeof next === "string") return this.send(ws, { t: "error", text: next });

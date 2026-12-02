@@ -21,6 +21,7 @@ export function takeSeat(r: Room, token: string, name: string): { room: Room; se
 
 export function setBestOf(r: Room, seat: Seat, bestOf: BestOf): Room | string {
   if (seat !== "A") return "Only the host sets Best of";
+  if (![3, 4, 5, 7].includes(bestOf)) return "Best of 3, 4, 5 or 7";
   if (r.game) return "The series has started";
   return { ...r, bestOf };
 }
