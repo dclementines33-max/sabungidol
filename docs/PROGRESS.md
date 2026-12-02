@@ -11,7 +11,7 @@ file only when the task touches it. Keep this file current: update it at the end
 
 ## ▶ SABUNG DECK PHASE 3 DONE — GATE APPROVED (2026-12-02, user: "permainan gwent sudah oke").
 
-DONE (2026-12-02, polish session; DEPLOYED 780007a0, commits 3c77f43 9179709 8e3fc49 baccd4e): (1) the Career world hides 6 panels the user agreed have nothing to do
+DONE (2026-12-02, polish session; DEPLOYED aa6922e3, commits 3c77f43 9179709 8e3fc49 baccd4e + 3-column fix): (1) the Career world hides 6 panels the user agreed have nothing to do
 with Sabung Deck / the career — Ranking, Tier List, Arenas, Hall of Shame, Input Data, Marble Race: `NOT_IN_CAREER` +
 `spacesIn(world)` in `components/shell/nav.ts` (rail, bottom bar, Ctrl+K), and AppShell shows "Not in the Career world"
 on their URLs; spec §2 updated. `data/useWorld.ts` = the world after hydration (WorldSwitch uses it too). (2) Career Home
@@ -23,6 +23,8 @@ said ONLY Career Home bothered him (Sabung Idol screens are fine). Header season
 USER PICKED auto (2026-12-02): after her match is saved (Gwent or Simulate) `data/playRestOfRound.ts` plays the rest of
 that round — a league matchday in every league (target comps + round), a cup round in that cup; her own matches stay
 for her (skipsPlayer). If the Play page already played ahead, it adds nothing (no toast).
+RULE: there is NO xl: breakpoint (tokens.css: sm 640 / md 1024 / lg 1440 only) — xl: classes do nothing (one left in
+gwent/GameWon.tsx, padding only). Career Home goes 3 columns at min-[1680px] (menu open needs it).
 NEXT: card gacha / credits (spec §2 "next update").
 
 ### Mockup polish (done)
