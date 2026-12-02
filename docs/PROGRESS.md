@@ -38,8 +38,11 @@ idols `card:<id>`, pit `stage`), `PhoneStrip.tsx` (rival strip + your line on ph
 them (marker public/photos/.backup). EASY TO BREAK: board breakpoint is 1024 px (use lg:hidden / max-lg:, not md:);
 unplayable hand cards are `data-unplayable` (not disabled) so they still open info — e2e selects
 `button:not([data-unplayable])`. Bugs fixed: Stand-in HERO tag; phone sheet see-through (--panel undefined); Pass/Leader
-missing 768–1023 px; info layer behind the board. NEXT: Task 10 online deck builder = mockup `OnlineDeck.html` first
-(user approval), then Pick.cardIds + server validateDeck. Live check 2026-12-02: real browsers 3/3 (both lock in at once, a move goes through). NOTE: `scripts/smoke.mjs` (Node WebSocket) is flaky against PRODUCTION only — a message sent right after another socket closes is sometimes held until the next one (5/5 ok on local wrangler dev); check prod with a browser script instead. Photos are baked in BOTH checkouts (main + worktree).
+missing 768–1023 px; info layer behind the board. Task 10 DONE (mockup `design/mockups/sabung-deck/OnlineDeck.html` approved; NOT deployed yet): Room deck line
+(`pages/DeckLine.tsx`, Atur deck) → `pages/DeckEditor.tsx` + `DeckSetlist.tsx` + `deck.css`; rules `client/deckRules.ts`,
+saved per faction `client/savedDecks.ts` (localStorage `deck-<faction>`); `Pick.cardIds` checked on the server
+(`room.ts` deckOf: known ids, no duplicates, validateDeck; else "Deck tidak sah"). Colour helpers are `on-ok/on-bad/on-gold`
+(a global `.gold` once recoloured the gold buttons). Live check 2026-12-02: real browsers 3/3 (both lock in at once, a move goes through). NOTE: `scripts/smoke.mjs` (Node WebSocket) is flaky against PRODUCTION only — a message sent right after another socket closes is sometimes held until the next one (5/5 ok on local wrangler dev); check prod with a browser script instead. Photos are baked in BOTH checkouts (main + worktree).
 
 ## ▶ SABUNG DECK ONLINE (2026-12-02) — LIVE https://sabung-deck.sabung-api.workers.dev (version 3329021b, main f7651df)
 User: Gwent on its own site, 2 players online via a link; data built in (repo photos `seed/idols.json`, 235/287 cards
