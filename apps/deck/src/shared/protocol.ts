@@ -1,0 +1,16 @@
+// Messages between a browser and its room (WebSocket, JSON).
+import type { Action, BestOf, Faction, GameState } from "@sabung/gwent";
+
+export type Seat = "A" | "B";
+export type Pick = { faction: Faction; leaderId: string };
+
+export type ClientMsg =
+  | { t: "hello"; token: string; name: string }
+  | { t: "bestOf"; bestOf: BestOf }
+  | { t: "pick"; pick: Pick }
+  | { t: "act"; action: Action }
+  | { t: "rematch" };
+
+export type ServerMsg =
+  | { t: "room"; seat: Seat; names: Partial<Record<Seat, string>>; bestOf: BestOf; picked: Seat[]; yourPick?: Pick; game: GameState | null }
+  | { t: "error"; text: string };
