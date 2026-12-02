@@ -1,0 +1,5 @@
+dist/
+.wrangler/
+public/photos/
+src/client/photoIds.json
+test-results/
