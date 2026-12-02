@@ -122,7 +122,7 @@ test("two players play a series on phones", async ({ browser }) => {
   await expect(last).toBeInViewport();
   expect(await last.evaluate((el) => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })).toBe(true); // not covered
   await p.screenshot({ path: "test-results/phone-board.png" });
-  await hand.and(p.locator(":enabled")).first().click();
+  await p.getByRole("group", { name: /^Tangan kamu/ }).getByRole("button", { name: /kekuatan/ }).and(p.locator(":enabled")).first().click(); // an idol, so one lands on the stage
   const play = p.getByRole("list", { name: "Cara memainkan" }).getByRole("button").first();
   await play.click({ trial: true });
   await p.screenshot({ path: "test-results/phone-sheet.png" });
