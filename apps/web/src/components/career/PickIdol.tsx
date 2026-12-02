@@ -1,11 +1,11 @@
-// Pick or create your idol (spec §5), built like the mockup (design/mockups/sabung-deck/PickIdol.html): an idol of the
+// Pick or create your idol (spec §5), built like the mockup (design/mockups/sabung-deck/PickIdol.html) but with Sabung Idol cards: an idol of the
 // Sabung Idol world (she keeps her league; one in no league picks one) or your own custom idol, who replaces the
 // lowest-rated idol of the league you pick; a live preview card on the right. The setup is read from the Sabung Idol
 // world's database and copied into the empty Career database.
 import { D1_LEAGUES, D2_LEAGUES } from "@sabung/shared";
-import { useGalleryPhoto } from "@sabung/ui";
+import { IdolCardFace, useGalleryPhoto } from "@sabung/ui";
 import { useQuery } from "@tanstack/react-query";
-import { type CSSProperties, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { career } from "../../data/careerClient";
 import type { PlayerChoice } from "../../data/careerWorld";
 import { engine } from "../../data/engineClient";
@@ -23,7 +23,8 @@ function Face({ photoId }: { photoId: string | null }) {
   const src = useGalleryPhoto(photoId ?? "", 256);
   return src ? <img src={src} alt="" className="h-full w-full object-cover" /> : silhouette();
 }
-const tier = (r: number) => (r >= 95 ? "t-sp" : r >= 90 ? "t-s" : r >= 82 ? "t-a" : r >= 72 ? "t-b" : "t-c");
+// The photo inside a Sabung Idol card (idol cards outside the Gwent game use the Sabung Idol card; user, 2026-12-02).
+const ART = "absolute inset-0 [&_img]:h-full [&_img]:w-full [&_img]:object-cover";
 
 export function PickIdol({ onStarted }: { onStarted?: () => void }) {
   const { data: idols = [] } = useQuery({ queryKey: ["sabung-world-idols"], queryFn: () => engine(MAIN_DATABASE).listIdols() });
@@ -92,9 +93,8 @@ export function PickIdol({ onStarted }: { onStarted?: () => void }) {
             <div className="flex flex-wrap gap-3">
               {stars.map((i) => (
                 <button key={i.id} type="button" aria-pressed={kind === "existing" && idolId === i.id} onClick={() => { setKind("existing"); setIdolId(i.id); }}
-                  className={`sd-card ${tier(i.rating)} ${kind === "existing" && idolId === i.id ? "picked" : ""}`} style={{ "--w": "92px" } as CSSProperties}>
-                  <span aria-hidden="true" className="art"><Face photoId={i.photoId} /></span>
-                  <span className="plate"><span className="nm">{i.name}</span></span>
+                  className={`cursor-pointer border-0 bg-transparent p-0 transition-transform focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gold)] ${kind === "existing" && idolId === i.id ? "-translate-y-2 drop-shadow-[0_0_18px_var(--hot)]" : ""}`}>
+                  <IdolCardFace idol={i} className="w-[124px]" photo={<span className={ART}><Face photoId={i.photoId} /></span>} />
                 </button>
               ))}
             </div>
@@ -103,10 +103,11 @@ export function PickIdol({ onStarted }: { onStarted?: () => void }) {
       </div>
       <div className="flex flex-col items-center gap-[22px] pt-[30px]">
         <span className="sd-kick self-start">Live preview</span>
-        <span className={`sd-card ${tier(rating)}`} style={{ "--w": "300px" } as CSSProperties} aria-hidden="true">
-          <span className="art">{kind === "existing" && picked ? <Face photoId={picked.photoId} /> : photoUrl ? <img src={photoUrl} alt="" className="h-full w-full object-cover" /> : silhouette()}</span>
-          <span className="plate"><span className="grp">{kind === "existing" ? picked?.groupName ?? "Soloist" : `${custom.groupName || "Soloist"}${custom.nationality ? ` · ${custom.nationality}` : ""}`}</span><span className="nm">{name}</span><span className="abl">Rating {rating}</span></span>
-        </span>
+        <div aria-hidden="true">
+          <IdolCardFace className="w-[300px]"
+            idol={kind === "existing" && picked ? picked : { name, groupName: custom.groupName || null, rating, nationality: custom.nationality.length === 2 ? custom.nationality.toUpperCase() : null }}
+            photo={<span className={ART}>{kind === "existing" && picked ? <Face photoId={picked.photoId} /> : photoUrl ? <img src={photoUrl} alt="" /> : silhouette()}</span>} />
+        </div>
         <div className="sd-panel flex w-full flex-col gap-1.5 px-4 py-3.5">
           <span className="text-[10px] font-extrabold tracking-[.18em] text-[var(--text2)]">STARTS IN</span>
           <span className="font-extrabold">{league ? (kind === "custom" ? `${league}, replacing its lowest-rated idol` : `${league}, if she is in no league yet`) : kind === "existing" ? "Her own league" : "Pick a league"}</span>

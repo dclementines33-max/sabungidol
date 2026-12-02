@@ -7,7 +7,8 @@ import { Trophy } from "../icons";
 import { Flag } from "./Flag";
 import { IdolPhoto } from "./IdolPhoto";
 import { TIER_FILL } from "./RatingBadge";
-import { useGalleryPhoto, useIdol } from "./idolSource";
+import type { ReactNode } from "react";
+import { type IdolInfo, useGalleryPhoto, useIdol } from "./idolSource";
 
 // Birthday ISO string → age in years.
 const toAge = (birthday: string | null | undefined): number | null => {
@@ -24,13 +25,20 @@ const SHADOW = "[text-shadow:0_2px_10px_rgb(0_0_0/0.9)]";
 
 export function IdolCard({ idolId }: { idolId: string }) {
   const idol = useIdol(idolId);
+  const logoUrl = useGalleryPhoto(idol.groupLogoId ?? "", 64) || null;
+  return <IdolCardFace idol={idol} logoUrl={logoUrl} photo={<IdolPhoto idolId={idolId} size={256} className="absolute inset-0 size-full aspect-auto! rounded-none!" />} />;
+}
+
+// The card without the idol source: for idols that are not in this world's database yet (the Career start picks from
+// the Sabung Idol world). `photo` fills the art; `className` sets the width.
+export type CardIdol = Pick<IdolInfo, "name" | "groupName" | "rating" | "nationality" | "titles" | "active" | "birthday">;
+export function IdolCardFace({ idol, photo, logoUrl = null, className = "w-48" }: { idol: CardIdol; photo: ReactNode; logoUrl?: string | null; className?: string }) {
   const tier = tierOf(idol.rating);
   const age = toAge(idol.birthday);
-  const logoUrl = useGalleryPhoto(idol.groupLogoId ?? "", 64) || null;
   return (
-    <article data-tier={tier} className="tcg-card w-48">
+    <article data-tier={tier} className={`tcg-card ${className}`}>
       <div className="tcg-art">
-        <IdolPhoto idolId={idolId} size={256} className="absolute inset-0 size-full aspect-auto! rounded-none!" />
+        {photo}
         {/* Scrims: a dark corner under the rating column and a dark plate under the name, so text reads on any photo. */}
         <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(7rem_7rem_at_0%_0%,rgb(1_0_3/0.7),transparent_70%)]" />
         <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-bg-base from-30% via-bg-base/60 to-transparent" />
