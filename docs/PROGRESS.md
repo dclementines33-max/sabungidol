@@ -23,6 +23,24 @@ after her match; header chip "Career ·". NEXT (Claude's suggestion, user to pic
 3. Small: Series result league points + move chips (data not shown yet); header title truncates at 1280 px ("NEW CAR");
    dead `xl:` padding in gwent/GameWon.tsx; check Career Home + Before the match at 375 px by eye.
 
+## ▶ DECK ONLINE UX UPDATE (2026-12-02) — branch `deck-ux` (worktree ../sabung-idol-deck-ux), NOT merged/deployed
+User asked (Deck Online only, Sabung Idol untouched): Indonesian text, see discards again, drag & drop, every card tappable
+for full info, leader info in play, fix Stand-in shown as HERO + other bugs, phone layout, per-faction deck before play,
+photos from his Full backup. Spec `docs/superpowers/specs/2026-12-02-deck-online-ux-design.md` + mockup
+`design/mockups/sabung-deck/OnlineUX.html` APPROVED; plan `docs/superpowers/plans/2026-12-02-deck-online-ux.md`.
+DONE Tasks 1–9 (13 commits 07aad52..HEAD on deck-ux; unit 61/61, e2e 3/3 incl. a 375 px series): the board is now
+apps/deck's own copy in `apps/deck/src/board/` (GwentStage, CardView, … + session.ts / testSession.ts; no AI) — edit THAT,
+not apps/web. New: `cardFacts.ts` (base vs now + why, skills; leaderFacts ready/used/always on/cancelled),
+`CardInfo.tsx` (poster ≥1024 px, bottom sheet below; portaled to body — `.sd` is position:relative), `PileViewer.tsx`
+(your discard, rival discard, your deck), `dropActions.ts` (+ usePointerDrag from @web; lanes `data-drop="A:vocal"`,
+idols `card:<id>`, pit `stage`), `PhoneStrip.tsx` (rival strip + your line on phones), `cardInfo.css`. Photos:
+`node apps/deck/scripts/buildPhotos.mjs "<path>.sabung"` once (287/287, 44 with 1024 px; fflate); later builds keep
+them (marker public/photos/.backup). EASY TO BREAK: board breakpoint is 1024 px (use lg:hidden / max-lg:, not md:);
+unplayable hand cards are `data-unplayable` (not disabled) so they still open info — e2e selects
+`button:not([data-unplayable])`. Bugs fixed: Stand-in HERO tag; phone sheet see-through (--panel undefined); Pass/Leader
+missing 768–1023 px; info layer behind the board. NEXT: Task 10 online deck builder = mockup `OnlineDeck.html` first
+(user approval), then Pick.cardIds + server validateDeck. Then merge deck-ux to main + deploy on the user's word.
+
 ## ▶ SABUNG DECK ONLINE (2026-12-02) — LIVE https://sabung-deck.sabung-api.workers.dev (version 3329021b, main f7651df)
 User: Gwent on its own site, 2 players online via a link; data built in (repo photos `seed/idols.json`, 235/287 cards
 matched by name+group, rest placeholder); deck = faction + leader, cards auto (`buildAiDeck`); server holds the game
