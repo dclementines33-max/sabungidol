@@ -25,7 +25,7 @@ after her match; header chip "Career ·". NEXT (Claude's suggestion, user to pic
 
 ## ▶ HANDOVER (2026-12-03, deck-online session) — all saved
 Everything is committed on `main` (= branch `deck-ux`, worktree ../sabung-idol-deck-ux, same commit); live = 39dfe60f.
-NOT pushed to GitHub (main is ~83 commits ahead of origin; Graphify's map is old until a push). Mockups stay uncommitted in
+Pushed to GitHub 2026-12-03 (origin/main = 26bfff5). Mockups stay uncommitted in
 `design/mockups/sabung-deck/` (OnlineUX.html, OnlineDeck.html — both approved). Plan ledger done and removed.
 Open small items: Esc closes both the viewer and an info sheet opened from it; rerun buildPhotos with the backup path if
 the card list changes; `scripts/smoke.mjs` is flaky against production only (use a browser check). Sabung Idol's own
