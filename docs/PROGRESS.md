@@ -11,7 +11,7 @@ file only when the task touches it. Keep this file current: update it at the end
 
 ## ▶ SABUNG DECK PHASE 3 DONE — GATE APPROVED (2026-12-02, user: "permainan gwent sudah oke").
 
-DONE (2026-12-02, polish session; not deployed): (1) the Career world hides 6 panels the user agreed have nothing to do
+DONE (2026-12-02, polish session; DEPLOYED f47e7da9, commits 3c77f43 9179709 8e3fc49): (1) the Career world hides 6 panels the user agreed have nothing to do
 with Sabung Deck / the career — Ranking, Tier List, Arenas, Hall of Shame, Input Data, Marble Race: `NOT_IN_CAREER` +
 `spacesIn(world)` in `components/shell/nav.ts` (rail, bottom bar, Ctrl+K), and AppShell shows "Not in the Career world"
 on their URLs; spec §2 updated. `data/useWorld.ts` = the world after hydration (WorldSwitch uses it too). (2) Career Home
@@ -19,7 +19,9 @@ now matches Hub.html: card with rating + row icon + role, league place / W-D-L /
 form chips (last 5 league results), AI level + Bo/cards chips, Simulate on the stage (`data/simulateMatch.ts`, shared
 with Before the match), Coming up with Bo + AI columns (Play kept: it opens Before the match), league table (8 rows
 around her, `tr.me`), top story about her from `seasonStory` (else the season's top story), card gacha teaser. The user
-said ONLY Career Home bothered him (Sabung Idol screens are fine). Not done: the header chip "Career · Season · Matchday".
+said ONLY Career Home bothered him (Sabung Idol screens are fine). Header season chip says "Career · Season 1 · live" in the Career world (no matchday: would need a query in the shell).
+OPEN QUESTION to the user: after his match, other matches do NOT simulate by themselves (bulk play on the Play page /
+competition panels skips his matches, spec §5.1) — asked whether he wants auto-sim after his match is saved.
 NEXT: card gacha / credits (spec §2 "next update").
 
 ### Mockup polish (done)
