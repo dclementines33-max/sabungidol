@@ -3,7 +3,7 @@
 // faction, the series rules, Play (Sabung Deck) or Simulate (the normal engine). Every action of a game in progress is saved
 // (Resume after a reload); the finished series is saved as the match result.
 import * as Dialog from "@radix-ui/react-dialog";
-import { type AiLevel, FACTION_NAMES, FACTIONS, type Faction, factionOfLeague, type GameState, HAND_SIZE } from "@sabung/gwent";
+import { type AiLevel, FACTION_NAMES, FACTIONS, type Faction, factionOf, type GameState, HAND_SIZE } from "@sabung/gwent";
 import { seriesTarget } from "@sabung/engine";
 import { IdolPhoto } from "@sabung/ui";
 import { Link } from "@tanstack/react-router";
@@ -39,7 +39,7 @@ export function BeforeMatch({ match, onClose }: { match: Match; onClose: () => v
   const season = useCurrentSeason();
   const rosters = useLeagueRosters(season?.id);
   const me = state?.player;
-  const own = factionOfLeague(me?.league ?? null);
+  const own = factionOf({ name: me?.name ?? "", group: idols?.find((i) => i.id === me?.id)?.groupName ?? null, league: me?.league ?? null }); // the card table (part B)
   const [faction, setFaction] = useState<Faction>(own === "neutral" ? "hybe" : own);
   const [run, setRun] = useState(0);
   const saved = useRef(false);
