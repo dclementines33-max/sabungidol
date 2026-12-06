@@ -19,7 +19,7 @@ async function playTurns(page: Page, until: () => Promise<boolean>) {
     const next = page.getByRole("button", { name: /^(Next game|See the result)$/ });
     if (await next.isVisible()) { await next.click(); continue; }
     if (!(await page.getByRole("status").filter({ hasText: "Your turn" }).isVisible())) { await page.waitForTimeout(300); continue; }
-    const card = page.getByRole("group", { name: /^Your hand/ }).locator("button:enabled").first();
+    const card = page.getByRole("group", { name: /^Your hand/ }).locator("button:not([data-unplayable])").first();
     if (await card.count()) {
       await card.click();
       await page.getByRole("list", { name: "Ways to play it" }).getByRole("button").first().click();

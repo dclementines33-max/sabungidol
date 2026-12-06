@@ -19,7 +19,7 @@ export function HandFan({ state, you, selected, onSelect, canPlay }: {
           <span key={c.id} className="contents">
             <span className="block" style={{ transform: picked ? `rotate(${off}deg) translateY(-40px)` : `rotate(${off * 3}deg) translateY(${off * off * 2}px)`, transition: "transform .18s", marginRight: i < hand.length - 1 ? -14 : 0 }}>
               <CardView card={c} rowMark photo={c.kind === "special" ? specialPhoto(state, you, c, "hand") : undefined}
-                selected={picked} disabled={!canPlay(c.id)} onClick={() => onSelect(picked ? null : c.id)} />
+                selected={picked} disabled={!canPlay(c.id)} onClick={() => canPlay(c.id) && onSelect(picked ? null : c.id)} />
             </span>
           </span>
         );

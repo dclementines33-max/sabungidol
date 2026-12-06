@@ -34,6 +34,8 @@ export const LEADER_TEXT: Record<LeaderAbility, string> = {
   halfIncidents: "Incidents only halve your idols (always on)", reshuffleDiscards: "Shuffle both discards back into the decks",
 };
 
+export const LEADER_PASSIVE: ReadonlySet<LeaderAbility> = new Set<LeaderAbility>(["cancelLeader", "extraCard", "halfIncidents"]);
+
 export const FACTION_TEXT: Record<Faction, string> = {
   idols: "The deciding game: 2 idols come back from the discard",
   hybe: "Draws a card after every game it wins",
