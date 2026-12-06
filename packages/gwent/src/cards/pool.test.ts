@@ -26,51 +26,7 @@ test("heroes", () => {
   expect(pool.units.find((u) => u.name === "Kim Chaewon" && u.group === "tripleS")!.hero).toBe(false); // the other Kim Chaewon
 });
 
-test("leader aura for Leader role, not Co-/Sub-Leader", () => {
-  const p = buildCardPool([
-    idol("A", "G1", "D1B", { role: "Leader, Vocalist" }),
-    idol("B", "G2", "D1B", { role: "Co-Leader, Vocalist" }),
-    idol("C", "G3", "D1F", { role: "Sub-Leader" }),
-  ]);
-  expect(p.units.map((u) => u.abilities.includes("leaderAura"))).toEqual([true, false, false]);
-});
-
-test("per faction: 2 collab, 2 comeback, 1 savage among non-heroes, never on heroes", () => {
-  for (const f of ["idols", "hybe", "sm", "jyp", "yg"]) {
-    const free = pool.units.filter((u) => u.faction === f && !u.hero);
-    const count = (a: string) => free.filter((u) => u.abilities.includes(a as never)).length;
-    expect([count("collab"), count("comeback"), count("savage")]).toEqual([2, 2, 1]);
-  }
-  const neutral = pool.units.filter((u) => u.faction === "neutral" && !u.hero);
-  expect(neutral.some((u) => u.abilities.some((a) => a === "collab" || a === "comeback" || a === "savage"))).toBe(false);
-  // heroes keep only the config abilities (§6.4)
-  expect(pool.units.filter((u) => u.hero && u.abilities.length).map((u) => u.name).sort())
-    .toEqual(["Ahn Yujin", "Carmen", "Chanelle Moon", "Ella Gross", "Kim Chaewon", "Umji", "Yeji"]);
-});
-
-test("collab goes to the 2 lowest-rated eligible idols of a faction", () => {
-  const p = buildCardPool([50, 60, 70, 80, 90, 85].map((r, i) => idol(`N${i}`, `G${i}`, "D1C", { rating: r })));
-  expect(p.units.filter((u) => u.abilities.includes("collab")).map((u) => u.name).sort()).toEqual(["N0", "N1"]);
-});
-
-test("group with ≥4 in a faction → fullUnit, 2–3 → chemistry, 1 → none", () => {
-  const p = buildCardPool([
-    ...[1, 2, 3, 4].map((n) => idol(`F${n}`, "Four", "D1F")),
-    ...[1, 2].map((n) => idol(`T${n}`, "Two", "D1F")),
-    idol("S1", "Solo", "D1F"),
-    idol("X1", "Two", "D1B"), // same group name in another faction does not count
-  ]);
-  const ab = (n: string) => p.units.find((u) => u.name === n)!.abilities;
-  expect([ab("F1"), ab("T1"), ab("S1")]).toEqual([["fullUnit"], ["chemistry"], []]);
-});
-
-test("one ability per non-hero; priority leaderAura > collab/comeback/savage > fullUnit/chemistry", () => {
-  expect(pool.units.every((u) => u.abilities.length <= 1)).toBe(true);
-  const p = buildCardPool(["Leader, Vocalist", "Vocalist", "Vocalist", "Vocalist"].map((role, i) => idol(`L${i}`, "Grp", "D1E", { role, rating: 50 + i })));
-  const ab = p.units.map((u) => u.abilities[0]);
-  expect(ab[0]).toBe("leaderAura");
-  expect(ab.slice(1).filter((a) => a === "collab")).toHaveLength(2);
-});
+test("at most one skill per card (part B: the card table decides which)", () => expect(pool.units.every((u) => u.abilities.length <= 1)).toBe(true));
 
 test("assignment is stable: same idols in a different order → same abilities", () => {
   const again = buildCardPool([...fixtureIdols].reverse());
