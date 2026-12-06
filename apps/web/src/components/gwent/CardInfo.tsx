@@ -3,24 +3,19 @@
 // hero); a narrow screen gets the same as a solid bottom sheet. Closes on Close, Esc or the veil.
 import { FACTION_NAMES, type GameState, type Side } from "@sabung/gwent";
 import { IdolPhoto } from "@sabung/ui";
-import { useEffect } from "react";
-import { createPortal } from "react-dom";
 import { cardFacts, leaderFacts, type Where } from "../../gwent/cardFacts";
 import { ROW_NAMES } from "../../gwent/cardText";
 import { cardName, tierOf } from "./CardView";
 import { rowIcon } from "./deckIcons";
 import { specialPhoto } from "../../gwent/specialPhoto";
 import "./cardInfo.css";
+import { useLayerEsc } from "./useLayerEsc";
 
 export type InfoTarget = { card: string } | { leader: Side };
 const WHERE: Record<Where, string> = { hand: "In the hand", board: "On stage", discard: "In the discard", deck: "In the deck", stage: "On the stage" };
 
 export function CardInfo({ state, you, rival, target, onClose }: { state: GameState; you: Side; rival: string; target: InfoTarget; onClose: () => void }) {
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
-  }, [onClose]);
+  const layer = useLayerEsc(onClose);
   const whose = (side: Side) => (side === you ? "yours" : rival);
 
   let name: string, kick: string, photo: string | null, chips: string[], rows: string | null = null, big: number | null = null;
@@ -50,13 +45,13 @@ export function CardInfo({ state, you, rival, target, onClose }: { state: GameSt
   const longest = Math.max(4, ...name.split(/ +/).map((w) => w.length));
   const size = `min(104px, calc(var(--on-col) / ${(longest * 0.78).toFixed(2)}))`;
 
-  return createPortal(
-    <div className="sd on-info" role="dialog" aria-modal="true" aria-label={`Info: ${name}`}>
+  return (
+    <div ref={layer} className="sd on-info" role="dialog" aria-modal="true" aria-label={`Info: ${name}`}>
       <button type="button" className="on-veil" aria-label="Close" onClick={onClose} />
       <div className="on-poster">
         <div className="on-poster-photo" aria-hidden="true">{photo && <IdolPhoto idolId={photo} size={1024} className="" />}</div>
         <div className="on-dots on-poster-dots" />
-        <button type="button" className="on-x" onClick={onClose}>Close ✕ · Esc</button>
+        <button type="button" className="on-x" autoFocus onClick={onClose}>Close ✕ · Esc</button>
         <div className="on-poster-body">
           <span className="sd-kick">{kick}</span>
           <h2 className="on-poster-name" style={{ fontSize: size }}>{name}</h2>
@@ -68,7 +63,6 @@ export function CardInfo({ state, you, rival, target, onClose }: { state: GameSt
           <dl className="on-facts">{facts.map(([k, v], i) => <div key={i}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </div>
       </div>
-    </div>,
-    document.body, // out of the board's stacking (.sd is position: relative)
+    </div>
   );
 }

@@ -27,6 +27,11 @@ const show = (s: GameState, onAct = vi.fn(), onCancel = vi.fn()) => {
 const card = (id: string) => screen.getByRole("button", { name: new RegExp(`^${id}, strength`) });
 
 describe("LeaderPick · Discard 2, take 1", () => {
+  it("opens with the focus inside it, on Cancel (final review #5)", () => {
+    show(game("discard2draw1"));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Cancel" }));
+  });
+
   it("shows the deck only after exactly 2 hand cards; a 3rd pick is ignored", () => {
     show(game("discard2draw1"));
     expect(screen.queryByRole("list", { name: "Your deck" })).toBeNull();

@@ -72,12 +72,13 @@ export function CornerPanel({ state, you, names, faces, level, legal, thinking, 
           <div className="flex gap-1.5">{pips(you, false)}</div>
         </div>
         <span className="sd-cap max-md:hidden">A lit lightstick = a game won. First to {seriesTarget(state.bestOf)} wins{state.allowDraw ? "; 2–2 is a draw (league)" : ""}.</span>
-        <ol aria-label="Games" className="sd-games">
+        <ol aria-label="Games" className="sd-games" style={{ "--cols": Math.min(state.bestOf, 4) } as CSSProperties}>
           {Array.from({ length: state.bestOf }, (_, i) => {
             const r = state.roundScores[i];
             const live = !r && i === state.games.length && state.phase !== "over";
             const tone = r ? (state.games[i] === you ? "w" : "l") : live ? "live" : "";
-            return <li key={i} className={tone}>G{i + 1}{r ? ` ${Math.max(r.A, r.B)}–${Math.min(r.A, r.B)}` : live ? " live" : ""}</li>;
+            const sub = r ? ` ${Math.max(r.A, r.B)}–${Math.min(r.A, r.B)}` : live ? " live" : "";
+            return <li key={i} className={tone}>G{i + 1}{sub && <small>{sub}</small>}</li>;
           })}
         </ol>
       </section>

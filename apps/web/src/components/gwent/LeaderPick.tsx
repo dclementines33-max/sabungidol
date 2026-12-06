@@ -4,13 +4,13 @@
 import type { Action, Card, GameState, Side } from "@sabung/gwent";
 
 type LeaderAction = Extract<Action, { type: "leader" }>;
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import { useState } from "react";
 import { LEADER_TEXT } from "../../gwent/cardText";
 import { CardView, cardName } from "./CardView";
 import { leaderIcon } from "./deckIcons";
 import "./cardInfo.css";
 import "./leaderPick.css";
+import { useLayerEsc } from "./useLayerEsc";
 
 export const PICK_LEADERS = new Set(["discard2draw1", "stealDiscard", "recallDiscard", "playAnyIncident"]);
 const power = (c: Card) => (c.kind === "unit" ? c.strength : -1);
@@ -25,11 +25,7 @@ export function LeaderPick({ state, you, legal, onAct, onCancel, onInfo }: {
   const [drop, setDrop] = useState<string[]>([]);
   const [step, setStep] = useState(two ? 1 : 2);
   const [target, setTarget] = useState<string | null>(null);
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") onCancel(); };
-    window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
-  }, [onCancel]);
+  const layer = useLayerEsc(onCancel);
 
   const all = new Map([...sd.deck, ...sd.hand, ...sd.discard, ...state.sides[you === "A" ? "B" : "A"].discard].map((c) => [c.id, c]));
   const targets = two ? [...sd.deck].sort(strongest)
@@ -39,8 +35,8 @@ export function LeaderPick({ state, you, legal, onAct, onCancel, onInfo }: {
   const take = () => onAct(two ? { type: "leader", side: you, cardIds: drop, targetId: target! } : { type: "leader", side: you, targetId: target! });
   const pickName = target ? cardName(all.get(target)!) : "";
 
-  return createPortal(
-    <div className="sd on-info lp" role="dialog" aria-modal="true" aria-label={`Leader: ${sd.leader.name}`}>
+  return (
+    <div ref={layer} className="sd on-info lp" role="dialog" aria-modal="true" aria-label={`Leader: ${sd.leader.name}`}>
       <div className="on-veil" aria-hidden="true" />
       <div className="on-dots lp-dots" />
       <header className="lp-head">
@@ -70,10 +66,9 @@ export function LeaderPick({ state, you, legal, onAct, onCancel, onInfo }: {
           <button type="button" className="sd-btn" disabled={!target} onClick={take}><span>{target ? `Take ${pickName}${two ? " · discard 2" : ""}` : "Pick a card"}</span></button>
         )}
         {two && step === 2 && <button type="button" className="sd-btn ghost" onClick={() => { setStep(1); setTarget(null); }}><span>Back to step 1</span></button>}
-        <button type="button" className="sd-btn ghost" onClick={onCancel}><span>Cancel</span></button>
+        <button type="button" className="sd-btn ghost" autoFocus onClick={onCancel}><span>Cancel</span></button>
       </div>
       <div aria-hidden="true" className="lp-ghost">LEADER</div>
-    </div>,
-    document.body,
+    </div>
   );
 }

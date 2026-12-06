@@ -52,7 +52,7 @@
   .on-tabs button { font-size: 44px; }
   .on-tabs small { font-size: 20px; }
   .on-spread { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 30px 18px; padding-top: 20px; }
-  .on-pile::after { content: "BUANGAN"; position: absolute; right: 40px; top: 120px; writing-mode: vertical-rl; transform: rotate(180deg); pointer-events: none;
+  .on-pile::after { content: "DISCARD"; position: absolute; right: 40px; top: 120px; writing-mode: vertical-rl; transform: rotate(180deg); pointer-events: none;
     font: 900 120px/.8 var(--display); font-stretch: 125%; color: transparent; -webkit-text-stroke: 1px rgb(255 77 99 / .25); }
 }
 }

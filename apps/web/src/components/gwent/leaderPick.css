@@ -19,7 +19,7 @@
 .lp-ghost { position: fixed; right: 40px; bottom: 60px; pointer-events: none; writing-mode: vertical-rl; transform: rotate(180deg); font: 900 130px/.8 var(--display); font-stretch: 125%; color: transparent; -webkit-text-stroke: 1px rgb(255 77 99 / .22); }
 /* Peek reveal (CareerA.html frame 3). */
 .pk { display: flex; flex-direction: column; align-items: center; overflow-y: auto; }
-.pk-veil { background: radial-gradient(60% 70% at 50% 50%, rgb(60 0 14 / .88), rgb(1 0 3 / .96)) !important; }
+.pk-veil { position: fixed !important; background: radial-gradient(60% 70% at 50% 50%, rgb(60 0 14 / .88), rgb(1 0 3 / .96)) !important; }
 .pk .lp-head { align-self: stretch; }
 .pk .lp-head::after { display: none; }
 .pk-title { margin: 0; font: 900 44px/1 var(--display); font-stretch: 118%; text-transform: uppercase; }
@@ -28,3 +28,9 @@
 .pk-hidden { position: relative; display: flex; gap: 10px; align-items: center; margin-top: 90px; }
 .pk-back { width: 54px; aspect-ratio: 5 / 7; display: grid; place-items: center; background: repeating-linear-gradient(45deg, #2a0912 0 6px, #14040a 6px 12px); clip-path: polygon(0 0, 88% 0, 100% 9%, 100% 100%, 0 100%); font: 900 20px/1 var(--display); color: rgb(255 77 99 / .45); }
 .pk-bar { position: relative; display: flex; gap: 18px; align-items: center; margin: 40px 0 56px; }
+@media (max-height: 860px) { /* a short window: the reveal fits without a scroll */
+  .pk-title { font-size: 34px; }
+  .pk-cards { margin-top: 24px; }
+  .pk-hidden { margin-top: 36px; }
+  .pk-bar { margin: 20px 0 24px; }
+}

@@ -2,10 +2,9 @@
 // in W3) and your remaining deck (strongest first, not the draw order). The rival's hand and deck never show. A card opens
 // its info.
 import type { Card, GameState, Side } from "@sabung/gwent";
-import { useEffect } from "react";
-import { createPortal } from "react-dom";
 import { CardView } from "./CardView";
 import "./cardInfo.css";
+import { useLayerEsc } from "./useLayerEsc";
 
 export type Pile = "mine" | "theirs" | "deck";
 const power = (c: Card) => (c.kind === "unit" ? c.strength : -1);
@@ -13,11 +12,7 @@ const power = (c: Card) => (c.kind === "unit" ? c.strength : -1);
 export function PileViewer({ state, you, rival, pile, onTab, onInfo, onClose }: {
   state: GameState; you: Side; rival: string; pile: Pile; onTab: (p: Pile) => void; onInfo: (id: string) => void; onClose: () => void;
 }) {
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
-  }, [onClose]);
+  const layer = useLayerEsc(onClose);
   const them: Side = you === "A" ? "B" : "A";
   const piles: Record<Pile, [string, Card[]]> = {
     mine: ["Your discard", state.sides[you].discard],
@@ -26,8 +21,8 @@ export function PileViewer({ state, you, rival, pile, onTab, onInfo, onClose }: 
   };
   const cards = piles[pile][1];
   const wide = typeof matchMedia === "function" && matchMedia("(min-width: 1024px)").matches;
-  return createPortal(
-    <div className="sd on-info" role="dialog" aria-modal="true" aria-label={piles[pile][0]}>
+  return (
+    <div ref={layer} className="sd on-info" role="dialog" aria-modal="true" aria-label={piles[pile][0]}>
       <button type="button" className="on-veil" aria-label="Close" onClick={onClose} />
       <div className="on-pile">
         <span className="sd-kick">Tap a card for its full info</span>
@@ -40,9 +35,8 @@ export function PileViewer({ state, you, rival, pile, onTab, onInfo, onClose }: 
           {cards.map((c, i) => <li key={c.id} style={{ rotate: `${[-3, 2, -1, 3, -2, 1][i % 6]}deg` }}><CardView card={c} w={wide ? 150 : 78} onClick={() => onInfo(c.id)} /></li>)}
           {cards.length === 0 && <li className="sd-cap">Empty.</li>}
         </ol>
-        <button type="button" className="on-x" onClick={onClose}>Close ✕</button>
+        <button type="button" className="on-x" autoFocus onClick={onClose}>Close ✕</button>
       </div>
-    </div>,
-    document.body,
+    </div>
   );
 }

@@ -12,7 +12,8 @@ export function GwentDialog({ open, onOpenChange, label, run, stage }: {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Content aria-describedby={undefined} className="fixed inset-0 z-50">
+        <Dialog.Content aria-describedby={undefined} className="fixed inset-0 z-50"
+          onEscapeKeyDown={(e) => { if (document.querySelector(".sd.on-info")) e.preventDefault(); }}>{/* Esc closes an open layer, not the game */}
           <Dialog.Title className="sr-only">{label}</Dialog.Title>
           {open && stage && (
             <Suspense fallback={<p className="score fixed inset-0 m-0 grid place-items-center bg-bg-base text-xl">Setting up the Gelanggang…</p>}>

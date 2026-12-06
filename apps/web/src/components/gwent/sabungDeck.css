@@ -66,6 +66,7 @@
 .sd-card.standin { --frame: linear-gradient(155deg, #a99bf0, #340a13); }
 button.sd-card { cursor: pointer; transition: transform .18s; }
 button.sd-card:disabled { cursor: default; filter: saturate(.7) brightness(.85); }
+button.sd-card[data-unplayable] { filter: saturate(.7) brightness(.85); } /* still opens its info */
 .sd-card.picked { box-shadow: 0 0 0 3px var(--hot), 0 0 40px 2px rgb(255 77 99 / .6), 0 18px 30px -8px #000; }
 
 /* ---------- Arena ---------- */
@@ -194,11 +195,13 @@ button.sd-card:disabled { cursor: default; filter: saturate(.7) brightness(.85);
   .sd-left { gap: 10px; padding-block: 14px; }
   .sd-left .sd-cap { display: none; }
   .sd-left .sd-portrait { width: 54px; height: 66px; }
-  .sd-left .sd-rule { padding-block: 8px; gap: 8px; }
+  .sd-left .sd-rule { padding-block: 8px !important; gap: 8px !important; } /* beats the py-4 / gap-3.5 utilities */
+  .sd-left .sd-games li { height: 28px; }
 }
-.sd-games { display: flex; align-items: stretch; height: 34px; margin: 0; padding: 0; list-style: none; }
-.sd-games li { flex: 1; display: flex; align-items: center; justify-content: center; white-space: nowrap; font: 800 11px/1 var(--display); letter-spacing: .1em; color: var(--text2); }
+.sd-games { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; } /* at most 4 a line: Bo5 / Bo7 take two */
+.sd-games li { height: 34px; display: flex; flex-direction: column; gap: 3px; align-items: center; justify-content: center; white-space: nowrap; font: 800 11px/1 var(--display); letter-spacing: .1em; color: var(--text2); }
 .sd-games li + li { box-shadow: -1px 0 0 rgb(185 211 226 / .12); }
+.sd-games small { font-size: 10px; letter-spacing: .02em; }
 .sd-games .w { color: var(--hot); background: linear-gradient(180deg, rgb(255 77 99 / .18), transparent); }
 .sd-games .l { color: var(--cool); background: linear-gradient(180deg, rgb(120 180 220 / .14), transparent); }
 .sd-games .live { color: var(--gold); }

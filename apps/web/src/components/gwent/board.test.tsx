@@ -129,4 +129,22 @@ describe("Peek (part A Task 8)", () => {
     fireEvent.click(within(screen.getByRole("complementary", { name: "Corners and series" })).getByRole("button", { name: /3 seen/ }));
     expect(screen.getByRole("dialog", { name: /^3 of Karina's/ })).toBeTruthy();
   });
+
+  it("Got it has the focus and Esc closes the reveal (final review #4)", () => {
+    show(game({ leader: leader("peek3") }));
+    fireEvent.click(within(screen.getByRole("complementary", { name: "Corners and series" })).getByRole("button", { name: "Use leader" }));
+    fireEvent.click(screen.getByRole("button", { name: "Use the leader" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Got it" }));
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("Esc closes only the top layer: info over the viewer (final review #1)", () => {
+    show(game({}));
+    fireEvent.click(screen.getByRole("button", { name: /\d+ deck$/ }));
+    fireEvent.click(within(screen.getByRole("list", { name: /^Your deck:/ })).getAllByRole("button")[0]!);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: /^Info: / })).toBeNull();
+    expect(screen.getByRole("dialog", { name: "Your deck" })).toBeTruthy();
+  });
 });
