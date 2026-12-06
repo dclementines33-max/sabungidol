@@ -47,7 +47,7 @@ test("a crowded row stays one line inside its lane (1280×720)", async ({ page }
   await page.getByRole("group", { name: "AI level" }).getByRole("button", { name: "easy" }).click();
   await page.getByRole("button", { name: "Start practice" }).click();
   await page.getByRole("button", { name: "Keep all" }).click();
-  await playSome(page, 1);
+  for (let i = 0; i < 8 && !(await page.locator(".sd-lane .cards > li").count()); i++) await playSome(page, 1);
   // layout only: copy the first idol on the stage until her row holds 12 cards, then measure
   const fit = await page.evaluate(() => {
     const li = document.querySelector<HTMLElement>(".sd-lane .cards > li")!;
@@ -58,7 +58,8 @@ test("a crowded row stays one line inside its lane (1280×720)", async ({ page }
     ol.style.setProperty("--n", "12");
     const r = ol.getBoundingClientRect();
     const items = [...ol.children].map((c) => c.getBoundingClientRect());
-    return { sameHeight: lane.offsetHeight === h, oneLine: new Set(items.map((i) => Math.round(i.top))).size === 1, inside: items.every((i) => i.left >= r.left - 1 && i.right <= r.right + 1) };
+    return { sameHeight: lane.offsetHeight === h, oneLine: new Set([...ol.children].map((c) => (c as HTMLElement).offsetTop)).size === 1, inside: items.every((i) => i.left >= r.left - 1 && i.right <= r.right + 1) };
   });
+  console.log("fit", JSON.stringify(fit));
   expect(fit).toEqual({ sameHeight: true, oneLine: true, inside: true });
 });
