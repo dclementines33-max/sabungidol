@@ -84,3 +84,14 @@ describe("Card info, piles and leaders (part A Task 2)", () => {
     expect(screen.getByRole("button", { name: /^Leader Hanni: Look at 3 .* · Ready/ })).toBeTruthy();
   });
 });
+
+describe("The series as one fixed line (part A Task 4)", () => {
+  it("a Bo5 after 2 games shows 5 ticks: two results, the live one, two empty", () => {
+    const s = { ...game(), bestOf: 5 as const, games: ["B", "A"] as ("A" | "B")[], roundScores: [{ A: 28, B: 31 }, { A: 40, B: 22 }] };
+    show(s as GameState);
+    const ticks = within(screen.getByRole("list", { name: "Games" })).getAllByRole("listitem");
+    expect(ticks.map((t) => t.textContent)).toEqual(["G1 31–28", "G2 40–22", "G3 live", "G4", "G5"]);
+    expect(ticks[0]!.className).toMatch(/\bl\b/);
+    expect(ticks[1]!.className).toMatch(/\bw\b/);
+  });
+});

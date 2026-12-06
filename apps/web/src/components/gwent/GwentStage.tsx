@@ -89,7 +89,7 @@ export default function GwentStage({ start, you, level, names, faces, onAction, 
           canPlay={(id) => legal.some((a) => a.type === "play" && a.cardId === id)} drag={bind} dragging={drag?.id ?? null} />
         <PassLeader pass={pass} leaderReady={legal.some((a) => a.type === "leader")} leaderText={LEADER_TEXT[state.sides[you].leader.ability]} onAct={doAct} onLeader={openLeader} className="flex gap-2 md:hidden" />
         </div>
-        <div className="relative flex justify-end px-3 pb-3"><button type="button" className="sd-btn ghost small" onClick={onLeave}><span>Leave</span></button></div>
+        <div className="relative flex justify-end px-3 pb-3 md:absolute md:right-0 md:bottom-0 md:z-10"><button type="button" className="sd-btn ghost small" onClick={onLeave}><span>Leave</span></button></div>
       </section>
       <PlayPanel state={state} you={you} rival={names.ai} card={card} choices={choices} names={names_} onAct={doAct} onCancel={() => { select(null); setLeaderOpen(false); }} />
       {flash && <p key={state.log.length} aria-hidden="true" className="gw-flash pointer-events-none fixed inset-0 z-20 m-0 grid place-items-center font-[family-name:var(--display)] text-[clamp(64px,12vw,180px)] font-black text-[var(--hot)] uppercase [font-stretch:125%]">{flash}</p>}

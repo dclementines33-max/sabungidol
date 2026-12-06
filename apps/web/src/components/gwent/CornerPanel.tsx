@@ -43,7 +43,7 @@ function Corner({ state, side, name, face, mine, level, thinking, onInfo, onPile
         </div>
       </div>
       <LeaderLine state={state} side={side} onInfo={onInfo} />
-      <span className="sd-cap text-[11px] max-lg:hidden">Faction {FACTION_NAMES[sd.faction]}: {FACTION_TEXT[sd.faction]}.</span>
+      <span className="sd-cap text-[11px] max-md:hidden">Faction {FACTION_NAMES[sd.faction]}: {FACTION_TEXT[sd.faction]}.</span>
       <div className="sd-counts">
         <span><b className="sd-score">{sd.hand.length}</b> hand</span>
         {mine ? <button type="button" onClick={() => onPile("deck")}><b className="sd-score">{sd.deck.length}</b> deck</button> : <span><b className="sd-score">{sd.deck.length}</b> deck</span>}
@@ -71,11 +71,13 @@ export function CornerPanel({ state, you, names, faces, level, legal, thinking, 
           <div className="flex gap-1.5">{pips(you, false)}</div>
         </div>
         <span className="sd-cap max-md:hidden">A lit lightstick = a game won. First to {seriesTarget(state.bestOf)} wins{state.allowDraw ? "; 2–2 is a draw (league)" : ""}.</span>
-        <ol aria-label="Games" className="m-0 flex list-none flex-wrap gap-1.5 p-0">
-          {state.roundScores.map((r, i) => (
-            <li key={i} className={`sd-chip ${state.games[i] === you ? "hot" : ""}`}><span>G{i + 1} · {state.games[i] === you ? "You" : names.ai} {Math.max(r.A, r.B)}–{Math.min(r.A, r.B)}</span></li>
-          ))}
-          {state.phase !== "over" && <li className="sd-chip gold"><span>G{state.games.length + 1} · live</span></li>}
+        <ol aria-label="Games" className="sd-games">
+          {Array.from({ length: state.bestOf }, (_, i) => {
+            const r = state.roundScores[i];
+            const live = !r && i === state.games.length && state.phase !== "over";
+            const tone = r ? (state.games[i] === you ? "w" : "l") : live ? "live" : "";
+            return <li key={i} className={tone}>G{i + 1}{r ? ` ${Math.max(r.A, r.B)}–${Math.min(r.A, r.B)}` : live ? " live" : ""}</li>;
+          })}
         </ol>
       </section>
       <Corner state={state} side={you} name={names.you} face={faces?.you} mine onInfo={onInfo} onPile={onPile} />

@@ -76,7 +76,7 @@ export function PlayPanel({ state, you, rival, card, choices, names, onAct, onCa
       )}
       <section aria-label="Play by play" className="sd-rule flex min-h-0 flex-1 flex-col gap-2 pt-3.5 max-md:hidden">
         <span className="sd-kick" style={{ color: "var(--text2)" }}>Play by play</span>
-        <ol className="m-0 flex list-none flex-col gap-[7px] p-0 text-xs leading-[1.35]">
+        <ol className="m-0 flex min-h-0 list-none flex-col gap-[7px] overflow-y-auto p-0 text-xs leading-[1.35]">
           {lines.map((l, i) => {
             const a = actor(l);
             return <li key={i}>{a ? <><span className="font-extrabold uppercase" style={{ color: a[1] }}>{a[0]}</span>{l.slice(a[0]!.length)}</> : l}</li>;
