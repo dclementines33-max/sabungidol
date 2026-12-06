@@ -9,6 +9,7 @@ import { usePointerDrag } from "../dnd/usePointerDrag";
 import { dropActions } from "../../gwent/dropActions";
 import { BoardRows } from "./BoardRows";
 import { CardInfo, type InfoTarget } from "./CardInfo";
+import { LeaderPick, PICK_LEADERS } from "./LeaderPick";
 import { type Pile, PileViewer } from "./PileViewer";
 import { CardView, cardName } from "./CardView";
 import { CornerPanel, PassLeader } from "./CornerPanel";
@@ -38,6 +39,7 @@ export default function GwentStage({ start, you, level, names, faces, onAction, 
   const [leaderOpen, setLeaderOpen] = useState(false);
   const [info, setInfo] = useState<InfoTarget | null>(null);
   const [pile, setPile] = useState<Pile | null>(null);
+  const [picking, setPicking] = useState(false);
   const openInfo = (id: string) => setInfo({ card: id });
   const ai: Side = you === "A" ? "B" : "A";
   const cards = useMemo(() => {
@@ -51,7 +53,7 @@ export default function GwentStage({ start, you, level, names, faces, onAction, 
   const choices = leaderOpen ? legal.filter((a) => a.type === "leader") : options;
   const doAct = (a: Parameters<typeof act>[0]) => { setLeaderOpen(false); act(a); };
   const flash = FLASH[state.log.at(-1)?.kind ?? ""];
-  const openLeader = () => { select(null); setLeaderOpen(true); };
+  const openLeader = () => { select(null); if (PICK_LEADERS.has(state.sides[you].leader.ability)) setPicking(true); else setLeaderOpen(true); };
   const pass = legal.find((a) => a.type === "pass");
   const { drag, bind } = usePointerDrag((id, target) => {
     const acts = dropActions(state, legal, id, target, you);
@@ -94,6 +96,7 @@ export default function GwentStage({ start, you, level, names, faces, onAction, 
       <PlayPanel state={state} you={you} rival={names.ai} card={card} choices={choices} names={names_} onAct={doAct} onCancel={() => { select(null); setLeaderOpen(false); }} />
       {flash && <p key={state.log.length} aria-hidden="true" className="gw-flash pointer-events-none fixed inset-0 z-20 m-0 grid place-items-center font-[family-name:var(--display)] text-[clamp(64px,12vw,180px)] font-black text-[var(--hot)] uppercase [font-stretch:125%]">{flash}</p>}
       {drag && dragged && <div aria-hidden="true" className="sd-dragghost" style={{ left: drag.x, top: drag.y }}><CardView card={dragged} w={120} rowMark /></div>}
+      {picking && yourMove && <LeaderPick state={state} you={you} legal={legal} onAct={(a) => { setPicking(false); doAct(a); }} onCancel={() => setPicking(false)} onInfo={openInfo} />}
       {pile && <PileViewer state={state} you={you} rival={names.ai} pile={pile} onTab={setPile} onInfo={openInfo} onClose={() => setPile(null)} />}
       {info && ("leader" in info || cards.has(info.card)) && <CardInfo state={state} you={you} rival={names.ai} target={info} onClose={() => setInfo(null)} />}
       <Overlays state={state} you={you} names={names} faces={face} act={doAct} cardOf={(id) => cards.get(id)} endActions={endActions} />

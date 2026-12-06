@@ -1,0 +1,19 @@
+/* Leader pick screen (CareerA.html frame 2): the steps as huge outlined words, the cards as a tilted spread, no boxes. */
+.lp { overflow-y: auto; }
+.lp .on-veil { background: rgb(1 0 3 / .93); }
+.lp-dots { right: 60px; top: 40px; width: 420px; height: 220px; opacity: .35; }
+.lp-head { position: relative; padding: 56px 96px 0; display: flex; flex-direction: column; gap: 14px; }
+.lp-steps { display: flex; flex-wrap: wrap; gap: 8px 44px; align-items: baseline; margin: 0; font: 900 clamp(40px, 5vw, 72px)/.9 var(--display); font-stretch: 122%; text-transform: uppercase; }
+.lp-steps span { color: transparent; -webkit-text-stroke: 1px rgb(185 211 226 / .35); }
+.lp-steps span.on { color: #fff; -webkit-text-stroke: 0; }
+.lp-steps span.done { -webkit-text-stroke: 1px var(--hot); }
+.lp-steps small { margin-right: 10px; font: 400 26px/1 var(--sd-score); color: var(--hot); -webkit-text-stroke: 0; vertical-align: top; }
+.lp-head::after { content: ""; width: min(560px, 60vw); height: 2px; background: var(--hot); box-shadow: 0 0 18px var(--hot); }
+.lp-out { position: absolute; left: 96px; top: 300px; display: flex; flex-direction: column; gap: 10px; }
+.lp-out .sd-card { filter: grayscale(1) brightness(.55); }
+.lp-spread { position: relative; display: flex; flex-wrap: wrap; gap: 30px 14px; margin: 0; padding: 40px 96px 140px; list-style: none; }
+.lp:has(.lp-out) .lp-spread { padding-left: 260px; }
+.lp-spread li { transition: rotate .15s; }
+.lp-spread li.on .sd-card { filter: drop-shadow(0 0 24px rgb(255 77 99 / .9)); }
+.lp-bar { position: fixed; left: 96px; bottom: 48px; display: flex; gap: 18px; align-items: center; z-index: 2; }
+.lp-ghost { position: fixed; right: 40px; bottom: 60px; pointer-events: none; writing-mode: vertical-rl; transform: rotate(180deg); font: 900 130px/.8 var(--display); font-stretch: 125%; color: transparent; -webkit-text-stroke: 1px rgb(255 77 99 / .22); }

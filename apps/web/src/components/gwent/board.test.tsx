@@ -107,3 +107,12 @@ describe("A crowded row (part A Task 5)", () => {
     expect((within(row).getByRole("list") as HTMLElement).style.getPropertyValue("--n")).toBe("9");
   });
 });
+
+describe("Leader picks (part A Task 7)", () => {
+  it("Discard 2 · take 1 opens its own screen instead of a side list", () => {
+    show(game({ leader: leader("discard2draw1"), hand: [unit("h1", 2), unit("h2", 3)] }));
+    fireEvent.click(within(screen.getByRole("complementary", { name: "Corners and series" })).getByRole("button", { name: "Use leader" }));
+    expect(screen.getByRole("dialog", { name: "Leader: Hanni" })).toBeTruthy();
+    expect(screen.queryByRole("list", { name: "Ways to play it" })).toBeNull();
+  });
+});
