@@ -37,3 +37,28 @@ for (const [w, h] of [[1920, 1080], [1280, 720]] as const) {
     expect(o.tall).toEqual([]);
   });
 }
+
+test("a crowded row stays one line inside its lane (1280×720)", async ({ page }) => {
+  test.setTimeout(300_000);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/");
+  await expect(page.getByTestId("season-chip")).toHaveText("Season 1 · Draft", { timeout: 150_000 });
+  await page.goto("/studio/deck");
+  await page.getByRole("group", { name: "AI level" }).getByRole("button", { name: "easy" }).click();
+  await page.getByRole("button", { name: "Start practice" }).click();
+  await page.getByRole("button", { name: "Keep all" }).click();
+  await playSome(page, 1);
+  // layout only: copy the first idol on the stage until her row holds 12 cards, then measure
+  const fit = await page.evaluate(() => {
+    const li = document.querySelector<HTMLElement>(".sd-lane .cards > li")!;
+    const ol = li.parentElement!;
+    const lane = ol.closest<HTMLElement>(".sd-lane")!;
+    const h = lane.offsetHeight;
+    while (ol.children.length < 12) ol.append(li.cloneNode(true));
+    ol.style.setProperty("--n", "12");
+    const r = ol.getBoundingClientRect();
+    const items = [...ol.children].map((c) => c.getBoundingClientRect());
+    return { sameHeight: lane.offsetHeight === h, oneLine: new Set(items.map((i) => Math.round(i.top))).size === 1, inside: items.every((i) => i.left >= r.left - 1 && i.right <= r.right + 1) };
+  });
+  expect(fit).toEqual({ sameHeight: true, oneLine: true, inside: true });
+});

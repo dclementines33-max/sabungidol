@@ -95,3 +95,13 @@ describe("The series as one fixed line (part A Task 4)", () => {
     expect(ticks[1]!.className).toMatch(/\bw\b/);
   });
 });
+
+describe("A crowded row (part A Task 5)", () => {
+  it("9 idols in one row: the row says 9 IDOLS and every card is still a button", () => {
+    show(game({ board: board({ vocal: Array.from({ length: 9 }, (_, i) => unit(`v${i}`, 4)) }) }));
+    const row = screen.getByRole("region", { name: "You: Vocal row, 36" });
+    expect(row.textContent).toMatch(/9 idols/i);
+    expect(within(row).getAllByRole("button", { name: /^v\d, strength/ })).toHaveLength(9);
+    expect((within(row).getByRole("list") as HTMLElement).style.getPropertyValue("--n")).toBe("9");
+  });
+});

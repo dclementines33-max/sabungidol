@@ -33,11 +33,11 @@ export function BoardRows({ state, side, owner, mirrored, mine, onInfo, accepts 
             className={`sd-lane ${incident ? "smoke gw-incident" : ""} ${horn ? "chant gw-horn" : ""} ${accepts ? (accepts(`${side}:${row}`) ? "drop" : "dim") : ""}`}
             style={{ "--side": mine ? "var(--hot)" : "var(--cool)" } as CSSProperties}>
             <span className="rowname" style={horn ? { color: "var(--gold)" } : undefined}>
-              {rowIcon(row)}{ROW_NAMES[row]}{incident ? ` · ${INCIDENT[row]}` : ""}{horn ? " · fanchant ×2" : ""}
+              {rowIcon(row)}{ROW_NAMES[row]}{incident ? ` · ${INCIDENT[row]}` : ""}{horn ? " · fanchant ×2" : ""}{cards.length >= 6 ? ` · ${cards.length} idols` : ""}
             </span>
             {horn ? <CardView card={fanchantOn(state, side, row)} w={50} photo={strongest} onClick={fanchantOn(state, side, row).id.startsWith("horn-") ? undefined : () => onInfo(fanchantOn(state, side, row).id)} /> : <span className="slot" aria-hidden="true">{slotIcon()}</span>}
             <p aria-hidden="true" className="rs m-0" style={{ color: colour }}><span>{total}</span></p>
-            <ol aria-label={`${ROW_NAMES[row]} idols`} className="cards">
+            <ol aria-label={`${ROW_NAMES[row]} idols`} className="cards" style={{ "--n": cards.length } as CSSProperties}>
               {cards.map((c, i) => <li key={c.id} className="gw-land" data-drop={`card:${c.id}`}><CardView card={c} strength={str[i]} w={66} onClick={() => onInfo(c.id)} /></li>)}
             </ol>
           </section>
