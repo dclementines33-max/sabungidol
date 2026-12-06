@@ -14,7 +14,7 @@ function fanchantOn(state: GameState, side: Side, row: Row): SpecialCard {
   return state.sides[side].field.find((c) => c.id === e?.cardId) ?? { kind: "special", id: `horn-${side}-${row}`, special: "fanchant" };
 }
 
-export function BoardRows({ state, side, owner, mirrored, mine }: { state: GameState; side: Side; owner: string; mirrored?: boolean; mine?: boolean }) {
+export function BoardRows({ state, side, owner, mirrored, mine, onInfo }: { state: GameState; side: Side; owner: string; mirrored?: boolean; mine?: boolean; onInfo: (id: string) => void }) {
   const rows: Row[] = mirrored ? ["rap", "dance", "vocal"] : ["vocal", "dance", "rap"];
   return (
     <>
@@ -32,10 +32,10 @@ export function BoardRows({ state, side, owner, mirrored, mine }: { state: GameS
             <span className="rowname" style={horn ? { color: "var(--gold)" } : undefined}>
               {rowIcon(row)}{ROW_NAMES[row]}{incident ? ` · ${INCIDENT[row]}` : ""}{horn ? " · fanchant ×2" : ""}
             </span>
-            {horn ? <CardView card={fanchantOn(state, side, row)} w={50} photo={strongest} /> : <span className="slot" aria-hidden="true">{slotIcon()}</span>}
+            {horn ? <CardView card={fanchantOn(state, side, row)} w={50} photo={strongest} onClick={fanchantOn(state, side, row).id.startsWith("horn-") ? undefined : () => onInfo(fanchantOn(state, side, row).id)} /> : <span className="slot" aria-hidden="true">{slotIcon()}</span>}
             <p aria-hidden="true" className="rs m-0" style={{ color: colour }}><span>{total}</span></p>
             <ol aria-label={`${ROW_NAMES[row]} idols`} className="cards">
-              {cards.map((c, i) => <li key={c.id} className="gw-land"><CardView card={c} strength={str[i]} w={66} /></li>)}
+              {cards.map((c, i) => <li key={c.id} className="gw-land"><CardView card={c} strength={str[i]} w={66} onClick={() => onInfo(c.id)} /></li>)}
             </ol>
           </section>
         );

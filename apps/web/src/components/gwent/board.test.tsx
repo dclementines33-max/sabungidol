@@ -29,7 +29,7 @@ describe("Gelanggang board", () => {
     show(game({ board: board({ vocal: [unit("v1", 4), unit("h", 11, ["vocal"], { hero: true })] }) }, { board: board({ rap: [unit("r1", 6, ["rap"])] }) }));
     expect(screen.getByRole("region", { name: "You: Vocal row, 15" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Karina: Rap row, 6" })).toBeTruthy();
-    expect(screen.getByRole("img", { name: "h, strength 11, hero" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "h, strength 11, hero" })).toBeTruthy();
   });
 
   it("a selected Dispatch previews who it knocks out", () => {
@@ -60,5 +60,27 @@ describe("Gelanggang board", () => {
     fireEvent.click(within(screen.getByRole("complementary", { name: "Corners and series" })).getByRole("button", { name: "Use leader" }));
     fireEvent.click(screen.getByRole("button", { name: "Use the leader" }));
     expect((within(screen.getByRole("complementary", { name: "Corners and series" })).getByRole("button", { name: "Use leader" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
+describe("Card info, piles and leaders (part A Task 2)", () => {
+  it("the rival discard opens a viewer; the rival deck has no button", () => {
+    show(game({}, { discard: [unit("gone", 7)] }));
+    const corners = screen.getByRole("complementary", { name: "Corners and series" });
+    expect(within(corners).queryAllByRole("button", { name: /^\d+ deck$/ })).toHaveLength(1); // yours only
+    fireEvent.click(within(corners).getByRole("button", { name: "1 discard" }));
+    expect(screen.getByRole("dialog", { name: "Karina discard" })).toBeTruthy();
+  });
+
+  it("a card on the board and an unplayable hand card open their info; both leaders show their state", () => {
+    show(game({ board: board({ vocal: [unit("Minji", 5)] }), hand: [special("fanchant", "f1")], horns: { vocal: true, dance: true, rap: true } }));
+    fireEvent.click(screen.getByRole("button", { name: /^Minji, strength/ }));
+    expect(screen.getByRole("dialog", { name: "Info: Minji" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.click(screen.getByRole("button", { name: /can't be played yet/ }));
+    expect(screen.getByRole("dialog", { name: "Info: Fanchant" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.getByRole("button", { name: /^Leader Hanni: Double your Rap row · Ready/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Leader Hanni: Look at 3 .* · Ready/ })).toBeTruthy();
   });
 });

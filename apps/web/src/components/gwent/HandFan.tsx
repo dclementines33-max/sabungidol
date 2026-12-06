@@ -4,8 +4,8 @@ import type { GameState, Side } from "@sabung/gwent";
 import { specialPhoto } from "../../gwent/specialPhoto";
 import { CardView } from "./CardView";
 
-export function HandFan({ state, you, selected, onSelect, canPlay }: {
-  state: GameState; you: Side; selected: string | null; onSelect: (id: string | null) => void; canPlay: (id: string) => boolean;
+export function HandFan({ state, you, selected, onSelect, onInfo, canPlay }: {
+  state: GameState; you: Side; selected: string | null; onSelect: (id: string | null) => void; onInfo: (id: string) => void; canPlay: (id: string) => boolean;
 }) {
   const hand = state.sides[you].hand;
   const mid = (hand.length - 1) / 2;
@@ -19,7 +19,7 @@ export function HandFan({ state, you, selected, onSelect, canPlay }: {
           <span key={c.id} className="contents">
             <span className="block" style={{ transform: picked ? `rotate(${off}deg) translateY(-40px)` : `rotate(${off * 3}deg) translateY(${off * off * 2}px)`, transition: "transform .18s", marginRight: i < hand.length - 1 ? -14 : 0 }}>
               <CardView card={c} rowMark photo={c.kind === "special" ? specialPhoto(state, you, c, "hand") : undefined}
-                selected={picked} disabled={!canPlay(c.id)} onClick={() => canPlay(c.id) && onSelect(picked ? null : c.id)} />
+                selected={picked} disabled={!canPlay(c.id)} onClick={() => (canPlay(c.id) ? onSelect(picked ? null : c.id) : onInfo(c.id))} />
             </span>
           </span>
         );

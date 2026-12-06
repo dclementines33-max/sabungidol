@@ -6,6 +6,8 @@ import { type AiLevel, type Card, type GameState, scoreOf, type Side } from "@sa
 import { type ReactNode, useMemo, useState } from "react";
 import { type GwentSession, useGwentSession } from "../../gwent/session";
 import { BoardRows } from "./BoardRows";
+import { CardInfo, type InfoTarget } from "./CardInfo";
+import { type Pile, PileViewer } from "./PileViewer";
 import { cardName } from "./CardView";
 import { CornerPanel, PassLeader } from "./CornerPanel";
 import { HandFan } from "./HandFan";
@@ -32,6 +34,9 @@ export default function GwentStage({ start, you, level, names, faces, onAction, 
   const session = useSession({ start, you, level, onAction, thinkMs });
   const { state, legal, selected, select, options, act, yourMove, thinking } = session;
   const [leaderOpen, setLeaderOpen] = useState(false);
+  const [info, setInfo] = useState<InfoTarget | null>(null);
+  const [pile, setPile] = useState<Pile | null>(null);
+  const openInfo = (id: string) => setInfo({ card: id });
   const ai: Side = you === "A" ? "B" : "A";
   const cards = useMemo(() => {
     const all = new Map<string, Card>();
@@ -50,14 +55,14 @@ export default function GwentStage({ start, you, level, names, faces, onAction, 
 
   return (
     <div className="sd sd-board sd-grain gw-stage">
-      <CornerPanel state={state} you={you} names={names} faces={face} level={level} legal={legal} thinking={thinking} onAct={doAct} onLeader={openLeader} />
+      <CornerPanel state={state} you={you} names={names} faces={face} level={level} legal={legal} thinking={thinking} onAct={doAct} onLeader={openLeader} onInfo={setInfo} onPile={setPile} />
       <section aria-label="Gelanggang" className="sd-arena flex min-w-0 flex-col overflow-clip">
         <div className="sd-crowd" style={{ top: 0, ["--dir" as string]: "180deg" }} />
         <div className="sd-ghostword" aria-hidden="true">GELANGGANG</div>
         <PhoneStrip state={state} side={ai} name={names.ai} face={face.ai} level={level} />
         <div className="sd-pit-wrap">
           <div className="sd-pit flex flex-col px-3.5 py-2">
-            <BoardRows state={state} side={ai} owner={names.ai} mirrored />
+            <BoardRows state={state} side={ai} owner={names.ai} mirrored onInfo={openInfo} />
             <div className="sd-led">
               <p className="m-0 flex items-baseline gap-3"><span className="sd-score text-[38px]" style={{ color: "var(--cool)" }}>{score[ai].total}</span><span className={`${LED_LABEL} led-name`}>{names.ai}</span></p>
               <div className="flex flex-col items-center gap-1">
@@ -66,12 +71,12 @@ export default function GwentStage({ start, you, level, names, faces, onAction, 
               </div>
               <p className="m-0 flex items-baseline gap-3"><span className={`${LED_LABEL} led-name`}>You</span><span className="sd-score text-[38px]" style={{ color: "var(--hot)", textShadow: "0 0 18px rgb(255 77 99 / .6)" }}>{score[you].total}</span></p>
             </div>
-            <BoardRows state={state} side={you} owner="You" mine />
+            <BoardRows state={state} side={you} owner="You" mine onInfo={openInfo} />
           </div>
         </div>
         <div className="sd-dock">
         <p className="m-0 flex items-center justify-between md:hidden"><span className="sd-kick text-[9px]">Your hand · {state.sides[you].hand.length}</span><span className="sd-cap text-[10px]">Tap a card to see it</span></p>
-        <HandFan state={state} you={you} selected={selected} onSelect={(id) => { setLeaderOpen(false); select(id); }}
+        <HandFan state={state} you={you} selected={selected} onSelect={(id) => { setLeaderOpen(false); select(id); }} onInfo={openInfo}
           canPlay={(id) => legal.some((a) => a.type === "play" && a.cardId === id)} />
         <PassLeader pass={pass} leaderReady={legal.some((a) => a.type === "leader")} leaderText={LEADER_TEXT[state.sides[you].leader.ability]} onAct={doAct} onLeader={openLeader} className="flex gap-2 md:hidden" />
         </div>
@@ -79,6 +84,8 @@ export default function GwentStage({ start, you, level, names, faces, onAction, 
       </section>
       <PlayPanel state={state} you={you} rival={names.ai} card={card} choices={choices} names={names_} onAct={doAct} onCancel={() => { select(null); setLeaderOpen(false); }} />
       {flash && <p key={state.log.length} aria-hidden="true" className="gw-flash pointer-events-none fixed inset-0 z-20 m-0 grid place-items-center font-[family-name:var(--display)] text-[clamp(64px,12vw,180px)] font-black text-[var(--hot)] uppercase [font-stretch:125%]">{flash}</p>}
+      {pile && <PileViewer state={state} you={you} rival={names.ai} pile={pile} onTab={setPile} onInfo={openInfo} onClose={() => setPile(null)} />}
+      {info && <CardInfo state={state} you={you} rival={names.ai} target={info} onClose={() => setInfo(null)} />}
       <Overlays state={state} you={you} names={names} faces={face} act={doAct} cardOf={(id) => cards.get(id)} endActions={endActions} />
     </div>
   );
