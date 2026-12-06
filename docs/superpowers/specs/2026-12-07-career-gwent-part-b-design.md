@@ -102,8 +102,8 @@ The current AI is used as-is (the smarter AI is part C); a later AI may shift th
    JYP has about a third All-rounders (two rows); The Idols are mixed. HYBE gets enough Rap cards for Hanni's leader.
 5. **Leader Aura** is JYP's second skill; role "Leader" no longer grants it. Elsewhere it counts as a borrowed skill (≤8%).
 6. **Chemistry too strong:** first fewer Chemistry cards per group (never more than 4), a cap only if that fails.
-7. **Saved Career decks:** a saved deck with cards that no longer fit the player's faction drops them and refills
-   with the auto-built picks, so nothing breaks; the player can rebuild.
+7. **Saved Career decks:** today's rule stays — a saved deck that no longer validates (e.g. a tripleS card now in YG)
+   is replaced by the auto deck for that series, so nothing breaks; the player rebuilds in the deck builder.
 8. **Source of the table:** the seed/fixture roster. An idol not in the table keeps today's league-letter faction as
    a plain card (so an idol the user added still lands in her faction), with rows from her role.
 
