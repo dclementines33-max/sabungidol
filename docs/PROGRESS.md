@@ -9,6 +9,23 @@ file only when the task touches it. Keep this file current: update it at the end
 - The user writes Indonesian; answer in Indonesian. Plan a phase, wait for approval, then build step by
   step; the user said "run several steps in a row, efficiently" â€” stop only for real decisions.
 
+## ▶ HANDOVER (2026-12-07, Career Gwent part A) — MERGED to main (7091053) + DEPLOYED (version 2dad373b)
+Worktree `../sabung-idol-career-a` (branch career-a, from main 2fd31c8). Spec `docs/superpowers/specs/2026-12-07-career-gwent-part-a-design.md`,
+plan `docs/superpowers/plans/2026-12-07-career-gwent-part-a.md`, mockup `design/mockups/sabung-deck/CareerA.html` (approved, uncommitted).
+User scope (2026-12-07): ignore Deck Online; Career mode only; PC only (no mobile now); parts B–H of the doc
+"Update besar Career mode" come later, one at a time (brainstorm → mockup → approval each).
+Part A = Deck Online's QoL copied into the Career board (English): card info poster + pile viewer (`CardInfo`, `PileViewer`,
+`gwent/cardFacts.ts`), leader line + counts + series ticks in `CornerPanel`, drag to play (`gwent/dropActions.ts`), the board
+fits 100dvh (lanes shrink, crowded rows stack), ranked "Ways to play it" (`gwent/rankChoices.ts`), leader pick screen
+(`LeaderPick`, discard2draw1 in 2 steps), Peek reveal + "N seen" mark (`PeekReveal`, `gwent/peekSeen.ts`), Stand-in no longer HERO.
+Easy to break: apps/web breakpoints are md = 1024 / lg = 1440 (not apps/deck's) — the PC board uses `md:`. Board layers
+must render INSIDE GwentStage (inside Radix Dialog.Content): a portal to document.body is aria-hidden and unclickable
+there. Esc: `useLayerEsc` closes only the top `.sd.on-info`; GwentDialog ignores Esc while a layer is open. Tailwind
+utilities beat `@layer components` rules in sabungDeck.css (use !important in the short-window media query).
+Local e2e: `apps/web/playwright.fast.config.ts` (dev server only, NOT committed); e2e boardFit + boardLayers cover layout.
+Not pushed to GitHub yet. Deferred minors: Stand-in "Solo" chip; aria-pressed on info-only cards; incident drop-lane labels;
+preview hyphen-minus; rankChoices every render; layers stay open over result screens. NEXT: part B (meta rework per faction).
+
 ## ▶ HANDOVER (2026-12-02, polish session → the user's next session)
 
 Production = **0b747811**; everything committed on main (last docs commit after 58b5411); only the user's own
