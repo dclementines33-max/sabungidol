@@ -51,3 +51,17 @@ test("random faction is one of the 5 and seeded", () => {
   expect(FACTIONS).toContain(pickRandomFaction("x"));
   expect(pickRandomFaction("x")).toBe(pickRandomFaction("x"));
 });
+
+test("part B: AI decks are faction-first and keep Full Unit sets whole", () => {
+  for (const f of FACTIONS) {
+    for (const level of ["easy", "expert"] as const) {
+      const units = buildAiDeck(pool, f, level, "pb").cards.filter((c) => c.kind === "unit");
+      expect({ f, level, own: units.filter((u) => u.faction === f).length >= 16 }).toEqual({ f, level, own: true });
+      const ids = new Set(units.map((u) => u.id));
+      for (const g of new Set(units.filter((u) => u.abilities.includes("fullUnit")).map((u) => u.group))) {
+        const set = pool.units.filter((u) => u.faction === f && u.group === g && u.abilities.includes("fullUnit"));
+        expect({ f, g, whole: set.every((u) => ids.has(u.id)) }).toEqual({ f, g, whole: true });
+      }
+    }
+  }
+});
