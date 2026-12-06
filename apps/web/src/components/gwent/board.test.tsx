@@ -43,7 +43,9 @@ describe("Gelanggang board", () => {
     show(game({ hand: [unit("Ari", 5, ["vocal", "dance"])] }));
     fireEvent.click(screen.getByRole("button", { name: "Ari, strength 5" }));
     const ways = screen.getByRole("list", { name: "Ways to play it" });
-    expect(within(ways).getAllByRole("button").map((b) => b.textContent)).toEqual(["Vocal row", "Dance row"]);
+    expect(within(ways).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Vocal row", "Dance row"]);
+    expect(within(ways).getAllByRole("listitem")[0]!.textContent).toMatch(/^\+5Best/);
+    expect(screen.getByRole("button", { name: "Play best · +5" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Play" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.getByRole("group", { name: "Your hand, 1 cards" })).toBeTruthy();

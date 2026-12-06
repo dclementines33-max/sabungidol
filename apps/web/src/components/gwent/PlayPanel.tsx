@@ -6,6 +6,7 @@ import { type Action, type Card, type GameState, type Row, type Side, SPECIAL_NA
 import { ROW_NAMES, SPECIAL_TEXT } from "../../gwent/cardText";
 import { eventLine } from "../../gwent/gwentText";
 import { previewOf } from "../../gwent/preview";
+import { rankChoices, signed } from "../../gwent/rankChoices";
 import { specialPhoto } from "../../gwent/specialPhoto";
 import { CardView, cardHelp, cardName } from "./CardView";
 
@@ -37,6 +38,7 @@ export function PlayPanel({ state, you, rival, card, choices, names, onAct, onCa
   const who = (side?: string) => (side === you ? "You" : rival);
   const lines = state.log.map((e) => eventLine(e, names, who)).filter((l): l is string => !!l).reverse().slice(0, 14);
   const leader = choices[0]?.type === "leader";
+  const ranked = rankChoices(state, choices, you);
   const actor = (l: string) => (l.startsWith("You") ? ["You", "var(--hot)"] : l.startsWith(rival) ? [rival, "var(--cool)"] : null);
   return (
     <aside aria-label="Selected card and play-by-play" className="sd-right sd-panel">
@@ -54,8 +56,8 @@ export function PlayPanel({ state, you, rival, card, choices, names, onAct, onCa
         })}
       </section>
       {(card || leader) && (
-        <section aria-label={leader ? "Your leader" : "Selected card"} className="sd-rule flex flex-col gap-2.5 pt-3.5 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:max-h-[70vh] max-md:overflow-auto max-md:bg-[var(--panel)] max-md:p-4">
-          <span className="sd-kick">{leader ? "Your leader" : "Selected card"}</span>
+        <section aria-label={leader ? "Your leader" : "Selected card"} className="sd-rule flex flex-col gap-2.5 pt-3.5 md:min-h-0 md:shrink max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:max-h-[70vh] max-md:overflow-auto max-md:bg-[var(--panel)] max-md:p-4">
+          <span className="sd-kick">{leader ? "Your leader" : "Selected card"}{ranked.length > 1 ? " · best first" : ""}</span>
           <div className="flex gap-3">
             {card && <CardView card={card} w={84} photo={card.kind === "special" ? specialPhoto(state, you, card, "hand") : undefined} />}
             <div className="flex flex-col gap-1">
@@ -63,15 +65,17 @@ export function PlayPanel({ state, you, rival, card, choices, names, onAct, onCa
               <span className="sd-cap text-[11px]">{card ? cardHelp(card) : "Your leader's one-time move."}</span>
             </div>
           </div>
-          <ul aria-label="Ways to play it" className="m-0 flex list-none flex-col gap-2 p-0">
-            {choices.map((a, i) => (
-              <li key={i} className="flex flex-col gap-2">
-                <div className="sd-preview"><div className="text-[10px] font-extrabold tracking-[.16em] text-[var(--hot)]">PREVIEW</div><div className="text-[13px] leading-snug">{previewOf(state, a, you, names, rival)}</div></div>
-                <button type="button" className="sd-btn small" onClick={() => onAct(a)}><span>{choices.length === 1 && !leader ? "Play" : choiceLabel(a, card, names)}</span></button>
-              </li>
-            ))}
+          <ul aria-label="Ways to play it" className="sd-ways">
+            {ranked.map((r, i) => {
+              const best = i === 0 && ranked.length > 1;
+              const body = <><span className="gain">{signed(r.gain)}</span><span className="what">{best && <span className="tag">Best</span>}<b>{choiceLabel(r.action, card, names)}</b><i>{previewOf(state, r.action, you, names, rival)}</i></span></>;
+              return <li key={i} className={best ? "best" : ""}>{ranked.length > 1 ? <button type="button" aria-label={choiceLabel(r.action, card, names)} onClick={() => onAct(r.action)}>{body}</button> : <div>{body}</div>}</li>;
+            })}
           </ul>
-          <button type="button" className="sd-btn ghost small" onClick={onCancel}><span>Cancel</span></button>
+          <div className="flex gap-2">
+            <button type="button" className="sd-btn small flex-1" onClick={() => onAct(ranked[0]!.action)}><span>{ranked.length > 1 ? `Play best · ${signed(ranked[0]!.gain)}` : leader ? choiceLabel(ranked[0]!.action, card, names) : "Play"}</span></button>
+            <button type="button" className="sd-btn ghost small" onClick={onCancel}><span>Cancel</span></button>
+          </div>
         </section>
       )}
       <section aria-label="Play by play" className="sd-rule flex min-h-0 flex-1 flex-col gap-2 pt-3.5 max-md:hidden">

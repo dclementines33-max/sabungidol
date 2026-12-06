@@ -7,7 +7,7 @@ async function playSome(page: Page, moves: number) {
     const card = page.getByRole("group", { name: /^Your hand/ }).locator("button:not([data-unplayable])").first();
     if (!(await card.count())) break;
     await card.click();
-    await page.getByRole("list", { name: "Ways to play it" }).getByRole("button").first().click();
+    await page.getByRole("button", { name: /^Play( best · .*)?$/ }).click();
     done++;
   }
 }

@@ -34,7 +34,7 @@ test("Practice match: a whole Bo3 against the AI through the board", async ({ pa
     const card = page.getByRole("group", { name: /^Your hand/ }).locator("button:not([data-unplayable])").first();
     if (await card.count()) {
       await card.click();
-      await page.getByRole("list", { name: "Ways to play it" }).getByRole("button").first().click();
+      await page.getByRole("button", { name: /^Play( best · .*)?$/ }).click();
       if (!shot && step > 6) {
         await page.screenshot({ path: "test-results/gwent-board.png" });
         expect(await axe(page)).toEqual([]);
@@ -65,9 +65,9 @@ test("Practice board on a phone (375 px): no sideways page scroll, hand and Pass
   await expect(page.getByRole("group", { name: /^Your hand/ })).toBeInViewport();
   await expect(page.getByRole("status").filter({ hasText: "Your turn" })).toBeVisible({ timeout: 30_000 });
   await page.getByRole("group", { name: /^Your hand/ }).locator("button:not([data-unplayable])").first().click();
-  await expect(page.getByRole("list", { name: "Ways to play it" }).getByRole("button").first()).toBeInViewport();
+  await expect(page.getByRole("button", { name: /^Play( best · .*)?$/ })).toBeInViewport();
   await page.screenshot({ path: "test-results/gwent-board-phone.png" });
-  await page.getByRole("list", { name: "Ways to play it" }).getByRole("button").first().click();
+  await page.getByRole("button", { name: /^Play( best · .*)?$/ }).click();
   const landed = page.locator(".gw-land").first();
   await expect(landed).toBeVisible();
   expect(await landed.evaluate((el) => getComputedStyle(el).animationName)).toBe("gw-fade");
