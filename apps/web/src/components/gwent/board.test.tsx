@@ -116,3 +116,17 @@ describe("Leader picks (part A Task 7)", () => {
     expect(screen.queryByRole("list", { name: "Ways to play it" })).toBeNull();
   });
 });
+
+describe("Peek (part A Task 8)", () => {
+  it("your Look-at-3 leader shows the 3 rival cards, then marks them in the rival corner", () => {
+    show(game({ leader: leader("peek3") }));
+    fireEvent.click(within(screen.getByRole("complementary", { name: "Corners and series" })).getByRole("button", { name: "Use leader" }));
+    fireEvent.click(screen.getByRole("button", { name: "Use the leader" }));
+    const reveal = screen.getByRole("dialog", { name: /^3 of Karina's \d+ cards$/ });
+    expect(within(reveal).getAllByRole("button", { name: /strength/ })).toHaveLength(3);
+    fireEvent.click(within(reveal).getByRole("button", { name: "Got it" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(within(screen.getByRole("complementary", { name: "Corners and series" })).getByRole("button", { name: /3 seen/ }));
+    expect(screen.getByRole("dialog", { name: /^3 of Karina's/ })).toBeTruthy();
+  });
+});

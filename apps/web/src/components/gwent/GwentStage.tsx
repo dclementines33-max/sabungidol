@@ -10,6 +10,8 @@ import { dropActions } from "../../gwent/dropActions";
 import { BoardRows } from "./BoardRows";
 import { CardInfo, type InfoTarget } from "./CardInfo";
 import { LeaderPick, PICK_LEADERS } from "./LeaderPick";
+import { PeekReveal } from "./PeekReveal";
+import { peekIndex, peekSeen } from "../../gwent/peekSeen";
 import { type Pile, PileViewer } from "./PileViewer";
 import { CardView, cardName } from "./CardView";
 import { CornerPanel, PassLeader } from "./CornerPanel";
@@ -40,6 +42,9 @@ export default function GwentStage({ start, you, level, names, faces, onAction, 
   const [info, setInfo] = useState<InfoTarget | null>(null);
   const [pile, setPile] = useState<Pile | null>(null);
   const [picking, setPicking] = useState(false);
+  const peekAt = peekIndex(state, you);
+  const [peekShown, setPeekShown] = useState(() => peekIndex(start, you)); // a resumed series does not replay it
+  const seen = peekSeen(state, you);
   const openInfo = (id: string) => setInfo({ card: id });
   const ai: Side = you === "A" ? "B" : "A";
   const cards = useMemo(() => {
@@ -66,7 +71,7 @@ export default function GwentStage({ start, you, level, names, faces, onAction, 
 
   return (
     <div className="sd sd-board sd-grain gw-stage">
-      <CornerPanel state={state} you={you} names={names} faces={face} level={level} legal={legal} thinking={thinking} onAct={doAct} onLeader={openLeader} onInfo={setInfo} onPile={setPile} />
+      <CornerPanel state={state} you={you} names={names} faces={face} level={level} legal={legal} thinking={thinking} onAct={doAct} onLeader={openLeader} onInfo={setInfo} onPile={setPile} seen={seen.length} onSeen={() => setPeekShown(-1)} />
       <section aria-label="Gelanggang" className="sd-arena flex min-w-0 flex-col overflow-clip">
         <div className="sd-crowd" style={{ top: 0, ["--dir" as string]: "180deg" }} />
         <div className="sd-ghostword" aria-hidden="true">GELANGGANG</div>
@@ -97,6 +102,7 @@ export default function GwentStage({ start, you, level, names, faces, onAction, 
       {flash && <p key={state.log.length} aria-hidden="true" className="gw-flash pointer-events-none fixed inset-0 z-20 m-0 grid place-items-center font-[family-name:var(--display)] text-[clamp(64px,12vw,180px)] font-black text-[var(--hot)] uppercase [font-stretch:125%]">{flash}</p>}
       {drag && dragged && <div aria-hidden="true" className="sd-dragghost" style={{ left: drag.x, top: drag.y }}><CardView card={dragged} w={120} rowMark /></div>}
       {picking && yourMove && <LeaderPick state={state} you={you} legal={legal} onAct={(a) => { setPicking(false); doAct(a); }} onCancel={() => setPicking(false)} onInfo={openInfo} />}
+      {peekAt >= 0 && peekShown !== peekAt && seen.length > 0 && <PeekReveal state={state} you={you} rival={names.ai} ids={seen} onClose={() => setPeekShown(peekAt)} onInfo={openInfo} />}
       {pile && <PileViewer state={state} you={you} rival={names.ai} pile={pile} onTab={setPile} onInfo={openInfo} onClose={() => setPile(null)} />}
       {info && ("leader" in info || cards.has(info.card)) && <CardInfo state={state} you={you} rival={names.ai} target={info} onClose={() => setInfo(null)} />}
       <Overlays state={state} you={you} names={names} faces={face} act={doAct} cardOf={(id) => cards.get(id)} endActions={endActions} />

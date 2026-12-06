@@ -33,3 +33,4 @@ export const leaderIcon = () => svg(<path d="M3 18h18M4 16 3 7l5 4 4-6 4 6 5-4-1
 export const silhouette = () => (
   <span className="sd-silhouette"><svg style={{ width: 46, height: 46 }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-7 8-7s8 3 8 7" /></svg></span>
 );
+export const eyeIcon = () => svg(<><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>);
