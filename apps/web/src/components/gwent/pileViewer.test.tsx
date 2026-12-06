@@ -34,7 +34,7 @@ it("has three tabs and no rival deck", () => {
 
 it("lists your deck strongest first, specials last", () => {
   show("deck");
-  expect(screen.getAllByRole("button", { name: /strength|Fanchant/ }).map((b) => b.getAttribute("aria-label"))).toEqual(["d9, strength 9", "d2, strength 2", "Fanchant"]);
+  expect(screen.getAllByRole("button", { name: /strength|Fanchant/ }).map((b) => b.textContent?.replace(/\s+/g, " ").trim())).toEqual(["d9, strength 9", "d2, strength 2", expect.stringMatching(/Fanchant/)]);
 });
 
 it("opens a card's info", () => {

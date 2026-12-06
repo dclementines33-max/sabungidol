@@ -82,8 +82,8 @@ describe("Card info, piles and leaders (part A Task 2)", () => {
     fireEvent.click(screen.getByRole("button", { name: /can't be played yet/ }));
     expect(screen.getByRole("dialog", { name: "Info: Fanchant" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    expect(screen.getByRole("button", { name: /^Leader Hanni: Double your Rap row · Ready/ })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^Leader Hanni: Look at 3 .* · Ready/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Leader · Hanni Double your Rap row Ready/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Leader · Hanni Look at 3 .* Ready/ })).toBeTruthy();
   });
 });
 

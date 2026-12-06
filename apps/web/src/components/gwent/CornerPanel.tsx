@@ -16,11 +16,11 @@ const STATE_TONE: Record<string, string> = { Ready: "var(--gold)", "Always on": 
 export function LeaderLine({ state, side, onInfo }: { state: GameState; side: Side; onInfo: (t: InfoTarget) => void }) {
   const l = leaderFacts(state, side);
   return (
-    <button type="button" className="sd-leaderline" aria-label={`Leader ${l.leader.name}: ${l.text} · ${l.state}`} onClick={() => onInfo({ leader: side })}>
+    <button type="button" className="sd-leaderline" onClick={() => onInfo({ leader: side })}>
       <span className="sd-card leader" style={{ "--w": "52px" } as CSSProperties} aria-hidden="true"><span className="art">{l.leader.idolId && <IdolPhoto idolId={l.leader.idolId} size={256} className="" />}</span></span>
       <span className="flex min-w-0 flex-col gap-0.5 text-left">
-        <span className="text-[10px] font-extrabold tracking-[.16em] text-[var(--text2)] uppercase">Leader · {l.leader.name}</span>
-        <span className="text-[12px] leading-snug text-[var(--text)]">{l.text}</span>
+        <span className="text-[10px] font-extrabold tracking-[.16em] text-[var(--text2)] uppercase">Leader · {l.leader.name}</span>{" "}
+        <span className="text-[12px] leading-snug text-[var(--text)]">{l.text}</span>{" "}
         <span className="text-[10px] font-extrabold tracking-[.16em] uppercase" style={{ color: STATE_TONE[l.state] ?? "var(--muted)" }}>{l.state}</span>
       </span>
     </button>

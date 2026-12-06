@@ -55,9 +55,10 @@ export function CardView({ card, strength, photo, w = 104, sub, rowMark, selecte
         <><span className="sr-only">, strength</span>{" "}<span className={`pw ${change > 0 ? "up" : change < 0 ? "down" : ""}`}>{now}</span></>
       )}
       {hero && <span className="sr-only">, hero</span>}
+      {disabled && <span className="sr-only">, can't be played yet</span>}
     </>
   );
   const cls = `sd-card ${kind} ${selected ? "picked" : ""}`;
   if (!onClick) return <span role="img" aria-label={label} title={cardHelp(card)} className={cls} style={style}>{body}</span>;
-  return <button type="button" aria-pressed={!!selected} aria-label={disabled ? `${label}, can't be played yet` : label} title={cardHelp(card)} data-unplayable={disabled || undefined} onClick={onClick} className={cls} style={style}>{body}</button>;
+  return <button type="button" aria-pressed={!!selected} title={cardHelp(card)} data-unplayable={disabled || undefined} onClick={onClick} className={cls} style={style}>{body}</button>;
 }
