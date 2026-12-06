@@ -13,7 +13,7 @@ in theory (about 55:45, never a sure win; the draw and other variables still dec
 ## Goals
 
 - Each faction has one main skill and a signature row; a few cards may carry another faction's skill, but rarely.
-- Not every card has a skill: about half of each faction is plain.
+- Not every card has a skill: 25–30% of each faction is plain (user, 2026-12-07).
 - tripleS sits in one faction (cards only) and can Full Unit.
 - Chemistry can join 3 or 4 members of a group, not only 2.
 - Rows (Vocal / Dance / Rap) are given for the meta, not from the idol's real role (Rap is rare in real roles:
@@ -60,8 +60,8 @@ Each follows its The Witcher 3 faction, as the perks and leaders already do.
 
 Counter wheel (theory, about 55:45): HYBE > JYP > YG > SM > The Idols > HYBE.
 
-Share inside a faction (of about 40 cards): main skill ±30%, second skill ±12%, a skill from another faction ≤5%,
-plain ±50%. Heroes keep their fixed skills and strength (`HEROES`, `HERO_ABILITIES`).
+Share inside a faction (user 2026-12-07: our pool is bigger than W3's, so fewer plain cards): main skill ±40%,
+second skill ±22%, a skill from another faction ≤8%, plain 25–30%. Heroes keep their fixed skills and strength (`HEROES`, `HERO_ABILITIES`).
 
 tripleS → YG (cards only): the 24-member group is the natural swarm. YG grows from 40 to about 61 cards in the
 fixture (The Idols 40 → 34, HYBE 40 → 36, Neutral 87 → 76); roster size is not a balance risk (a deck uses a part).
@@ -96,11 +96,11 @@ The current AI is used as-is (the smarter AI is part C); a later AI may shift th
    sets whole (all Full Unit mates of a group, Chemistry groups of 3–4); Neutral fills the rest. The balance gate runs
    on these decks, so the AI opponents in Career show the meta too.
 2. **Levers for balance:** skill and row assignment first, then a per-card strength override in the table (at most ±2
-   from the rating value), then the share percentages. Faction membership is fixed (only tripleS moves).
+   from the rating value), then the share percentages (plain stays 25–30%). Faction membership is fixed (only tripleS moves).
 3. **The gate counts the 10 cross pairs at Bo5**; mirrors only check seat bias (between 45% and 55%).
 4. **Rows:** every faction card gets a meta row. The signature row holds at least half of YG / HYBE / SM cards;
    JYP has about a third All-rounders (two rows); The Idols are mixed. HYBE gets enough Rap cards for Hanni's leader.
-5. **Leader Aura** is JYP's second skill; role "Leader" no longer grants it. Elsewhere it counts as a borrowed skill (≤5%).
+5. **Leader Aura** is JYP's second skill; role "Leader" no longer grants it. Elsewhere it counts as a borrowed skill (≤8%).
 6. **Chemistry too strong:** first fewer Chemistry cards per group (never more than 4), a cap only if that fails.
 7. **Saved Career decks:** a saved deck with cards that no longer fit the player's faction drops them and refills
    with the auto-built picks, so nothing breaks; the player can rebuild.
