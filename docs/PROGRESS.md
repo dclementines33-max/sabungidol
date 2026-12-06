@@ -24,6 +24,7 @@ after her match; header chip "Career ·". NEXT (Claude's suggestion, user to pic
    dead `xl:` padding in gwent/GameWon.tsx; check Career Home + Before the match at 375 px by eye.
 
 ## ▶ HANDOVER (2026-12-03, deck-online session) — all saved
+One-page map for Deck Online: Obsidian `Second Brain/SabungDeck/SabungDeck Online.md` (read it before any Deck Online task).
 Everything is committed on `main` (= branch `deck-ux`, worktree ../sabung-idol-deck-ux, same commit); live = 39dfe60f.
 Pushed to GitHub 2026-12-03 (origin/main = 26bfff5). Mockups stay uncommitted in
 `design/mockups/sabung-deck/` (OnlineUX.html, OnlineDeck.html — both approved). Plan ledger done and removed.
