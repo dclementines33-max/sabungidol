@@ -67,3 +67,11 @@ test("part B: AI decks are faction-first and keep Full Unit sets whole", () => {
     }
   }
 });
+
+test("part B: past its 16 own cards an AI deck takes Neutral too", () => {
+  for (const f of FACTIONS)
+    for (const level of ["easy", "expert"] as const) {
+      const units = buildAiDeck(pool, f, level, "pb").cards.filter((c) => c.kind === "unit");
+      expect({ f, level, neutral: units.some((u) => u.faction === "neutral") }).toEqual({ f, level, neutral: true });
+    }
+});

@@ -56,3 +56,8 @@ test("an idol not in the table → a plain card in her league faction, rows from
   const [u] = buildCardPool([{ id: "x", name: "Nobody", group: "Nogroup", rating: 70, role: "Main Rapper", league: "D2C" }]).units;
   expect({ faction: u.faction, rows: u.rows, abilities: u.abilities }).toEqual({ faction: "sm", rows: ["rap"], abilities: [] });
 });
+
+test("a Full Unit card always has a Full Unit mate to pull (heroes too)", () => {
+  const lonely = pool.units.filter((u) => u.abilities.includes("fullUnit") && !pool.units.some((m) => m !== u && m.group === u.group && m.faction === u.faction && m.abilities.includes("fullUnit")));
+  expect(lonely.map((u) => u.name)).toEqual([]);
+});

@@ -1,23 +1,23 @@
-# Part B balance — 400 expert Bo5 series per pair, seed partB
+# Part B balance — 800 expert Bo5 series per pair, seed partB
 
-- idols vs idols: 50.5%
-- idols vs hybe: 52.0%
-- idols vs sm: 50.7%
-- idols vs jyp: 46.5%
-- idols vs yg: 57.8%
-- hybe vs hybe: 48.8%
-- hybe vs sm: 42.5%
-- hybe vs jyp: 59.3%
-- hybe vs yg: 48.3%
-- sm vs sm: 53.0%
-- sm vs jyp: 54.3%
-- sm vs yg: 45.0%
-- jyp vs jyp: 47.5%
-- jyp vs yg: 55.8%
-- yg vs yg: 51.2%
+- idols vs idols: 52.4%
+- idols vs hybe: 52.3%
+- idols vs sm: 52.8%
+- idols vs jyp: 46.6%
+- idols vs yg: 53.5%
+- hybe vs hybe: 51.7%
+- hybe vs sm: 47.0%
+- hybe vs jyp: 58.8%
+- hybe vs yg: 48.0%
+- sm vs sm: 48.0%
+- sm vs jyp: 50.0%
+- sm vs yg: 47.0%
+- jyp vs jyp: 51.0%
+- jyp vs yg: 51.6%
+- yg vs yg: 47.4%
 
-- idols overall: 51.7%
-- hybe overall: 49.5%
-- sm overall: 51.5%
-- jyp overall: 48.9%
-- yg overall: 48.3%
+- idols overall: 51.3%
+- hybe overall: 50.4%
+- sm overall: 49.3%
+- jyp overall: 49.1%
+- yg overall: 50.0%
