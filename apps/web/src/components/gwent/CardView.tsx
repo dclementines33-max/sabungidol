@@ -44,7 +44,7 @@ export function CardView({ card, strength, photo, w = 104, sub, selected, onClic
   const group = special ? sub ?? (INCIDENT_ROW[special.special] ? `Incident · ${INCIDENT_ROW[special.special]}` : special.special === "soundCheck" ? "Incident" : "Special") : sub ?? unit?.group;
   const body = (
     <>
-      <span aria-hidden="true" className="art">{face && <IdolPhoto idolId={face} size={w >= 180 ? 512 : 256} className="" />}{special && specialIcon(special.special)}<span className="foot" /></span>
+      <span aria-hidden="true" className="art">{face && <IdolPhoto idolId={face} size={w >= 180 ? 1024 : 256} className="" />}{special && specialIcon(special.special)}<span className="foot" /></span>
       {unit && !standIn && <span aria-hidden="true" className="seals">{unit.rows.map((r) => <i key={r}>{rowIcon(r)}</i>)}</span>}
       {group && <span aria-hidden="true" className="grp">{group}</span>}
       <span className="plate">

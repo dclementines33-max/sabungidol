@@ -41,6 +41,14 @@
         "prototypes/marble-match/server.mjs"
       ],
       "port": 5191
+    },
+    {
+      "name": "mockups",
+      "runtimeExecutable": "C:/Program Files/nodejs/node.exe",
+      "runtimeArgs": [
+        "design/mockups/sabung-deck/server.mjs"
+      ],
+      "port": 5192
     }
   ]
 }
