@@ -9,7 +9,9 @@ file only when the task touches it. Keep this file current: update it at the end
 - The user writes Indonesian; answer in Indonesian. Plan a phase, wait for approval, then build step by
   step; the user said "run several steps in a row, efficiently" â€” stop only for real decisions.
 
-## ▶ HANDOVER (2026-12-07, Career Gwent part B) — DEPLOYED (version de2627a7), NOT merged: waiting for the user's "oke"
+## ▶ HANDOVER (2026-12-07, Career Gwent part B) — MERGED to main (8c6c7e8), PUSHED, DEPLOYED (version cc7f7a8c)
+Last fix: DeckBuilder drops saved cards that are gone or moved faction on load (old decks held tripleS in JYP/The Idols →
+"X belongs to YG"). NEXT: part C (AI; ai.test expert-vs-easy back to ≥70%).
 Worktree `../sabung-idol-career-b` (branch career-b from df8c779, last d816afe; final review done, 3 Important fixed). Spec `docs/superpowers/specs/2026-12-07-career-gwent-part-b-design.md`,
 plan `docs/superpowers/plans/2026-12-07-career-gwent-part-b.md`. Rulings: Ahn Yujin hero = Comeback (IVE has no Full Unit set);
 strength overrides sm +0.8 hybe -0.8 yg +0.5 jyp +1.4 idols +1.0; SM Collab = 1/3 of its main; Savage rows per faction.
