@@ -51,9 +51,9 @@ test("part C ladder: 5 neighbour steps, each share in [0, 1]", () => {
   for (const r of res) expect(r.share >= 0 && r.share <= 1).toBe(true);
 });
 
-// Part C gate (spec 2026-12-07-career-gwent-part-c, the only difficulty test): BALANCE=1 [BALANCE_SERIES=400] [BALANCE_SEED=partC]
+// Part C gate (spec 2026-12-07-career-gwent-part-c, the only difficulty test): BALANCE=1 [BALANCE_SERIES=1000] [BALANCE_SEED=partC]
 test.skipIf(!process.env.BALANCE)("part C ladder: each tier beats the one below in ≥ 60% of Bo5 series", () => {
-  const series = Number(process.env.BALANCE_SERIES ?? 400);
+  const series = Number(process.env.BALANCE_SERIES ?? 1000);
   const seed = process.env.BALANCE_SEED ?? "partC";
   const res = simulateLadder(pool, { series, seed });
   const report = [`# Part C ladder — ${series} Bo5 series per step, seed ${seed}`, "", ...res.map((r) => `- ${r.upper} vs ${r.lower}: ${(100 * r.share).toFixed(1)}%`)].join("\n");

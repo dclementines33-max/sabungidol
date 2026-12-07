@@ -6,10 +6,10 @@ import type { AiLevel } from "../types";
 export type Profile = { blunder: number; slip: number; timing: number; forget: number; mulligan: number; cardWorth: number };
 
 export const PROFILES: Record<AiLevel, Profile> = {
-  jelata: { blunder: 0.08, slip: 0.12, timing: 0.15, forget: 0.4, mulligan: 0.6, cardWorth: 2 },
-  standard: { blunder: 0.04, slip: 0.08, timing: 0.1, forget: 0.25, mulligan: 0.4, cardWorth: 3 },
-  fineShyt: { blunder: 0.02, slip: 0.05, timing: 0.06, forget: 0.15, mulligan: 0.25, cardWorth: 4 },
-  biniable: { blunder: 0.01, slip: 0.03, timing: 0.03, forget: 0.08, mulligan: 0.1, cardWorth: 5 },
-  majestic: { blunder: 0, slip: 0.01, timing: 0.01, forget: 0.03, mulligan: 0.05, cardWorth: 6 },
+  jelata: { blunder: 0.3, slip: 0.4, timing: 0.75, forget: 1, mulligan: 1, cardWorth: 2 },
+  standard: { blunder: 0.18, slip: 0.3, timing: 0.6, forget: 1, mulligan: 1, cardWorth: 3 },
+  fineShyt: { blunder: 0.12, slip: 0.22, timing: 0.5, forget: 0.9, mulligan: 1, cardWorth: 4 },
+  biniable: { blunder: 0.06, slip: 0.12, timing: 0.35, forget: 0.7, mulligan: 0.9, cardWorth: 5 },
+  majestic: { blunder: 0.02, slip: 0.05, timing: 0.15, forget: 0.3, mulligan: 0.5, cardWorth: 6 },
   dewi: { blunder: 0, slip: 0, timing: 0, forget: 0, mulligan: 0, cardWorth: 6 },
 };

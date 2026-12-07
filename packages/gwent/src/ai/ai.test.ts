@@ -61,7 +61,7 @@ test("profiles: dewi makes no mistakes; every chance falls (or holds) as the tie
   for (const k of kinds) for (let i = 1; i < LEVELS.length; i++) expect(PROFILES[LEVELS[i]][k]).toBeLessThanOrEqual(PROFILES[LEVELS[i - 1]][k]);
 });
 
-test("jelata plays a different move than dewi in 10–50% of 300 random states", () => {
+test("jelata plays a different move than dewi in 10–80% of 300 random states (errs, yet is no random player)", () => {
   let differ = 0, n = 0;
   for (let i = 0; n < 300; i++) {
     const s = randomState(i * 7919, i % 5, (i * 3) % 5, i % 40, 5);
@@ -70,5 +70,5 @@ test("jelata plays a different move than dewi in 10–50% of 300 random states",
     if (JSON.stringify(aiAction(s, s.turn, "jelata")) !== JSON.stringify(aiAction(s, s.turn, "dewi"))) differ++;
   }
   expect(differ).toBeGreaterThanOrEqual(30);
-  expect(differ).toBeLessThanOrEqual(150);
+  expect(differ).toBeLessThanOrEqual(240);
 });
