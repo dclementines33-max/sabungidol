@@ -9,14 +9,15 @@ file only when the task touches it. Keep this file current: update it at the end
 - The user writes Indonesian; answer in Indonesian. Plan a phase, wait for approval, then build step by
   step; the user said "run several steps in a row, efficiently" â€” stop only for real decisions.
 
-## ▶ HANDOVER (2026-12-07, Career Gwent part B) — DEPLOYED (version 82c7df8e), NOT merged: waiting for the user's "oke"
-Worktree `../sabung-idol-career-b` (branch career-b from df8c779, last 299d69f). Spec `docs/superpowers/specs/2026-12-07-career-gwent-part-b-design.md`,
-plan `docs/superpowers/plans/2026-12-07-career-gwent-part-b.md`, ledger + rulings `.superpowers/sdd/2026-12-07-career-gwent-part-b/progress.md`.
+## ▶ HANDOVER (2026-12-07, Career Gwent part B) — DEPLOYED (version de2627a7), NOT merged: waiting for the user's "oke"
+Worktree `../sabung-idol-career-b` (branch career-b from df8c779, last d816afe; final review done, 3 Important fixed). Spec `docs/superpowers/specs/2026-12-07-career-gwent-part-b-design.md`,
+plan `docs/superpowers/plans/2026-12-07-career-gwent-part-b.md`. Rulings: Ahn Yujin hero = Comeback (IVE has no Full Unit set);
+strength overrides sm +0.8 hybe -0.8 yg +0.5 jyp +1.4 idols +1.0; SM Collab = 1/3 of its main; Savage rows per faction.
 Part B = one frozen Gwent card table `packages/gwent/src/data/cardTable.json` (282 idols, key lowercase "name|group" →
 [faction, rows, skill, strength delta]); read via `cards/table.ts` (`entryOf`, `factionOf`). tripleS = YG (cards only). Idol not in
 the table → league-letter faction, plain card, rows from role. `cards/abilities.ts` (old recipe) deleted. AI decks faction-first
-(`deck/aiDeck.ts`: synergy sets whole, ≤16 set cards, ≥16 own). Balance gate: `BALANCE=1 npx vitest run src/balance -t "part B"`
-in packages/gwent (400 series, seeds partB + seed2 pass; seed3 HYBE vs JYP 62.5 = known edge). Table generator is a scratch script
+(`deck/aiDeck.ts`: synergy sets whole, ≤16 set cards, own singles to 16, then own leftovers + Neutral). Balance gate: `BALANCE=1 npx vitest run src/balance -t "part B"`
+in packages/gwent (800 series default; seeds partB + seed2 pass; 400 was too noisy). Table generator is a scratch script
 (not committed) — retune by editing the JSON or rewriting a generator. Easy to break: strength deltas stay within ±2 (test);
 every Chemistry group shares one row (test); ai.test "expert beats easy" lowered to 55% — part C must bring it back to ≥70%.
 
