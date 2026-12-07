@@ -1,23 +1,18 @@
 import fc from "fast-check";
 import { expect, test } from "vitest";
 import { AI_LEVELS, type Side } from "../types";
-import { apply } from "../game/apply";
 import { legalActions } from "../game/legal";
 import { special, unit } from "../testCards";
 import { aiAction } from "./ai";
-import { actor, board, playOut, series, spot } from "./testSeries";
+import { PROFILES } from "./profile";
+import { actor, board, playOut, randomState, series, spot } from "./testSeries";
 
 const LEVELS = AI_LEVELS;
 
 test("always returns a legal action (300 random states from random play)", () => {
   fc.assert(
-    fc.property(fc.integer(), fc.nat(4), fc.nat(4), fc.nat(60), fc.constantFrom(...LEVELS), (n, fa, fb, steps, level) => {
-      let s = series(String(n), fa, fb, 3);
-      let x = n;
-      for (let i = 0; i < steps && s.phase !== "over"; i++) {
-        const acts = legalActions(s, actor(s));
-        s = apply(s, acts[((x = (Math.imul(x, 1103515245) + 12345) | 0) >>> 0) % acts.length]);
-      }
+    fc.property(fc.integer(), fc.nat(4), fc.nat(4), fc.nat(60), fc.constantFrom(3, 4, 5), fc.constantFrom(...LEVELS), (n, fa, fb, steps, bestOf, level) => {
+      const s = randomState(n, fa, fb, steps, bestOf as 3 | 4 | 5);
       if (s.phase === "over") return;
       expect(legalActions(s, actor(s))).toContainEqual(aiAction(s, actor(s), level));
     }),
@@ -32,12 +27,12 @@ test("chooseStarter and mulligan: hard/expert redraw their 2 weakest cards (inci
   const hand = [unit("u9", 9), unit("u3", 3), special("micFeedback", "mic"), special("fanchant", "horn"), unit("spy", 1, ["vocal"], { abilities: ["collab"] }), unit("u7", 7)];
   const m = { ...s, sides: { ...s.sides, A: { ...s.sides.A, hand } } };
   expect(aiAction(m, "A", "dewi")).toEqual({ type: "mulligan", side: "A", cardIds: ["u3", "mic"] });
-  expect(aiAction(m, "A", "jelata")).toEqual({ type: "mulligan", side: "A", cardIds: [] });
+  expect([[], ["u3", "mic"]]).toContainEqual((aiAction(m, "A", "jelata") as { cardIds: string[] }).cardIds); // keeps all on a mistake
 });
 
 test("passes when it already leads and the rival has passed", () => {
   const s = spot({ board: board({ vocal: [unit("a", 9)] }) }, { board: board({ vocal: [unit("b", 4)] }), passed: true });
-  for (const level of LEVELS) expect(aiAction(s, "A", level)).toEqual({ type: "pass", side: "A" });
+  for (const level of ["majestic", "dewi"] as const) expect(aiAction(s, "A", level)).toEqual({ type: "pass", side: "A" });
 });
 
 test("plays the weakest card that wins when the rival passed and it is behind", () => {
@@ -58,4 +53,22 @@ test("same state → same action; the leader is used at most once", () => {
   expect(aiAction(s, "A", "standard")).toEqual(aiAction(s, "A", "standard"));
   const end = playOut(series("lead", 0, 1), { A: "dewi", B: "standard" });
   for (const side of ["A", "B"]) expect(end.log.filter((e) => e.kind === "leaderUsed" && e.side === side).length).toBeLessThanOrEqual(1);
+});
+
+test("profiles: dewi makes no mistakes; every chance falls (or holds) as the tier rises", () => {
+  const kinds = ["blunder", "slip", "timing", "forget", "mulligan"] as const;
+  expect(kinds.map((k) => PROFILES.dewi[k])).toEqual([0, 0, 0, 0, 0]);
+  for (const k of kinds) for (let i = 1; i < LEVELS.length; i++) expect(PROFILES[LEVELS[i]][k]).toBeLessThanOrEqual(PROFILES[LEVELS[i - 1]][k]);
+});
+
+test("jelata plays a different move than dewi in 10–50% of 300 random states", () => {
+  let differ = 0, n = 0;
+  for (let i = 0; n < 300; i++) {
+    const s = randomState(i * 7919, i % 5, (i * 3) % 5, i % 40, 5);
+    if (s.phase !== "turn") continue;
+    n++;
+    if (JSON.stringify(aiAction(s, s.turn, "jelata")) !== JSON.stringify(aiAction(s, s.turn, "dewi"))) differ++;
+  }
+  expect(differ).toBeGreaterThanOrEqual(30);
+  expect(differ).toBeLessThanOrEqual(150);
 });

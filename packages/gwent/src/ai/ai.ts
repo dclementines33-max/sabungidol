@@ -8,10 +8,8 @@ import { legalActions } from "../game/legal";
 import { scoreOf } from "../game/score";
 import { other } from "../game/state";
 import { estimateRival } from "./estimate";
+import { PROFILES } from "./profile";
 
-const MISTAKES: Record<AiLevel, number> = { jelata: 0.2, standard: 0.08, fineShyt: 0.08, biniable: 0.02, majestic: 0.02, dewi: 0 };
-const CARD_WORTH: Record<AiLevel, number> = { jelata: 0, standard: 3, fineShyt: 3, biniable: 6, majestic: 6, dewi: 6 };
-const smart = (level: AiLevel) => level === "biniable" || level === "majestic" || level === "dewi";
 
 const lead = (s: GameState, side: Side) => { const sc = scoreOf(s); return sc[side].total - sc[other(side)].total; };
 const cardEdge = (s: GameState, side: Side) => s.sides[side].hand.length - s.sides[other(side)].hand.length;
@@ -24,18 +22,20 @@ function playedThisRound(s: GameState, side: Side): number {
 
 export function aiAction(s: GameState, side: Side, level: AiLevel): Action {
   const rng = matchRng(s.seed, `ai|${side}|${s.log.length}`);
+  const P = PROFILES[level];
   const me = s.sides[side];
   if (s.phase === "chooseStarter") return { type: "chooseStarter", side, starter: other(side) }; // going second sees more
   if (s.phase === "mulligan") {
     // Weakest first: incidents (they often hurt you too), other specials ≈ a 5, units by strength; Collab cards are kept.
     const worth = (c: Card) => (c.kind === "unit" ? (c.abilities.includes("collab") ? 99 : c.strength) : c.special in INCIDENT_ROW ? 0 : 5);
-    const weak = smart(level) ? [...me.hand].sort((a, b) => worth(a) - worth(b)).slice(0, 2) : [];
+    const weak = rng.next() < P.mulligan ? [] : [...me.hand].sort((a, b) => worth(a) - worth(b)).slice(0, 2);
     return { type: "mulligan", side, cardIds: me.hand.filter((c) => weak.includes(c)).map((c) => c.id) }; // hand order = legalActions order
   }
   const acts = legalActions(s, side);
   const pass: Action = { type: "pass", side };
   if (acts.length === 1) return acts[0];
-  if (rng.next() < MISTAKES[level]) return acts[Math.floor(rng.next() * acts.length)];
+  if (rng.next() < P.blunder) return acts[Math.floor(rng.next() * acts.length)];
+  const onTime = rng.next() >= P.timing; // a timing slip skips the pass/concede rules below
 
   const rival = s.sides[other(side)];
   const now = lead(s, side);
@@ -52,27 +52,26 @@ export function aiAction(s: GameState, side: Side, level: AiLevel): Action {
   const bestSwing = Math.max(...plays.map((p) => p.swing));
   const cheapestWin = plays.filter((p) => ahead(now + p.swing)).sort((x, y) => y.cards - x.cards || x.swing - y.swing)[0];
 
-  if (rival.passed) {
+  if (!onTime) {
+    // no pass rules this turn
+  } else if (rival.passed) {
     if (ahead(now)) return pass;
     if (cheapestWin) return cheapestWin.a;
-    if (smart(level) && !mustWin && -now > bestSwing) return pass; // needs 2+ cards: save them for the next game
+    if (!mustWin && -now > bestSwing) return pass; // needs 2+ cards: save them for the next game
   } else if (ahead(now) && rival.hand.length === 0) return pass;
-  else if (smart(level)) {
+  else {
     const threat = estimateRival(s, side); // public information only (part C)
     if (ahead(now) && now > (mustWin ? threat.all : threat.best)) return pass; // they need 2+ cards (or cannot) to take this game
     if (!ahead(now) && !mustWin && -now > bestSwing - 4 && playedThisRound(s, side) > 0) return pass; // concede, keep cards
     if (!ahead(now) && cheapestWin) return cheapestWin.a;
-  } else if ((level === "standard" || level === "fineShyt")) {
-    const gamesLeft = target - wins(side) + target - wins(other(side)) - 1;
-    const played = playedThisRound(s, side);
-    if (ahead(now) && !mustWin && played >= Math.max(1, Math.round((me.hand.length + played) / gamesLeft))) return pass;
   }
   const useful = plays.filter((p) => p.swing > 0 || p.cards > 0);
-  if (level !== "jelata" && !useful.length) return pass;
+  if (!useful.length) return pass;
 
-  // Easy dumps its biggest swing; the others play just enough (capped swing), weakest first, and value card advantage.
+  // Play just enough (capped swing), weakest first, and value card advantage; a slip takes the 2nd or 3rd best.
   const need = Math.max(1, -now + 1);
-  const value = (p: (typeof plays)[number]) =>
-    level === "jelata" ? p.swing + rng.normal(2) : Math.min(p.swing, need + 5) + CARD_WORTH[level] * p.cards - 0.05 * p.swing - (p.a.type === "leader" ? 4 : 0);
-  return (useful.length ? useful : plays).reduce((best, p) => (value(p) > value(best) ? p : best)).a;
+  const value = (p: (typeof plays)[number]) => Math.min(p.swing, need + 5) + P.cardWorth * p.cards - 0.05 * p.swing - (p.a.type === "leader" ? 4 : 0);
+  const ranked = useful.map((p) => ({ p, v: value(p) })).sort((x, y) => y.v - x.v);
+  const slip = ranked.length > 1 && rng.next() < P.slip ? 1 + Math.floor(rng.next() * Math.min(2, ranked.length - 1)) : 0;
+  return ranked[slip].p.a;
 }
