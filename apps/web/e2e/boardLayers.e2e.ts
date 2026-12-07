@@ -8,7 +8,7 @@ test("layers work inside the game dialog, Bo7 ticks fit (1280×720)", async ({ p
   await page.goto("/");
   await expect(page.getByTestId("season-chip")).toHaveText("Season 1 · Draft", { timeout: 150_000 });
   await page.goto("/studio/deck");
-  await page.getByRole("group", { name: "AI level" }).getByRole("button", { name: "easy" }).click();
+  await page.getByRole("group", { name: "AI level" }).getByRole("button", { name: "Jelata" }).click();
   await page.getByRole("group", { name: "Series" }).getByRole("button", { name: "Bo7" }).click();
   await page.getByRole("button", { name: "Start practice" }).click();
   await page.getByRole("button", { name: "Keep all" }).click();
@@ -58,7 +58,7 @@ test("the Peek reveal fits a short window: Got it on screen, Esc closes it (1280
   await page.getByRole("group", { name: "Your faction" }).getByRole("button", { name: "SM" }).click();
   await page.getByLabel("Your leader").selectOption({ label: "Juun" });
   await page.getByRole("group", { name: "AI faction" }).getByRole("button", { name: "HYBE" }).click(); // not an SM rival: Karina cancels leaders
-  await page.getByRole("group", { name: "AI level" }).getByRole("button", { name: "easy" }).click();
+  await page.getByRole("group", { name: "AI level" }).getByRole("button", { name: "Jelata" }).click();
   await page.getByRole("button", { name: "Start practice" }).click();
   await page.getByRole("button", { name: "Keep all" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Your turn" })).toBeVisible({ timeout: 60_000 });

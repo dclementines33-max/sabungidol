@@ -2,7 +2,7 @@
 
 - idols vs idols: 50.7%
 - idols vs hybe: 57.6%
-- idols vs sm: 47.0%
+- idols vs sm: 47.1%
 - idols vs jyp: 46.1%
 - idols vs yg: 57.7%
 - hybe vs hybe: 50.8%

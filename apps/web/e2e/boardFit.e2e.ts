@@ -25,7 +25,7 @@ for (const [w, h] of [[1920, 1080], [1280, 720]] as const) {
     await page.goto("/");
     await expect(page.getByTestId("season-chip")).toHaveText("Season 1 · Draft", { timeout: 150_000 });
     await page.goto("/studio/deck");
-    await page.getByRole("group", { name: "AI level" }).getByRole("button", { name: "easy" }).click();
+    await page.getByRole("group", { name: "AI level" }).getByRole("button", { name: "Jelata" }).click();
     await page.getByRole("button", { name: "Start practice" }).click();
     await page.getByRole("button", { name: "Keep all" }).click();
     await playSome(page, 8);
@@ -44,7 +44,7 @@ test("a crowded row stays one line inside its lane (1280×720)", async ({ page }
   await page.goto("/");
   await expect(page.getByTestId("season-chip")).toHaveText("Season 1 · Draft", { timeout: 150_000 });
   await page.goto("/studio/deck");
-  await page.getByRole("group", { name: "AI level" }).getByRole("button", { name: "easy" }).click();
+  await page.getByRole("group", { name: "AI level" }).getByRole("button", { name: "Jelata" }).click();
   await page.getByRole("button", { name: "Start practice" }).click();
   await page.getByRole("button", { name: "Keep all" }).click();
   for (let i = 0; i < 8 && !(await page.locator(".sd-lane .cards > li").count()); i++) await playSome(page, 1);

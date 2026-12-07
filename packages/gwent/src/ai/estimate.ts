@@ -9,7 +9,7 @@ export function estimateRival(s: GameState, side: Side): { best: number; all: nu
   const rival = s.sides[other(side)];
   const n = rival.hand.length;
   if (!n) return { best: 0, all: 0 };
-  const seen = [...Object.values(rival.board).flat(), ...rival.discard].filter((c): c is UnitCard => c.kind === "unit" && !c.standIn);
+  const seen = [...Object.values(rival.board).flat(), ...rival.discard].filter((c): c is UnitCard => c.kind === "unit" && !c.standIn && !c.abilities.includes("collab")); // our own spies sit on its board
   const mean = seen.length ? seen.reduce((t, c) => t + c.strength, 0) / seen.length : DEFAULT_MEAN;
   return { best: mean + 3, all: n * mean }; // +3: its best card beats its average one
 }

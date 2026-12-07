@@ -72,3 +72,7 @@ test("jelata plays a different move than dewi in 10–80% of 300 random states (
   expect(differ).toBeGreaterThanOrEqual(30);
   expect(differ).toBeLessThanOrEqual(240);
 });
+
+test("every tier keeps every skill: no tier always forgets its skills or always skips the mulligan", () => {
+  for (const l of LEVELS) expect({ l, forget: PROFILES[l].forget < 1, mulligan: PROFILES[l].mulligan < 1 }).toEqual({ l, forget: true, mulligan: true });
+});

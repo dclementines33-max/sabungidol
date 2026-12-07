@@ -5,7 +5,8 @@ import { AI_LEVELS, type Card, type GameState, type Side } from "../types";
 import { other } from "../game/state";
 import { aiAction } from "./ai";
 import { estimateRival } from "./estimate";
-import { pool, randomState, spot } from "./testSeries";
+import { unit } from "../testCards";
+import { board, pool, randomState, spot } from "./testSeries";
 
 // The same game, but `who` holds other cards (same hand and deck sizes) that appear nowhere else.
 function withOtherHidden(s: GameState, who: Side, n: number): GameState {
@@ -29,4 +30,9 @@ test("fair: other hidden rival cards (same counts) never change the AI's move", 
 
 test("estimateRival is 0 when the rival holds no cards", () => {
   expect(estimateRival(spot({}, { hand: [] }), "A")).toEqual({ best: 0, all: 0 });
+});
+
+test("estimateRival ignores the AI's own Collab spies sitting on the rival's board", () => {
+  const s = spot({}, { board: board({ vocal: [unit("spy", 1, ["vocal"], { abilities: ["collab"] }), unit("b", 9)] }), hand: [unit("h", 5)] });
+  expect(estimateRival(s, "A")).toEqual({ best: 12, all: 9 });
 });
