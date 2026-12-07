@@ -2,7 +2,7 @@
 // Deck builder (part D, mockup DeckD.html): collection vs on tour, card info flyout, filters, one save for every faction.
 import type { CardPool, Faction, LeaderAbility, SpecialKind, UnitCard } from "@sabung/gwent";
 import { IdolSourceProvider } from "@sabung/ui";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DeckBuilder } from "./DeckBuilder";
 
@@ -88,5 +88,38 @@ describe("DeckBuilder", () => {
     show({ hybe: { leaderId: "Lh", cardIds: h(22) } });
     fireEvent.change(screen.getByRole("searchbox", { name: "Search cards" }), { target: { value: "nobody" } });
     expect(screen.getByText("No card fits these filters.")).toBeTruthy();
+  });
+
+  it("an edit made while a save runs stays unsaved; Save is off while saving", async () => {
+    let done!: (ok: boolean) => void;
+    const onSave = show({ hybe: { leaderId: "Lh", cardIds: h(22) } }, vi.fn(() => new Promise<boolean>((r) => { done = r; })));
+    fireEvent.doubleClick(coll().getByRole("button", { name: "h22, strength 5" }));
+    fireEvent.click(save());
+    expect(save().disabled).toBe(true);
+    fireEvent.doubleClick(coll().getByRole("button", { name: "h23, strength 5" }));
+    await act(async () => done(true));
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(save().disabled).toBe(false);
+    expect(screen.getByRole("status").textContent).toContain("HYBE");
+  });
+
+  it("taking a card on and off again leaves nothing to save", () => {
+    show({ hybe: { leaderId: "Lh", cardIds: h(22) } });
+    fireEvent.doubleClick(coll().getByRole("button", { name: "h22, strength 5" }));
+    fireEvent.doubleClick(tour().getByRole("button", { name: "h22, strength 5" }));
+    expect(save().disabled).toBe(true);
+  });
+
+  it("a double-click moves the card without leaving its info open; the info takes focus and Esc gives it back", () => {
+    show({ hybe: { leaderId: "Lh", cardIds: h(22) } });
+    const card = coll().getByRole("button", { name: "h22, strength 5" });
+    card.focus();
+    fireEvent.click(card);
+    expect(within(screen.getByRole("dialog", { name: "Card: h22" })).getByRole("button", { name: "Put on tour" })).toBe(document.activeElement);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(document.activeElement).toBe(card);
+    fireEvent.click(card);
+    fireEvent.doubleClick(card);
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

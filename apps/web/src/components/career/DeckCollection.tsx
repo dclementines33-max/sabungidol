@@ -27,9 +27,9 @@ export function DeckCollection({ cards, filter, setFilter, open, onOpen, onMove,
     <section className="db-coll" aria-label="Collection area">
       <p className="db-count"><b>Collection · {shown.length}</b> not on tour</p>
       <div className="db-filters">
-        <div className="db-grp"><span>Row</span>{ROWS.map((r) => <Toggle key={r} on={filter.row === r} label={`${ROW_NAMES[r]} row`} onClick={() => flip("row", r)}>{rowIcon(r)}</Toggle>)}</div>
-        <div className="db-grp"><span>Skill</span>{SKILLS.map((s) => <Toggle key={s} on={filter.skill === s} label={s === "hero" ? "Hero" : ABILITY_SHORT[s]} onClick={() => flip("skill", s)}>{abilityIcon(s)}</Toggle>)}</div>
-        <div className="db-grp"><span>Tier</span>{TIERS.map((t) => <Toggle key={t} on={filter.tier === t} label={`Tier ${t}`} onClick={() => flip("tier", t)}><b>{t}</b></Toggle>)}</div>
+        <div className="db-grp" role="group" aria-label="Row"><span aria-hidden="true">Row</span>{ROWS.map((r) => <Toggle key={r} on={filter.row === r} label={`${ROW_NAMES[r]} row`} onClick={() => flip("row", r)}>{rowIcon(r)}</Toggle>)}</div>
+        <div className="db-grp" role="group" aria-label="Skill"><span aria-hidden="true">Skill</span>{SKILLS.map((s) => <Toggle key={s} on={filter.skill === s} label={s === "hero" ? "Hero" : ABILITY_SHORT[s]} onClick={() => flip("skill", s)}>{abilityIcon(s)}</Toggle>)}</div>
+        <div className="db-grp" role="group" aria-label="Tier"><span aria-hidden="true">Tier</span>{TIERS.map((t) => <Toggle key={t} on={filter.tier === t} label={`Tier ${t}`} onClick={() => flip("tier", t)}><b>{t}</b></Toggle>)}</div>
         <div className="db-grp db-sort" role="group" aria-label="Sort"><span>Sort</span>{SORTS.map(([s, l]) => <button key={s} type="button" aria-pressed={filter.sort === s} onClick={() => setFilter({ ...filter, sort: s })}>{l}</button>)}</div>
         <input type="search" aria-label="Search cards" placeholder="Search idol or group" value={filter.query} onChange={(e) => setFilter({ ...filter, query: e.target.value })} className="db-search" />
       </div>

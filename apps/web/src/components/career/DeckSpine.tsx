@@ -22,7 +22,7 @@ export function DeckSpine({ leader, leaders, setLeader, units, specials, problem
   return (
     <section className="db-spine" aria-label="Leader and rules">
       {leader && !picking && (
-        <button type="button" className="db-leader" onClick={() => setPicking(true)} aria-label={`Leader: ${leader.name}. Change leader`}>
+        <button type="button" className="db-leader" onClick={() => setPicking(true)}>
           <span className="sd-cap">Leader · tap to change</span>
           {leaderFace(leader, 190)}
           <b>{leader.name}</b><span className="sd-cap">{LEADER_TEXT[leader.ability]}.</span>
@@ -43,7 +43,7 @@ export function DeckSpine({ leader, leaders, setLeader, units, specials, problem
         <div><dt>strength</dt><dd>{units.reduce((t, u) => t + u.strength, 0)}</dd></div>
         <div><dt>heroes</dt><dd>{units.filter((u) => u.hero).length}</dd></div>
       </dl>
-      <div className="db-bars" aria-label="Strength by row">
+      <div className="db-bars" role="group" aria-label="Strength by row">
         {ROWS.map((r) => <div key={r} title={ROW_NAMES[r]}>{rowIcon(r)}<i style={{ width: `${(sum(r) / peak) * 100}%` }} /><b>{sum(r)}</b></div>)}
       </div>
       <ul aria-label="Deck problems" className="db-problems">
