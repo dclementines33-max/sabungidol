@@ -25,7 +25,7 @@ matches that stay fair and always winnable.
   none and has the strongest deck.
 - **Fair play** (user: "main fair"): no tier reads the rival's hand or deck order. The AI uses public information only — cards
   on the board and in both discards, the rival's faction and leader, hand and deck sizes, the frozen card table (public) —
-  and may remember everything it has seen (including cards shown by the SM leader "peek3").
+  and may remember everything it has seen (plan call: it does not use SM "peek3" results — simpler, still fair).
 - Practice gets the same 6 tiers (my proposal, not corrected by the user).
 - Every AI move stays instant (a one-ply look-ahead plus rules; no search).
 
@@ -49,8 +49,8 @@ matches that stay fair and always winnable.
 Built on today's one-ply look-ahead in `packages/gwent/src/ai/ai.ts` (apply each legal action, read the score swing and card
 edge). Added or reworked:
 1. **Public estimate of the rival** replaces the "Full information" block. The rival's possible answer is estimated from
-   cards it could still hold: its faction's + Neutral cards and the specials in the card pool, minus every card already seen
-   (board, discards, peeked), scaled by its hand size. Used for "pass now / they need 2+ cards" and "concede, keep cards".
+   the rival's units seen so far this series (board + discard; a default when none), its hand size, faction and leader
+   (plan call: no card-pool lookup, so `aiAction` keeps its signature). Used for "pass now / they need 2+ cards" and "concede, keep cards".
 2. **Pass / all-in by series position** (keeps today's rules): pass when ahead and the rival likely needs 2+ cards; concede a
    lost game to save cards unless losing it loses the series; play the cheapest card that wins when the rival has passed.
 3. **Steal the rival's Collab:** a Collab the rival played sits on the AI's board; with a Stand-in in hand the AI swaps it
@@ -102,7 +102,7 @@ UI text stays English; the tier names stay exactly as the user wrote them.
 
 ## Gates (done = all pass)
 1. **Fairness test (unit):** over many random states, replacing the rival's hand and deck with other cards of the same count
-   never changes the AI's move (except after a peek, which is public to the AI).
+   never changes the AI's move (the AI does not use peek results, so no exception).
 2. **Skill unit tests at Dewi (0% mistakes):** steals a rival Collab with Stand-in; holds Savage/Dispatch on a thin row and
    fires on a fat one; plays Collab early; existing pass tests still pass.
 3. **Tier ladder (`BALANCE=1`) — the only difficulty test (user, 2026-12-07):** each tier beats the tier below in ≥ ~60% of
@@ -123,4 +123,4 @@ UI text stays English; the tier names stay exactly as the user wrote them.
 - User: 6 tiers by idol tier, names as above; fair play (no peeking); all skills on every tier, lower tiers err more.
 - User (2026-12-07): the ladder (≥ ~60% per step) is the only difficulty test; no Dewi cap, no quick test.
 - My calls (user may correct): Practice gets the 6 tiers;
-  Dewi deck = today's expert deck; Practice default Standard; peeked cards count as seen.
+  Dewi deck = today's expert deck; Practice default Standard; peek results are not used by the AI.
