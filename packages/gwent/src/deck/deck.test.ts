@@ -32,14 +32,16 @@ const FACTIONS: Faction[] = ["idols", "hybe", "sm", "jyp", "yg"];
 const LEVELS = AI_LEVELS;
 const total = (cards: { kind: string }[]) => cards.reduce((s, c) => s + ("strength" in c ? (c.strength as number) : 0), 0);
 
-test("AI deck is always valid for all 5 factions × 4 levels; expert ≥ easy; seeded", () => {
+test("AI deck is always valid for all 5 factions × 6 tiers; dewi ≥ fineShyt ≥ jelata in strength; seeded", () => {
   for (const f of FACTIONS) {
     for (const level of LEVELS) {
       const d = buildAiDeck(pool, f, level, "s1");
       expect(validateDeck(d.cards, d.leader, f).problems).toEqual([]);
       expect(d.leader.faction).toBe(f);
     }
-    expect(total(buildAiDeck(pool, f, "dewi", "s1").cards)).toBeGreaterThanOrEqual(total(buildAiDeck(pool, f, "jelata", "s1").cards));
+    const avg = (level: (typeof LEVELS)[number]) => Array.from({ length: 20 }, (_, i) => { const u = buildAiDeck(pool, f, level, `s${i}`).cards.filter((c) => c.kind === "unit"); return total(u) / u.length; }).reduce((a, b) => a + b) / 20;
+    expect(avg("dewi")).toBeGreaterThanOrEqual(avg("fineShyt"));
+    expect(avg("fineShyt")).toBeGreaterThanOrEqual(avg("jelata"));
     expect(buildAiDeck(pool, f, "standard", "s2")).toEqual(buildAiDeck(pool, f, "standard", "s2"));
   }
 });

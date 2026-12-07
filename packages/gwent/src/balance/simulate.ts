@@ -1,5 +1,5 @@
 // AI-vs-AI balance check (spec §6.6): every faction pairing, seats swapped every other series, plus the hand-size check.
-import type { AiLevel, BestOf, Faction, GameState, Side } from "../types";
+import { AI_LEVELS, type AiLevel, type BestOf, type Faction, type GameState, type Side } from "../types";
 import type { CardPool } from "../cards/pool";
 import { aiAction } from "../ai/ai";
 import { buildAiDeck, FACTIONS } from "../deck/aiDeck";
@@ -10,13 +10,13 @@ import { FACTION_NAMES } from "../data/sabungConfig";
 export type Matchup = { pair: [Faction, Faction]; winsA: number; winsB: number; draws: number; outOfCards: number; ties: number; games: number };
 
 // One AI-vs-AI series; outOfCards = some game started with a side holding no cards.
-function playSeries(start: GameState, level: AiLevel): { end: GameState; outOfCards: boolean } {
+function playSeries(start: GameState, levelOf: (side: Side) => AiLevel): { end: GameState; outOfCards: boolean } {
   let s = start;
   let outOfCards = false;
   while (s.phase !== "over") {
     const side: Side = s.phase === "mulligan" ? (s.sides.A.mulliganDone ? "B" : "A") : s.turn;
     const round = s.round;
-    s = apply(s, aiAction(s, side, level));
+    s = apply(s, aiAction(s, side, levelOf(side)));
     if (s.round !== round && s.phase === "turn" && (!s.sides.A.hand.length || !s.sides.B.hand.length)) outOfCards = true;
   }
   return { end: s, outOfCards };
@@ -34,7 +34,7 @@ export function simulateMatchups(pool: CardPool, opts: { series: number; bestOf:
         return { faction: f, leader: d.leader, deck: d.cards.map((c) => ({ ...c, id: `${tag}:${c.id}` })) };
       };
       const start = createSeries({ seed, bestOf: opts.bestOf, allowDraw: opts.bestOf === 4, A: side(swap ? pair[1] : pair[0], "A"), B: side(swap ? pair[0] : pair[1], "B") });
-      const { end, outOfCards } = playSeries(start, opts.level);
+      const { end, outOfCards } = playSeries(start, () => opts.level);
       if (end.result === "D") m.draws++;
       else if ((end.result === "A") !== swap) m.winsA++;
       else m.winsB++;
@@ -43,6 +43,27 @@ export function simulateMatchups(pool: CardPool, opts: { series: number; bestOf:
       m.games += end.games.length;
     }
     return m;
+  });
+}
+
+// Part C ladder: each tier vs the tier below, each with its own tier deck; faction pair (k % 5, ⌊k/5⌋ % 5), seats swapped
+// every other series. share = the upper tier's series won (draws ½) / series.
+export function simulateLadder(pool: CardPool, opts: { series: number; seed: string }): { upper: AiLevel; lower: AiLevel; share: number }[] {
+  return AI_LEVELS.slice(1).map((upper, i) => {
+    const lower = AI_LEVELS[i];
+    let won = 0;
+    for (let k = 0; k < opts.series; k++) {
+      const seed = `${opts.seed}|${upper}|${k}`;
+      const upSide: Side = k % 2 ? "B" : "A";
+      const side = (tag: Side) => {
+        const f = FACTIONS[(tag === upSide ? k : Math.floor(k / 5)) % 5];
+        const d = buildAiDeck(pool, f, tag === upSide ? upper : lower, `${seed}|${tag}`);
+        return { faction: f, leader: d.leader, deck: d.cards.map((c) => ({ ...c, id: `${tag}:${c.id}` })) };
+      };
+      const { end } = playSeries(createSeries({ seed, bestOf: 5, allowDraw: false, A: side("A"), B: side("B") }), (x) => (x === upSide ? upper : lower));
+      won += end.result === upSide ? 1 : end.result === "D" ? 0.5 : 0;
+    }
+    return { upper, lower, share: won / opts.series };
   });
 }
 

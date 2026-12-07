@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import type { BestOf, IdolIn } from "../types";
 import fixture from "../cards/fixtureIdols.json";
 import { buildCardPool } from "../cards/pool";
-import { balanceReport, simulateMatchups } from "./simulate";
+import { balanceReport, simulateLadder, simulateMatchups } from "./simulate";
 
 const pool = buildCardPool(fixture as IdolIn[]);
 
@@ -43,4 +43,21 @@ test.skipIf(!process.env.BALANCE)("part B balance gate: cross pairs 40–60%, fa
     expect({ pair: m.pair.join("-"), ok: share(m) >= lo && share(m) <= hi }).toEqual({ pair: m.pair.join("-"), ok: true });
   }
   for (const [f, v] of Object.entries(overall)) expect({ f, ok: v >= 0.47 && v <= 0.53 }).toEqual({ f, ok: true });
+}, 3_600_000);
+
+test("part C ladder: 5 neighbour steps, each share in [0, 1]", () => {
+  const res = simulateLadder(pool, { series: 4, seed: "t" });
+  expect(res.map((r) => `${r.upper}>${r.lower}`)).toEqual(["standard>jelata", "fineShyt>standard", "biniable>fineShyt", "majestic>biniable", "dewi>majestic"]);
+  for (const r of res) expect(r.share >= 0 && r.share <= 1).toBe(true);
+});
+
+// Part C gate (spec 2026-12-07-career-gwent-part-c, the only difficulty test): BALANCE=1 [BALANCE_SERIES=400] [BALANCE_SEED=partC]
+test.skipIf(!process.env.BALANCE)("part C ladder: each tier beats the one below in ≥ 60% of Bo5 series", () => {
+  const series = Number(process.env.BALANCE_SERIES ?? 400);
+  const seed = process.env.BALANCE_SEED ?? "partC";
+  const res = simulateLadder(pool, { series, seed });
+  const report = [`# Part C ladder — ${series} Bo5 series per step, seed ${seed}`, "", ...res.map((r) => `- ${r.upper} vs ${r.lower}: ${(100 * r.share).toFixed(1)}%`)].join("\n");
+  console.log(report);
+  writeFileSync(new URL("../../../../docs/superpowers/plans/2026-12-07-part-c-ladder.md", import.meta.url), report + "\n");
+  for (const r of res) expect({ step: `${r.upper}>${r.lower}`, ok: r.share >= 0.6 }).toEqual({ step: `${r.upper}>${r.lower}`, ok: true });
 }, 3_600_000);
