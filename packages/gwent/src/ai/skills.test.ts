@@ -53,8 +53,15 @@ test("memory: stacking a big row costs a little while the rival may still hold a
 
 test("factionNeed: HYBE wants its first game win; facing The Idols, the game before their decider counts more", () => {
   const s = spot({}, {});
-  expect(factionNeed(s, "A")).toBe(1); // spot sides are HYBE
-  expect(factionNeed({ ...s, games: ["A"] }, "A")).toBe(0);
+  expect(factionNeed(s, "A")).toBe(2); // spot sides are HYBE: its own first win + denying the rival's
+  expect(factionNeed({ ...s, games: ["A", "B"] }, "A")).toBe(0);
   const idols = { ...s, games: ["A", "B", "A"] as ("A" | "B")[], sides: { ...s.sides, A: { ...s.sides.A, faction: "sm" as const }, B: { ...s.sides.B, faction: "idols" as const } } };
   expect(factionNeed(idols, "A")).toBe(1);
+});
+
+test("factionNeed reads the rival too: beating HYBE before its first win denies its draw", () => {
+  const s = spot({}, {});
+  const vsHybe = { ...s, sides: { ...s.sides, A: { ...s.sides.A, faction: "sm" as const } } };
+  expect(factionNeed(vsHybe, "A")).toBe(1);
+  expect(factionNeed({ ...vsHybe, games: ["B"] as ("A" | "B")[] }, "A")).toBe(0);
 });

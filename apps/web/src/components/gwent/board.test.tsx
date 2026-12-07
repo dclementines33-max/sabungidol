@@ -19,7 +19,7 @@ function game(a: Partial<GameState["sides"]["A"]> = {}, b: Partial<GameState["si
 }
 const show = (start: GameState) => render(
   <IdolSourceProvider source={{ idol: (id) => ({ id, name: id, rating: 80 }) as never, photo: () => undefined }}>
-    <GwentStage start={start} you="A" level="easy" names={{ you: "Nadia", ai: "Karina" }} onLeave={() => {}} thinkMs={[1e9, 1e9]} />
+    <GwentStage start={start} you="A" level="jelata" names={{ you: "Nadia", ai: "Karina" }} onLeave={() => {}} thinkMs={[1e9, 1e9]} />
   </IdolSourceProvider>,
 );
 afterEach(cleanup);

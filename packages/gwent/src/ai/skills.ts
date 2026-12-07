@@ -52,13 +52,14 @@ export function skillBonus(s: GameState, side: Side, p: Play): number {
   return 0;
 }
 
-// Extra worth of winning the current game (≥ 0): HYBE draws on its first win; vs The Idols, losing now means a decider
-// where they revive 2 units.
+// Extra worth of winning the current game (≥ 0): HYBE draws on its first win (wanted by HYBE, denied by its rival); vs The
+// Idols, losing now means a decider where they revive 2 units.
 export function factionNeed(s: GameState, side: Side): number {
   const target = seriesTarget(s.bestOf);
   const wins = (x: Side) => s.games.filter((g) => g === x).length;
   let need = 0;
   if (s.sides[side].faction === "hybe" && wins(side) === 0) need++;
+  if (s.sides[other(side)].faction === "hybe" && wins(other(side)) === 0) need++; // a HYBE win draws it a card: deny it
   if (s.sides[other(side)].faction === "idols" && wins(side) === target - 1 && wins(other(side)) === target - 2) need++;
   return need;
 }

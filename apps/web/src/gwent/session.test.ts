@@ -17,7 +17,7 @@ afterEach(() => vi.useRealTimers());
 // You always take the first legal action; the AI's turns run on the clock. Returns the final state and what was reported.
 function playOut(begin: GameState) {
   const reported: GameState[] = [];
-  const { result } = renderHook(() => useGwentSession({ start: begin, you: "A", level: "easy", thinkMs: [5, 5], onAction: (s) => reported.push(s) }));
+  const { result } = renderHook(() => useGwentSession({ start: begin, you: "A", level: "jelata", thinkMs: [5, 5], onAction: (s) => reported.push(s) }));
   for (let guard = 0; result.current.state.phase !== "over"; guard++) {
     if (guard > 2000) throw new Error("never ended");
     if (result.current.yourMove) act(() => result.current.act(result.current.legal[0]!));
@@ -42,7 +42,7 @@ describe("useGwentSession", () => {
   it("with an empty hand only Pass (or the leader) is left, and the AI finishes the game alone (Review Focus 3)", () => {
     const s = start();
     const begin: GameState = { ...s, phase: "turn", turn: "A", sides: { A: { ...s.sides.A, hand: [], mulliganDone: true }, B: { ...s.sides.B, mulliganDone: true } } };
-    const { result } = renderHook(() => useGwentSession({ start: begin, you: "A", level: "easy", thinkMs: [5, 5] }));
+    const { result } = renderHook(() => useGwentSession({ start: begin, you: "A", level: "jelata", thinkMs: [5, 5] }));
     expect(result.current.legal.every((a) => a.type === "pass" || a.type === "leader")).toBe(true);
     act(() => result.current.act({ type: "pass", side: "A" }));
     for (let i = 0; i < 40 && result.current.state.games.length === 0; i++) act(() => { vi.advanceTimersByTime(10); });
@@ -53,7 +53,7 @@ describe("useGwentSession", () => {
     const s = start();
     const agile = unit("ar", 5, ["vocal", "dance"]);
     const begin: GameState = { ...s, phase: "turn", turn: "A", sides: { ...s.sides, A: { ...s.sides.A, hand: [agile], mulliganDone: true }, B: { ...s.sides.B, mulliganDone: true } } };
-    const { result } = renderHook(() => useGwentSession({ start: begin, you: "A", level: "easy" }));
+    const { result } = renderHook(() => useGwentSession({ start: begin, you: "A", level: "jelata" }));
     act(() => result.current.select("ar"));
     expect(result.current.options.map((a) => (a as { row: Row }).row)).toEqual(["vocal", "dance"]);
     act(() => result.current.select(null));

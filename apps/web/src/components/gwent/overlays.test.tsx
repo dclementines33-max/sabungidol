@@ -13,7 +13,7 @@ const series = (a: Faction = "hybe", b: Faction = "hybe") => createSeries({ seed
   B: { faction: b, leader: leader(b), deck: Array.from({ length: 22 }, (_, i) => unit(`b${i}`, 2 + (i % 4))) } });
 const show = (start: GameState, endActions?: () => React.ReactNode) => render(
   <IdolSourceProvider source={{ idol: (id) => ({ id, name: id, rating: 80 }) as never, photo: () => undefined }}>
-    <GwentStage start={start} you="A" level="easy" names={{ you: "Nadia", ai: "Karina" }} onLeave={() => {}} thinkMs={[1e9, 1e9]} endActions={endActions} />
+    <GwentStage start={start} you="A" level="jelata" names={{ you: "Nadia", ai: "Karina" }} onLeave={() => {}} thinkMs={[1e9, 1e9]} endActions={endActions} />
   </IdolSourceProvider>,
 );
 afterEach(cleanup);

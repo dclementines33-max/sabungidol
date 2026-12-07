@@ -24,9 +24,9 @@ test.skipIf(!process.env.BALANCE)("balance report", () => {
   writeFileSync(new URL("../../../../docs/superpowers/plans/2026-12-01-balance.md", import.meta.url), report);
 }, 1_800_000);
 
-// Part B gate (spec 2026-12-07-career-gwent-part-b): BALANCE=1 [BALANCE_SERIES=800] [BALANCE_SEED=partB] pnpm --filter @sabung/gwent exec vitest run src/balance
+// Part B gate (spec 2026-12-07-career-gwent-part-b): BALANCE=1 [BALANCE_SERIES=1600] [BALANCE_SEED=partB] pnpm --filter @sabung/gwent exec vitest run src/balance
 test.skipIf(!process.env.BALANCE)("part B balance gate: cross pairs 40–60%, factions 47–53%, mirrors 45–55%", () => {
-  const series = Number(process.env.BALANCE_SERIES ?? 800);
+  const series = Number(process.env.BALANCE_SERIES ?? 1600);
   const res = simulateMatchups(pool, { series, bestOf: 5, level: "dewi", seed: process.env.BALANCE_SEED ?? "partB" });
   const share = (m: (typeof res)[number]) => (m.winsA + m.draws / 2) / series;
   const overall = Object.fromEntries((["idols", "hybe", "sm", "jyp", "yg"] as const).map((f) => {
