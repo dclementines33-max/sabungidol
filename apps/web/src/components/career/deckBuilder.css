@@ -81,6 +81,7 @@
 .db-tour h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font: 900 13px/1 var(--display); color: var(--text); }
 .db-tour h3 svg { width: 18px; height: 18px; color: var(--ink); }
 .db-tour h3 em { margin-left: auto; font: 400 13px/1 var(--sd-score); font-style: normal; color: var(--ink); }
+.db[data-over="tour"] .db-tour-rows, .db[data-over="collection"] .db-grid { background: radial-gradient(closest-side, color-mix(in oklab, var(--ink) 14%, transparent), transparent); }
 .db-strip { display: flex; flex-wrap: wrap; row-gap: 10px; min-height: 30px; }
 .db-strip > span { display: block; margin-right: -22px; touch-action: manipulation; }
 .db-strip > span:hover, .db-strip > span:focus-within { z-index: 2; }

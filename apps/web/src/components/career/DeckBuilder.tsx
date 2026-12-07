@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { FACTION_TEXT } from "../../gwent/cardText";
 import type { DeckFilter } from "../../gwent/deckFilter";
 import { usePointerDrag } from "../dnd/usePointerDrag";
+import { CardView } from "../gwent/CardView";
 import "../gwent/cardV3.css";
 import "../gwent/sabungDeck.css";
 import { DeckCollection, NO_FILTER } from "./DeckCollection";
@@ -46,13 +47,13 @@ export function DeckBuilder({ pool, saved, onSave }: { pool: CardPool; saved: Re
     if ((to === "tour" && isOn) || (to === "collection" && !isOn)) return;
     set({ ...draft, cardIds: isOn ? draft.cardIds.filter((x) => x !== id) : [...draft.cardIds, id] });
   };
-  const { bind } = usePointerDrag((id, target) => move(id, target === "tour" ? "tour" : "collection"));
+  const { drag, bind } = usePointerDrag((id, target) => move(id, target === "tour" ? "tour" : "collection"));
   const blocked = changed.map((f) => [f, check(f as Faction)] as const).filter(([, p]) => p.length);
   const openCard = open ? byId.get(open) : undefined;
   const switchTo = (f: Faction) => { setFaction(f); setOpen(null); setFilter(NO_FILTER); };
 
   return (
-    <div className={`sd sd-grain db f-${faction}`}>
+    <div className={`sd sd-grain db f-${faction}`} data-over={drag?.over ?? undefined}>
       <header className="db-head">
         <h2 className="db-faction">{FACTION_NAMES[faction]}<small>{FACTION_TEXT[faction]}.</small></h2>
         <div role="group" aria-label="Other factions" className="db-others">
@@ -80,6 +81,7 @@ export function DeckBuilder({ pool, saved, onSave }: { pool: CardPool; saved: Re
           specials={cards.length - units.length} problems={check(faction)} />
         <DeckTour cards={cards} open={open} onOpen={setOpen} onMove={(id) => move(id)} bind={bind} />
       </div>
+      {drag && byId.get(drag.id) && <div aria-hidden="true" className="sd-dragghost" style={{ left: drag.x, top: drag.y }}><CardView card={byId.get(drag.id)!} w={112} /></div>}
     </div>
   );
 }
