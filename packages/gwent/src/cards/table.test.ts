@@ -35,8 +35,15 @@ test("shares per faction: main ≥ 35%, plain 25–30%, borrowed ≤ 8%", () => 
     expect({ f, main: share((a) => !!a && main.includes(a)) >= 0.35 }).toEqual({ f, main: true });
     expect(share((a) => !a)).toBeGreaterThanOrEqual(0.25);
     expect(share((a) => !a)).toBeLessThanOrEqual(0.3);
-    expect(share((a) => !!a && !main.includes(a) && !second.includes(a))).toBeLessThanOrEqual(0.08);
+    // Collab is counted per faction instead (the user, 2026-12-07)
+    expect(share((a) => !!a && a !== "collab" && !main.includes(a) && !second.includes(a))).toBeLessThanOrEqual(0.08);
   }
+});
+
+test("Collab cards per faction, plus the neutral Umji every faction can take (the user, 2026-12-07)", () => {
+  const count = (f: string) => pool.units.filter((u) => u.faction === f && u.abilities.includes("collab")).length;
+  expect({ idols: count("idols"), hybe: count("hybe"), sm: count("sm"), jyp: count("jyp"), yg: count("yg"), neutral: count("neutral") })
+    .toEqual({ idols: 2, hybe: 2, sm: 5, jyp: 2, yg: 1, neutral: 1 });
 });
 
 test("a Chemistry group shares one row", () => {
