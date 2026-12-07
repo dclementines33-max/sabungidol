@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Deck builder (Phase 3 Task 9): a tab per faction, the faction's + neutral cards, the deck rules shown live, Save.
+// Deck builder (part D, mockup DeckD.html): collection vs on tour, card info flyout, filters, one save for every faction.
 import type { CardPool, Faction, LeaderAbility, SpecialKind, UnitCard } from "@sabung/gwent";
 import { IdolSourceProvider } from "@sabung/ui";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
@@ -21,36 +21,72 @@ const show = (saved: Record<string, { leaderId: string; cardIds: string[] }>, on
 const problems = () => screen.getByRole("list", { name: "Deck problems" }).textContent ?? "";
 afterEach(cleanup);
 
+const coll = () => within(screen.getByRole("group", { name: "Collection" }));
+const tour = () => within(screen.getByRole("group", { name: "On tour" }));
+const save = () => screen.getByRole("button", { name: "Save all decks" }) as HTMLButtonElement;
+const h = (n: number) => Array.from({ length: n }, (_, i) => `h${i}`);
+
 describe("DeckBuilder", () => {
   it("a saved card that moved to another faction (part B) is dropped on load, not shown as a problem", () => {
-    show({ hybe: { leaderId: "Lh", cardIds: [...Array.from({ length: 22 }, (_, i) => `h${i}`), "s0", "n0", "gone"] } });
+    show({ hybe: { leaderId: "Lh", cardIds: [...h(22), "s0", "n0", "gone"] } });
     expect(problems()).not.toContain("belongs to");
   });
 
-  it("the 22nd unit clears the minimum; Save waits until the deck is legal", () => {
-    const onSave = show({ hybe: { leaderId: "Lh", cardIds: Array.from({ length: 21 }, (_, i) => `h${i}`) } });
+  it("double-click moves a card on tour; the 22nd unit clears the minimum and Save sends that faction", () => {
+    const onSave = show({ hybe: { leaderId: "Lh", cardIds: h(21) } });
     expect(problems()).toContain("Need at least 22 unit cards (you have 21)");
-    expect((screen.getByRole("button", { name: "Save deck" }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "h21, strength 5" }));
+    expect(save().disabled).toBe(true);
+    fireEvent.doubleClick(coll().getByRole("button", { name: "h21, strength 5" }));
+    expect(tour().getByRole("button", { name: "h21, strength 5" })).toBeTruthy();
     expect(problems()).not.toContain("Need at least 22");
-    fireEvent.click(screen.getByRole("button", { name: "Save deck" }));
-    expect(onSave).toHaveBeenCalledWith("hybe", { leaderId: "Lh", cardIds: [...Array.from({ length: 21 }, (_, i) => `h${i}`), "h21"] });
+    fireEvent.click(save());
+    expect(onSave).toHaveBeenCalledWith({ hybe: { leaderId: "Lh", cardIds: [...h(21), "h21"] } });
+  });
+
+  it("a click opens the card info: Put on tour from the collection, Take off tour from the tour", () => {
+    show({ hybe: { leaderId: "Lh", cardIds: h(22) } });
+    fireEvent.click(coll().getByRole("button", { name: "h22, strength 5" }));
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Card: h22" })).getByRole("button", { name: "Put on tour" }));
+    fireEvent.click(tour().getByRole("button", { name: "h22, strength 5" }));
+    expect(within(screen.getByRole("dialog", { name: "Card: h22" })).getByRole("button", { name: "Take off tour" })).toBeTruthy();
   });
 
   it("an 11th special shows the rule and blocks Save", () => {
     const specials = pool.specials.slice(0, 10).map((s) => s.id);
-    show({ hybe: { leaderId: "Lh", cardIds: [...Array.from({ length: 22 }, (_, i) => `h${i}`), ...specials] } });
-    fireEvent.click(within(screen.getByRole("group", { name: "Cards you can add" })).getAllByRole("button", { name: "Sound check" })[0]!);
+    show({ hybe: { leaderId: "Lh", cardIds: [...h(22), ...specials] } });
+    fireEvent.doubleClick(coll().getAllByRole("button", { name: "Sound check" })[0]!);
     expect(problems()).toContain("At most 10 special cards (you have 11)");
-    expect((screen.getByRole("button", { name: "Save deck" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(save().disabled).toBe(true);
   });
 
-  it("each faction tab has its own deck and only its own + neutral cards", () => {
-    show({ hybe: { leaderId: "Lh", cardIds: Array.from({ length: 22 }, (_, i) => `h${i}`) }, sm: { leaderId: "Ls", cardIds: ["s0"] } });
+  it("each faction has its own deck and only its own + neutral cards", () => {
+    show({ hybe: { leaderId: "Lh", cardIds: h(22) }, sm: { leaderId: "Ls", cardIds: ["s0"] } });
     expect(screen.queryByRole("button", { name: "s0, strength 5" })).toBeNull();
-    fireEvent.click(screen.getByRole("group", { name: "Faction" }).querySelector("button:nth-of-type(3)")!);
+    fireEvent.click(screen.getByRole("button", { name: "SM" }));
     expect(problems()).toContain("Need at least 22 unit cards (you have 1)");
     expect(screen.queryByRole("button", { name: "h0, strength 5" })).toBeNull();
-    expect(screen.getByRole("button", { name: "n0, strength 5" })).toBeTruthy();
+    expect(coll().getByRole("button", { name: "n0, strength 5" })).toBeTruthy();
+  });
+
+  it("one save sends every changed faction; it waits while any changed deck breaks a rule", () => {
+    const sm = Array.from({ length: 23 }, (_, i) => `s${i}`);
+    const onSave = show({ hybe: { leaderId: "Lh", cardIds: h(21) }, sm: { leaderId: "Ls", cardIds: sm } });
+    fireEvent.click(screen.getByRole("button", { name: "SM" }));
+    fireEvent.doubleClick(tour().getByRole("button", { name: "s22, strength 5" }));
+    fireEvent.click(screen.getByRole("button", { name: "HYBE" }));
+    fireEvent.doubleClick(tour().getByRole("button", { name: "h0, strength 5" })); // take one off: 20 left
+    expect(save().disabled).toBe(true);
+    expect(screen.getByRole("status").textContent).toContain("HYBE");
+    fireEvent.doubleClick(coll().getByRole("button", { name: "h21, strength 5" }));
+    fireEvent.doubleClick(coll().getByRole("button", { name: "h22, strength 5" }));
+    fireEvent.click(save());
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(Object.keys(onSave.mock.calls[0]![0]).sort()).toEqual(["hybe", "sm"]);
+  });
+
+  it("filters that match nothing say so", () => {
+    show({ hybe: { leaderId: "Lh", cardIds: h(22) } });
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search cards" }), { target: { value: "nobody" } });
+    expect(screen.getByText("No card fits these filters.")).toBeTruthy();
   });
 });

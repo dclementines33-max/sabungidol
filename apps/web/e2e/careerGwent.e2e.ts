@@ -97,9 +97,11 @@ test("Career: start through the screens, play her match as Sabung Deck, resume a
 
   // The deck builder, then both screens at phone width.
   await page.getByRole("link", { name: "Your decks" }).click();
-  await expect(page.getByRole("button", { name: "Save deck" })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole("button", { name: "Save all decks" })).toBeVisible({ timeout: 60_000 });
   await page.screenshot({ path: "test-results/career-decks.png" });
   expect(await axe(page)).toEqual([]);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.screenshot({ path: "test-results/career-decks-pc.png" });
   await page.setViewportSize({ width: 375, height: 812 });
   for (const [path, shot] of [["/career/deck", "career-decks-phone"], ["/", "career-home-phone"]] as const) {
     await page.goto(path);

@@ -28,11 +28,11 @@ function CareerDecks() {
   if (!pool || !state) return <p className="text-text-secondary">Loading the cards…</p>;
   return (
     <div>
-      <DeckBuilder pool={pool} saved={state.decks} onSave={(faction, deck) => {
-        career({ kind: "saveDeck", faction, deck })
-          .then(() => { notify({ level: "success", message: "Deck saved" }); return queryClient.invalidateQueries({ queryKey: CAREER_STATE }); })
-          .catch((e: unknown) => notify({ level: "error", code: "E-DECK-001", message: "The deck wasn't saved.", context: e instanceof Error ? e.message : String(e) }));
-      }} />
+      {/* one save for every faction you changed (part D): the saves run one after another on the same career row */}
+      <DeckBuilder pool={pool} saved={state.decks} onSave={(decks) =>
+        Object.entries(decks).reduce((p, [faction, deck]) => p.then(() => career({ kind: "saveDeck", faction, deck })), Promise.resolve())
+          .then(() => { notify({ level: "success", message: Object.keys(decks).length > 1 ? "Decks saved" : "Deck saved" }); void queryClient.invalidateQueries({ queryKey: CAREER_STATE }); return true; })
+          .catch((e: unknown) => { notify({ level: "error", code: "E-DECK-001", message: "The deck wasn't saved.", context: e instanceof Error ? e.message : String(e) }); return false; })} />
     </div>
   );
 }

@@ -5,8 +5,8 @@
 .sd-card { --w: 104px; --tier: #87a4b5; --ink: #87a4b5; container-type: inline-size; position: relative; flex: none; display: block;
   width: var(--w); aspect-ratio: 5 / 7; border: 0; padding: 0; background: none; color: #fff; text-align: left; font-family: var(--display);
   filter: drop-shadow(0 calc(var(--w) * .08) calc(var(--w) * .07) rgb(0 0 0 / .7)); }
-.sd-card.f-hybe { --ink: #ffd83d; } .sd-card.f-sm { --ink: #ff5fa2; } .sd-card.f-jyp { --ink: #3d8bff; }
-.sd-card.f-yg { --ink: #e4e9ee; } .sd-card.f-idols { --ink: #b07cff; } .sd-card.f-neutral { --ink: #87a4b5; } .sd-card.f-standin { --ink: #a99bf0; }
+.f-hybe { --ink: #ffd83d; } .f-sm { --ink: #ff5fa2; } .f-jyp { --ink: #3d8bff; } /* also the deck builder page */
+.f-yg { --ink: #e4e9ee; } .f-idols { --ink: #b07cff; } .f-neutral { --ink: #87a4b5; } .sd-card.f-standin { --ink: #a99bf0; }
 .sd-card.t-sp { --tier: #f0c75e; } .sd-card.t-s { --tier: #ff8a7a; } .sd-card.t-a { --tier: #ff4d63; } .sd-card.t-b { --tier: #b9d3e2; } .sd-card.t-c { --tier: #87a4b5; }
 
 /* photo: full bleed, one corner cut; a light band at the foot so the name reads and the face stays clear */
