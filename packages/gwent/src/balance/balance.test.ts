@@ -23,3 +23,24 @@ test.skipIf(!process.env.BALANCE)("balance report", () => {
   console.log(report);
   writeFileSync(new URL("../../../../docs/superpowers/plans/2026-12-01-balance.md", import.meta.url), report);
 }, 1_800_000);
+
+// Part B gate (spec 2026-12-07-career-gwent-part-b): BALANCE=1 [BALANCE_SERIES=400] [BALANCE_SEED=partB] pnpm --filter @sabung/gwent exec vitest run src/balance
+test.skipIf(!process.env.BALANCE)("part B balance gate: cross pairs 40–60%, factions 47–53%, mirrors 45–55%", () => {
+  const series = Number(process.env.BALANCE_SERIES ?? 400);
+  const res = simulateMatchups(pool, { series, bestOf: 5, level: "expert", seed: process.env.BALANCE_SEED ?? "partB" });
+  const share = (m: (typeof res)[number]) => (m.winsA + m.draws / 2) / series;
+  const overall = Object.fromEntries((["idols", "hybe", "sm", "jyp", "yg"] as const).map((f) => {
+    const cross = res.filter((m) => m.pair[0] !== m.pair[1] && m.pair.includes(f));
+    return [f, cross.reduce((t, m) => t + (m.pair[0] === f ? share(m) : 1 - share(m)), 0) / cross.length];
+  }));
+  const lines = res.map((m) => `${m.pair.join(" vs ")}: ${(100 * share(m)).toFixed(1)}%`);
+  const report = [`# Part B balance — ${series} expert Bo5 series per pair, seed ${process.env.BALANCE_SEED ?? "partB"}`, "", ...lines.map((l) => `- ${l}`), "",
+    ...Object.entries(overall).map(([f, v]) => `- ${f} overall: ${(100 * v).toFixed(1)}%`)].join("\n");
+  console.log(report);
+  writeFileSync(new URL("../../../../docs/superpowers/plans/2026-12-07-part-b-balance.md", import.meta.url), report + "\n");
+  for (const m of res) {
+    const [lo, hi] = m.pair[0] === m.pair[1] ? [0.45, 0.55] : [0.4, 0.6];
+    expect({ pair: m.pair.join("-"), ok: share(m) >= lo && share(m) <= hi }).toEqual({ pair: m.pair.join("-"), ok: true });
+  }
+  for (const [f, v] of Object.entries(overall)) expect({ f, ok: v >= 0.47 && v <= 0.53 }).toEqual({ f, ok: true });
+}, 3_600_000);

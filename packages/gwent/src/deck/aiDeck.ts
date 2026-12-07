@@ -11,12 +11,12 @@ export function buildAiDeck(pool: CardPool, faction: Faction, level: AiLevel, se
   const strong = level === "hard" || level === "expert";
   const target = strong ? 22 : 22 + pick(5);
   const byStrength = (cards: UnitCard[]) => (strong ? [...cards].sort((a, b) => b.strength - a.strength) : cards);
-  // Part B: synergy sets first and whole (a Full Unit group, a Chemistry group), then own singles to ≥ 16, Neutral fills.
+  // Part B: synergy sets first and whole (a Full Unit group, a Chemistry group; at most 16 cards), then own singles to ≥ 16, Neutral fills.
   const own = shuffle(pool.units.filter((u) => u.faction === faction), rng);
   const setOf = (u: UnitCard) => (u.group && (u.abilities.includes("fullUnit") || u.abilities.includes("chemistry")) ? `${u.abilities[0]}|${u.group}` : null);
   const sets = [...new Set(own.map(setOf).filter((k): k is string => !!k))].map((k) => own.filter((u) => setOf(u) === k));
   const units: UnitCard[] = [];
-  for (const set of sets) if (units.length < target) units.push(...set);
+  for (const set of sets) if (!units.length || units.length + set.length <= 16) units.push(...set); // ≤ 16 in sets: room for the second skill
   const take = (from: UnitCard[], until: () => boolean) => { for (const u of byStrength(from)) { if (until()) break; if (!units.includes(u)) units.push(u); } };
   take(own.filter((u) => !setOf(u)), () => units.length >= target && units.filter((u) => u.faction === faction).length >= 16);
   take(shuffle(pool.units.filter((u) => u.faction === "neutral"), rng), () => units.length >= target);

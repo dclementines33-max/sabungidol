@@ -62,6 +62,8 @@ test("part B: AI decks are faction-first and keep Full Unit sets whole", () => {
         const set = pool.units.filter((u) => u.faction === f && u.group === g && u.abilities.includes("fullUnit"));
         expect({ f, g, whole: set.every((u) => ids.has(u.id)) }).toEqual({ f, g, whole: true });
       }
+      const inSets = units.filter((u) => u.abilities.includes("fullUnit") || u.abilities.includes("chemistry")).length;
+      expect({ f, level, room: units.length - inSets >= 6 }).toEqual({ f, level, room: true }); // the second skill gets in
     }
   }
 });
