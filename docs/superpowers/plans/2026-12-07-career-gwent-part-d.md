@@ -24,7 +24,7 @@ pure filter/sort helper; the page saves every changed faction with the existing 
 
 ### Task 1: filter/sort helper
 Files: create `apps/web/src/gwent/deckFilter.ts`, test `deckFilter.test.ts`.
-Produces: `type DeckFilter = { row: Row | null; skill: Ability | "hero" | null; tier: string | null; sort: "strength" | "tier" | "group" | "name"; query: string }`;
+Produces: `type DeckFilter = { row: Row | null; skill: Ability | "hero" | null; tier: string | null; sort: "strength" | "group" | "name"; query: string }`;
 `filterCards(cards: Card[], f: DeckFilter): Card[]`; `cardTier(card: Card): string` (S+/S/A/B/C from strength, same cut as `CardView`'s tab).
 Tests: row filter keeps All-rounders in both rows; skill "hero" keeps heroes only; tier; query matches group; sort
 strength desc then name; specials pass only when no row/skill/tier filter is set.

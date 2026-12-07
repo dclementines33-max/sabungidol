@@ -24,7 +24,7 @@ fill: one card per idol, its full info on click, the cards you take apart from t
    - the picked faction as a huge word in its ink; the other four as outline words; a dot on a faction with unsaved
      changes;
    - **Collection** = faction + neutral cards not on tour, washed out; filters by row, skill (6 + hero), tier (by
-     strength, as the card tab); sort Strength / Tier / Group / Name; search idol or group; a count;
+     strength, as the card tab); sort Strength / Group / Name (tier comes from strength, so no tier sort); search idol or group; a count;
    - **click a card** = info flyout (big card, rows, skills in words, "Put on tour" / "Take off tour", how many of her
      group are on tour); **double-click or drag** moves it between Collection and On tour;
    - spine: the leader card (click → pick from the faction's leaders), idols / specials against the rules, total
