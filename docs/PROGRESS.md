@@ -9,7 +9,8 @@ file only when the task touches it. Keep this file current: update it at the end
 - The user writes Indonesian; answer in Indonesian. Plan a phase, wait for approval, then build step by
   step; the user said "run several steps in a row, efficiently" â€” stop only for real decisions.
 
-## ▶ PART D (2026-12-07) — BUILT on branch claude/career-c-fa65df, DEPLOYED (version 97343138) for the user's check (waiting for his "oke" → merge, push, notes)
+## ▶ HANDOVER (2026-12-07, Career Gwent part D) — MERGED to main (3fc7ccf), PUSHED, DEPLOYED (version a2c4c952). NEXT: part E (new terms/names) or the follow-ups below
+Collab per faction (the user): own cards The Idols 2, HYBE 2, SM 5, JYP 2, YG 1 + neutral Umji (any faction) — pinned in `cards/table.test.ts`; Solar, Soobin, Bome, U became Collab (from second skills, plain share kept 25–30%); Collab is out of the borrowed ≤8% cap. Gates part B + C pass. Follow-ups: Practice uses the career decks, hero power above 10, hand fan clips outer cards, empty-collection message when every card is on tour.
 Spec `docs/superpowers/specs/2026-12-07-career-gwent-part-d-design.md`, plan `docs/superpowers/plans/2026-12-07-career-gwent-part-d.md`.
 Card v3: `components/gwent/CardView.tsx` + `cardV3.css` (torn poster, faction ink `--ink` from `.f-<faction>`, row seals,
 skill stamps via `deckIcons.abilityIcon` + `cardText.ABILITY_SHORT`, sizes by CSS container query, so board widths 40/64px
