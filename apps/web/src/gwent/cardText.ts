@@ -3,6 +3,9 @@ import type { Ability, Faction, LeaderAbility, Row, SpecialKind } from "@sabung/
 
 export const ROW_NAMES: Record<Row, string> = { vocal: "Vocal", dance: "Dance", rap: "Rap" };
 
+// part D: the one word a card stamp shows
+export const ABILITY_SHORT: Record<Ability, string> = { leaderAura: "Aura", fullUnit: "Full unit", chemistry: "Chemistry", collab: "Collab", comeback: "Comeback", savage: "Savage" };
+
 export const ABILITY_TEXT: Record<Ability, string> = {
   leaderAura: "Leader aura: +1 to every other idol in her row",
   fullUnit: "Full unit: her group mates in your deck come on stage too",

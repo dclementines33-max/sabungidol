@@ -1,16 +1,17 @@
-// One Sabung Deck card, built like the mockups (design/mockups/sabung-deck, .card): tier frame, the idol photo, the
-// strength badge (gold when effects raise it, red when they lower it), name plate with group and ability, HERO tag; a
-// special card shows its idol photo (spec §6.2) washed in the effect colour with the effect icon. A card you can pick is a
-// button (pressed while selected); a card on the board reads as an image with its label.
+// One Sabung Deck card, card v3 (part D, mockup design/mockups/sabung-deck/CardsD.html): a torn poster with no frame, the
+// strength on a torn tab in the tier colour (prism for a hero; gold when effects raise it, red when they lower it), the
+// faction ink on the row seals, skill stamps, group and foot strip. How much shows depends on the card width (container
+// queries in cardV3.css), so the board CSS can still resize it. A special shows its photo washed in the effect colour
+// with the effect icon. A card you can pick is a button (pressed while selected); a card on the board reads as an image.
 import { type Card, SPECIAL_NAMES } from "@sabung/gwent";
 import { IdolPhoto } from "@sabung/ui";
 import type { CSSProperties } from "react";
-import { ABILITY_TEXT, ROW_NAMES, SPECIAL_TEXT } from "../../gwent/cardText";
-import { FX, rowIcon, specialIcon } from "./deckIcons";
+import { ABILITY_SHORT, ABILITY_TEXT, SPECIAL_TEXT } from "../../gwent/cardText";
+import "./cardV3.css";
+import { abilityIcon, FX, rowIcon, specialIcon } from "./deckIcons";
 
 const TIER = (s: number) => (s >= 11 ? "t-sp" : s >= 10 ? "t-s" : s >= 8 ? "t-a" : s >= 6 ? "t-b" : "t-c");
 export const tierOf = (s: number) => TIER(s).slice(2).toUpperCase();
-const ABILITY_LABEL: Record<string, string> = { leaderAura: "Leader aura", fullUnit: "Full unit", chemistry: "Chemistry", collab: "Collab feature", comeback: "Comeback", savage: "Savage" };
 const INCIDENT_ROW: Record<string, string> = { micFeedback: "Vocal", smokeMachine: "Dance", powerCut: "Rap" };
 
 export function cardName(card: Card): string {
@@ -23,7 +24,8 @@ export function cardHelp(card: Card): string {
   return parts.filter(Boolean).join(" · ");
 }
 
-export function CardView({ card, strength, photo, w = 104, sub, rowMark, selected, onClick, disabled }: {
+// rowMark: kept for callers; card v3 always shows its row seals
+export function CardView({ card, strength, photo, w = 104, sub, selected, onClick, disabled }: {
   card: Card; strength?: number; photo?: string | null; w?: number; sub?: string; rowMark?: boolean;
   selected?: boolean; onClick?: () => void; disabled?: boolean;
 }) {
@@ -42,23 +44,22 @@ export function CardView({ card, strength, photo, w = 104, sub, rowMark, selecte
   const group = special ? sub ?? (INCIDENT_ROW[special.special] ? `Incident · ${INCIDENT_ROW[special.special]}` : special.special === "soundCheck" ? "Incident" : "Special") : sub ?? unit?.group;
   const body = (
     <>
-      {hero && <span aria-hidden="true" className="herotag">HERO</span>}
-      <span aria-hidden="true" className="art">{face && <IdolPhoto idolId={face} size={256} className="" />}{special && specialIcon(special.special)}</span>
-      {rowMark && unit && !standIn && <span aria-hidden="true" className="ric">{rowIcon(unit.rows[0]!)}</span>}
+      <span aria-hidden="true" className="art">{face && <IdolPhoto idolId={face} size={w >= 180 ? 512 : 256} className="" />}{special && specialIcon(special.special)}<span className="foot" /></span>
+      {unit && !standIn && <span aria-hidden="true" className="seals">{unit.rows.map((r) => <i key={r}>{rowIcon(r)}</i>)}</span>}
+      {group && <span aria-hidden="true" className="grp">{group}</span>}
       <span className="plate">
-        {group && w >= 80 && <span aria-hidden="true" className="grp">{group}</span>}
+        {unit && !standIn && unit.abilities.length > 0 && <span aria-hidden="true" className="stamps">{unit.abilities.map((a) => <span key={a} className="stamp"><b>{abilityIcon(a)}</b><em>{ABILITY_SHORT[a]}</em></span>)}</span>}
         <span className="nm">{name}</span>
-        {unit && !hero && unit.abilities[0] && w >= 80 && <span aria-hidden="true" className="abl">{ABILITY_LABEL[unit.abilities[0]]}</span>}
-        {unit && unit.rows.length > 1 && w >= 80 && <span aria-hidden="true" className="abl">{`${ROW_NAMES.vocal} / ${ROW_NAMES.dance}`}</span>}
       </span>
       {now !== null && !special && (
-        <><span className="sr-only">, strength</span>{" "}<span className={`pw ${change > 0 ? "up" : change < 0 ? "down" : ""}`}>{now}</span></>
+        <><span className="sr-only">, strength</span>{" "}<span className={`pw ${change > 0 ? "up" : change < 0 ? "down" : ""}`}>{now}{hero && <small aria-hidden="true">HERO</small>}</span></>
       )}
       {hero && <span className="sr-only">, hero</span>}
       {disabled && <span className="sr-only">, can't be played yet</span>}
     </>
   );
-  const cls = `sd-card ${kind} ${selected ? "picked" : ""}`;
+  const ink = unit ? `f-${standIn ? "standin" : unit.faction}` : "";
+  const cls = `sd-card ${kind} ${ink} ${selected ? "picked" : ""}`;
   if (!onClick) return <span role="img" aria-label={label} title={cardHelp(card)} className={cls} style={style}>{body}</span>;
   return <button type="button" aria-pressed={!!selected} title={cardHelp(card)} data-unplayable={disabled || undefined} onClick={onClick} className={cls} style={style}>{body}</button>;
 }

@@ -1,0 +1,98 @@
+/* Card v3 (part D, mockup design/mockups/sabung-deck/CardsD.html + cardsD.css): a torn poster, no frame, no outline.
+   Tier colour on the strength tab, faction ink on seals / stamps / group / foot strip. The card is its own size container:
+   L ≥ 180 px every word · M 96–179 name + icons · S 56–95 no words · XS < 56 strength + ink. */
+@layer components {
+.sd-card { --w: 104px; --tier: #87a4b5; --ink: #87a4b5; container-type: inline-size; position: relative; flex: none; display: block;
+  width: var(--w); aspect-ratio: 5 / 7; border: 0; padding: 0; background: none; color: #fff; text-align: left; font-family: var(--display);
+  filter: drop-shadow(0 calc(var(--w) * .08) calc(var(--w) * .07) rgb(0 0 0 / .7)); }
+.sd-card.f-hybe { --ink: #ffd83d; } .sd-card.f-sm { --ink: #ff5fa2; } .sd-card.f-jyp { --ink: #3d8bff; }
+.sd-card.f-yg { --ink: #e4e9ee; } .sd-card.f-idols { --ink: #b07cff; } .sd-card.f-neutral { --ink: #87a4b5; } .sd-card.f-standin { --ink: #a99bf0; }
+.sd-card.t-sp { --tier: #f0c75e; } .sd-card.t-s { --tier: #ff8a7a; } .sd-card.t-a { --tier: #ff4d63; } .sd-card.t-b { --tier: #b9d3e2; } .sd-card.t-c { --tier: #87a4b5; }
+
+/* photo: full bleed, one corner cut; a light band at the foot so the name reads and the face stays clear */
+.sd-card .art { position: absolute; inset: 0; overflow: hidden; background: #0b0306; clip-path: polygon(0 0, 80% 0, 100% 8%, 100% 100%, 10% 100%, 0 93%); }
+.sd-card .art > :not(.foot):not(.glyph) { width: 100%; height: 100%; }
+.sd-card .art > div:not(:has(img)) { background: #0b0306 !important; color: var(--muted); }
+.sd-card .art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; border-radius: 0; filter: contrast(1.08); }
+.sd-card .art::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgb(1 0 3 / .2), transparent 14%, transparent 64%, color-mix(in oklab, var(--ink) 18%, rgb(1 0 3 / .35)) 80%, rgb(1 0 3 / .8) 100%); }
+/* scratches + halftone at the foot (L and M only) */
+.sd-card .art::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .6;
+  background: radial-gradient(circle, rgb(1 0 3 / .9) 0 30%, transparent 34%) 0 0 / calc(var(--w) * .028) calc(var(--w) * .028),
+    repeating-linear-gradient(103deg, transparent 0 calc(var(--w) * .21), rgb(255 255 255 / .07) calc(var(--w) * .21) calc(var(--w) * .214), transparent calc(var(--w) * .214) calc(var(--w) * .47));
+  -webkit-mask: linear-gradient(180deg, transparent 72%, #000 96%); mask: linear-gradient(180deg, transparent 72%, #000 96%); }
+.sd-card .foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 4.2%; background: var(--ink);
+  clip-path: polygon(0 40%, 9% 10%, 22% 55%, 37% 0, 51% 45%, 66% 15%, 80% 60%, 92% 20%, 100% 50%, 100% 100%, 0 100%); }
+
+/* strength: a torn ink tab in the tier colour */
+.sd-card .pw { position: absolute; z-index: 3; left: 0; top: 0; width: 31%; padding: 7% 0 11%; background: var(--tier); color: #010003;
+  font: calc(var(--w) * .2)/1 var(--sd-score); text-align: center; letter-spacing: -.02em;
+  clip-path: polygon(0 0, 100% 0, 100% 80%, 84% 90%, 66% 81%, 47% 96%, 28% 84%, 12% 93%, 0 86%); }
+.sd-card .pw small { display: block; margin-top: 4%; font: 800 calc(var(--w) * .045)/1 var(--display); letter-spacing: .2em; }
+.sd-card .pw.up { background: #f0c75e; } .sd-card .pw.down { background: #010003; color: #ff4d63; }
+.sd-card.hero .pw { background: conic-gradient(from 200deg, #f0c75e, #ff8a7a, #d98bd9, #8fa3f5, #5fc4b8, #f0c75e, #ffe9a8, #f0c75e); }
+
+/* row seals: one per row, filled with the faction ink, under the cut corner */
+.sd-card .seals { position: absolute; z-index: 3; right: 5%; top: 10%; width: 16%; display: flex; flex-direction: column; gap: calc(var(--w) * .02); }
+.sd-card .seals i { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; background: var(--ink); color: #010003;
+  box-shadow: 0 0 calc(var(--w) * .06) color-mix(in oklab, var(--ink) 60%, transparent); }
+.sd-card .seals svg, .sd-card .stamp svg { width: 60%; height: 60%; stroke-width: 2.4; }
+/* group: vertical along the right edge */
+.sd-card .grp { position: absolute; z-index: 3; right: 7%; top: 36%; max-height: 40%; overflow: hidden; writing-mode: vertical-rl;
+  font: 800 calc(var(--w) * .05)/1 var(--display); font-stretch: 120%; letter-spacing: .3em; text-transform: uppercase; color: var(--ink); text-shadow: 0 1px 6px rgb(0 0 0 / .8); white-space: nowrap; }
+/* name + skill stamps, bottom left */
+.sd-card .plate { position: absolute; z-index: 3; left: 9%; right: 22%; bottom: 8%; display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--w) * .025); }
+.sd-card .nm { display: block; max-width: 100%; font: 900 calc(var(--w) * .105)/.9 var(--display); font-stretch: 125%; letter-spacing: -.02em;
+  text-transform: uppercase; color: #fff; text-shadow: 0 2px 10px rgb(0 0 0 / .85); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sd-card .stamps { display: flex; flex-wrap: wrap; gap: calc(var(--w) * .035); }
+.sd-card .stamp { display: inline-flex; align-items: center; gap: calc(var(--w) * .022); }
+.sd-card .stamp b { display: grid; place-items: center; width: calc(var(--w) * .13); aspect-ratio: 1; border-radius: 50%; background: var(--ink); color: #010003; }
+.sd-card .stamp em { font: 800 calc(var(--w) * .05)/1 var(--display); font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 6px rgb(0 0 0 / .8); }
+
+/* specials + incidents: photo washed in the effect colour, its glyph stamped big */
+.sd-card.special { --tier: var(--fx, #ff4d63); --ink: var(--fx, #ff4d63); }
+.sd-card.special .art img { filter: grayscale(1) contrast(1.3) brightness(.8); }
+.sd-card.special .art::before { background: var(--fx, #ff4d63); mix-blend-mode: multiply; opacity: .85; }
+.sd-card.special .art { background: color-mix(in oklab, var(--fx, #ff4d63) 35%, #0b0306); }
+.sd-card.special .glyph { position: absolute; z-index: 2; left: 50%; top: 40%; width: 56%; height: auto; aspect-ratio: 1; margin: 0; transform: translate(-50%, -50%) rotate(-8deg);
+  color: rgb(255 255 255 / .92); filter: drop-shadow(0 0 calc(var(--w) * .05) var(--fx, #ff4d63)); }
+.sd-card.special .nm { font-size: calc(var(--w) * .1); }
+.sd-card.special .grp { right: auto; left: 7%; top: 6%; writing-mode: horizontal-tb; max-height: none; font-size: calc(var(--w) * .05); letter-spacing: .18em; }
+.sd-card.incident .art::after { opacity: .9; background: repeating-linear-gradient(0deg, rgb(0 0 0 / .25) 0 1px, transparent 1px 3px); -webkit-mask: none; mask: none; }
+
+/* Stand-in on the board and the leader cards elsewhere (Before the match, corner panel) */
+.sd-card.standin .art { background: linear-gradient(160deg, #a99bf0, #340a13); }
+.sd-card.leader .art img { filter: grayscale(1) contrast(1.3) brightness(.85); }
+.sd-card.leader .art::before { background: linear-gradient(170deg, #ff4d63, #7d0018 55%, #010003); mix-blend-mode: multiply; opacity: .55; }
+.sd-card .herotag { position: absolute; z-index: 4; left: 50%; top: calc(var(--w) * -.04); transform: translateX(-50%) skewX(-12deg); padding: 1px 7px; background: #f0c75e; color: #010003; font: 900 max(7px, calc(var(--w) * .07))/1.3 var(--display); letter-spacing: .2em; }
+
+button.sd-card { cursor: pointer; transition: transform .18s; }
+button.sd-card:disabled, button.sd-card[data-unplayable] { filter: saturate(.7) brightness(.85); } /* unplayable still opens its info */
+.sd-card.picked { transform: translateY(-6px); filter: drop-shadow(0 0 3px #ff4d63) drop-shadow(0 0 18px rgb(255 77 99 / .7)); }
+
+/* M: name + icons, no group, no words on the stamps */
+@container (max-width: 179px) {
+  .sd-card .grp, .sd-card .stamp em, .sd-card .pw small { display: none; }
+  .sd-card .pw { width: 36%; font-size: calc(var(--w) * .24); }
+  .sd-card .seals { width: 21%; }
+  .sd-card .stamp b { width: calc(var(--w) * .2); }
+  .sd-card .plate { right: 7%; bottom: 7%; }
+  .sd-card .nm { font-size: calc(var(--w) * .12); }
+  .sd-card .art::after { display: none; }
+  .sd-card .art::before { background: linear-gradient(180deg, transparent 62%, rgb(1 0 3 / .75) 100%); }
+}
+/* S: no words at all — strength, seals, skill dots */
+@container (max-width: 95px) {
+  .sd-card .nm { display: none; }
+  .sd-card .pw { width: 44%; font-size: calc(var(--w) * .3); }
+  .sd-card .seals { width: 30%; right: 4%; top: 7%; }
+  .sd-card .stamp b { width: calc(var(--w) * .28); }
+  .sd-card .plate { left: 7%; bottom: 9%; }
+}
+/* XS: strength and ink only */
+@container (max-width: 55px) {
+  .sd-card .seals, .sd-card .plate { display: none; }
+  .sd-card .pw { width: 56%; font-size: calc(var(--w) * .34); }
+  .sd-card .foot { height: 8%; }
+}
+}

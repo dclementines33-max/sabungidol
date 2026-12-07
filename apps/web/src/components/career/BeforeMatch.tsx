@@ -24,6 +24,7 @@ import { Choice } from "../Choice";
 import { silhouette } from "../gwent/deckIcons";
 import { GwentDialog } from "../gwent/GwentDialog";
 import "../gwent/sabungDeck.css";
+import "../gwent/cardV3.css";
 import "./careerPreMatch.css";
 
 const SIDES = FACTIONS.map((id) => ({ id, label: FACTION_NAMES[id] }));

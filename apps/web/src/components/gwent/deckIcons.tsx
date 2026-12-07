@@ -1,5 +1,5 @@
 // The Sabung Deck mockups' line icons (rows, specials, Fanchant slot, leader) and each special's effect colour.
-import type { Row, SpecialKind } from "@sabung/gwent";
+import type { Ability, Row, SpecialKind } from "@sabung/gwent";
 import type { ReactNode } from "react";
 
 const svg = (children: ReactNode, className = "sd-ic") => (
@@ -12,6 +12,18 @@ const ROW_PATHS: Record<Row, ReactNode> = {
   rap: <path d="M5 18V10M9 18V6M13 18V12M17 18V4M21 18v-5" />,
 };
 export const rowIcon = (row: Row) => svg(ROW_PATHS[row]);
+
+// part D: one icon per skill (card stamps, deck filters) and the hero star
+const ABILITY_PATHS: Record<Ability | "hero", ReactNode> = {
+  leaderAura: <><circle cx="12" cy="12" r="3.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" /></>,
+  fullUnit: <><circle cx="6" cy="9" r="2.5" /><circle cx="12" cy="7" r="2.5" /><circle cx="18" cy="9" r="2.5" /><path d="M2 19c1-3 2.5-5 4-5s3 2 4 2 2.5-4 4-4 3 2 4 2 3 2 4 5" /></>,
+  chemistry: <><circle cx="9" cy="12" r="5.5" /><circle cx="15" cy="12" r="5.5" /></>,
+  collab: <path d="M3 12h13M12 7l5 5-5 5M21 4v16" />,
+  comeback: <><path d="M4 4v6h6" /><path d="M5 10a8 8 0 1 1 2 6" /></>,
+  savage: <path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4 3 7 7 7z" />,
+  hero: <path d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L2 9h7z" />,
+};
+export const abilityIcon = (a: Ability | "hero") => svg(ABILITY_PATHS[a]);
 
 const SPECIAL_PATHS: Record<SpecialKind, ReactNode> = {
   fanchant: <><path d="M12 21v-9" /><circle cx="12" cy="7" r="4" /><path d="M12 1v1M17 3l-1 1M7 3l1 1" /></>,

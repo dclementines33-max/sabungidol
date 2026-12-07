@@ -16,3 +16,24 @@ it("stand-in on the board has no HERO tag", () => {
   expect(card.getAttribute("aria-label")).not.toMatch(/hero/i);
   expect(card.className).not.toMatch(/\bhero\b/);
 });
+
+// part D card v3: faction ink class, one row seal per row, skill stamps with their short word
+const wrap = (u: UnitCard) => render(<IdolSourceProvider source={{ idol: (id) => ({ id, name: id, rating: 80 }) as never, photo: () => undefined }}><CardView card={u} /></IdolSourceProvider>);
+const idol = (o: Partial<UnitCard>): UnitCard => ({ kind: "unit", id: "k", idolId: "k", name: "Karina", group: "aespa", faction: "sm", strength: 9, rows: ["dance"], hero: false, abilities: [], ...o });
+
+it("card v3 carries its faction ink", () => {
+  wrap(idol({}));
+  expect(screen.getByRole("img").className).toMatch(/\bf-sm\b/);
+});
+
+it("one row seal per row: an All-rounder shows two", () => {
+  const { container } = wrap(idol({ rows: ["vocal", "dance"] }));
+  expect(container.querySelectorAll(".seals > i")).toHaveLength(2);
+});
+
+it("each skill is a stamp with its short word; the label stays name + strength", () => {
+  wrap(idol({ abilities: ["chemistry", "leaderAura"] }));
+  const card = screen.getByRole("img");
+  expect([...card.querySelectorAll(".stamp")].map((s) => s.textContent)).toEqual(["Chemistry", "Aura"]);
+  expect(card.getAttribute("aria-label")).toBe("Karina, strength 9");
+});
