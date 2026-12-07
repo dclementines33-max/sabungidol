@@ -9,6 +9,22 @@ file only when the task touches it. Keep this file current: update it at the end
 - The user writes Indonesian; answer in Indonesian. Plan a phase, wait for approval, then build step by
   step; the user said "run several steps in a row, efficiently" â€” stop only for real decisions.
 
+## ▶ HANDOVER (2026-12-07, Career Gwent part C) — DEPLOYED (version 0dd6206a), NOT merged: waiting for the user's "oke"
+Worktree `.claude/worktrees/career-c-fa65df` (branch `claude/career-c-fa65df` from main 78855d2, last d11652b). Spec
+`docs/superpowers/specs/2026-12-07-career-gwent-part-c-design.md`, plan `docs/superpowers/plans/2026-12-07-career-gwent-part-c.md`.
+Part C = 6 AI tiers by the opponent idol's tier (`AI_LEVELS`/`AI_NAMES` in gwent `types.ts`; `levelForRating` via `tierOf`):
+Jelata (F,D) · Standard (C) · Fine shyt (B) · Biniable (A) · Majestic asf (S) · Dewi Pertiwi (S+); same in Practice (default Standard).
+Fair AI: never reads the rival's hand/deck (`ai/estimate.ts` from seen units + hand size; `ai/fair.test.ts` property). Every tier
+has every skill (`ai/skills.ts`: steal a rival Collab with Stand-in, early Collab, hold Savage/Dispatch for ≥8, memory of the
+rival's Dispatch, faction need: HYBE first win wanted/denied, Idols decider); lower tiers err more (`ai/profile.ts`: blunder,
+slip, timing, forget, mulligan, cardWorth). Decks: `STRONG` share per tier in `deck/aiDeck.ts` (Dewi = old expert deck,
+Jelata = old easy; `SEED_KEY` keeps old rng keys). Gates (packages/gwent): ladder `BALANCE=1 npx vitest run src/balance -t "part C"`
+(1000 series; each tier ≥60% vs the one below; seeds partC + seed2 pass — the user's only difficulty test) and part B gate
+`-t "part B"` now 1600 series (800 too noisy) — passes at Dewi after the user-approved table retune: YG 0-delta → +1 and
+plain YG → +2, HYBE 0-delta Chemistry → −1. Easy to break: profile chances must fall tier by tier and stay < 1 for forget and
+mulligan (tests); `apply()` look-ahead only on the AI's own actions. Deferred minors: Idols need rule aims at a game whose
+revive already fired; skillBonus re-applies each candidate; Bo7 not in AI property tests; SEED_KEY comment; LEVELS alias.
+
 ## ▶ HANDOVER (2026-12-07, Career Gwent part B) — MERGED to main (8c6c7e8), PUSHED, DEPLOYED (version cc7f7a8c)
 Last fix: DeckBuilder drops saved cards that are gone or moved faction on load (old decks held tripleS in JYP/The Idols →
 "X belongs to YG"). NEXT: part C (AI; ai.test expert-vs-easy back to ≥70%).
