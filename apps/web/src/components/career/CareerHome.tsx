@@ -2,7 +2,7 @@
 // boxed frames): `/` in the Career world — her next match as the centre piece (Play opens Before the match, Simulate uses
 // the normal engine), her card and form, her season as a sentence, what is coming up, her league table and top story.
 import { topNews } from "@sabung/engine";
-import { HAND_SIZE, levelForRating } from "@sabung/gwent";
+import { AI_NAMES, HAND_SIZE, levelForRating } from "@sabung/gwent";
 import { classifyMatch, readSeasonConfig, seasonBestOf } from "@sabung/shared";
 import { IdolCard, IdolPhoto, useIdolSource } from "@sabung/ui";
 import { useQuery } from "@tanstack/react-query";
@@ -20,7 +20,6 @@ import { PlayMatchDialog } from "../play/PlayMatchDialog";
 import "../gwent/sabungDeck.css";
 import "./careerHub.css";
 
-const AI = { easy: "Easy", normal: "Normal", hard: "Hard", expert: "Expert" };
 const nth = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
 const count = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
 // A huge word that always fits its column: the font shrinks with the longest word (careerHub.css .ch-word).
@@ -53,7 +52,7 @@ export function CareerHome() {
   const mine = pending.filter((m) => m.idolA === me.id || m.idolB === me.id).slice(0, 5);
   const rivalId = (m: (typeof mine)[number]) => (m.idolA === me.id ? m.idolB : m.idolA);
   const rival = (m: (typeof mine)[number]) => source.idol(rivalId(m));
-  const ai = (m: (typeof mine)[number]) => AI[levelForRating(rival(m)?.rating ?? 0)];
+  const ai = (m: (typeof mine)[number]) => AI_NAMES[levelForRating(rival(m)?.rating ?? 0)];
   const bo = (m: (typeof mine)[number]) => seasonBestOf(config, m.comp, m.stage, m.round);
   const next = mine[0];
   const idol = source.idol(me.id);
@@ -89,7 +88,7 @@ export function CareerHome() {
             <div className="ch-you">
               <span className="ch-ticks ml-auto" aria-hidden="true" />
               <div className="ch-word" style={fit("You", 120)}><span>You</span></div>
-              <p className="ch-sub">{rival(next)?.groupName ?? "Solo"} · rating {rival(next)?.rating ?? "?"}. The AI plays her at <b>{ai(next)}</b>: a stronger deck and sharper passing as the rating climbs. Best of {bo(next)}, {HAND_SIZE[bo(next)]} cards to start, in the Gelanggang.</p>
+              <p className="ch-sub">{rival(next)?.groupName ?? "Solo"} · rating {rival(next)?.rating ?? "?"}. The AI plays her at <b>{ai(next)}</b>: fewer mistakes and a stronger deck as her tier climbs. Best of {bo(next)}, {HAND_SIZE[bo(next)]} cards to start, in the Gelanggang.</p>
             </div>
           )}
         </div>

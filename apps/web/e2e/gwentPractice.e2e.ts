@@ -13,7 +13,8 @@ test("Practice match: a whole Bo3 against the AI through the board", async ({ pa
   await page.goto("/studio/deck");
   await expect(page.getByRole("button", { name: "Start practice" })).toBeVisible({ timeout: 60_000 });
   expect(await axe(page)).toEqual([]);
-  await page.getByRole("group", { name: "AI level" }).getByRole("button", { name: "easy" }).click();
+  for (const tier of ["Jelata", "Standard", "Fine shyt", "Biniable", "Majestic asf", "Dewi Pertiwi"]) await expect(page.getByRole("group", { name: "AI level" }).getByRole("button", { name: tier })).toBeVisible();
+  await page.getByRole("group", { name: "AI level" }).getByRole("button", { name: "Jelata" }).click();
   await page.getByRole("button", { name: "Start practice" }).click();
   await expect(page.getByRole("button", { name: "Keep all" })).toBeVisible({ timeout: 60_000 });
   await page.screenshot({ path: "test-results/gwent-redraw.png" });

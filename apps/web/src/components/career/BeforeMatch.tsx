@@ -3,7 +3,7 @@
 // faction, the series rules, Play (Sabung Deck) or Simulate (the normal engine). Every action of a game in progress is saved
 // (Resume after a reload); the finished series is saved as the match result.
 import * as Dialog from "@radix-ui/react-dialog";
-import { type AiLevel, FACTION_NAMES, FACTIONS, type Faction, factionOf, type GameState, HAND_SIZE } from "@sabung/gwent";
+import { AI_LEVELS, AI_NAMES, FACTION_NAMES, FACTIONS, type Faction, factionOf, type GameState, HAND_SIZE } from "@sabung/gwent";
 import { seriesTarget } from "@sabung/engine";
 import { IdolPhoto } from "@sabung/ui";
 import { Link } from "@tanstack/react-router";
@@ -27,7 +27,6 @@ import "../gwent/sabungDeck.css";
 import "./careerPreMatch.css";
 
 const SIDES = FACTIONS.map((id) => ({ id, label: FACTION_NAMES[id] }));
-const LEVELS: AiLevel[] = ["easy", "normal", "hard", "expert"];
 type Match = { id: string; comp: string; round: string; idolA: string; idolB: string; bestOf: 3 | 4 | 5 | 7 };
 
 // A name that always fits its side of the poster: the font shrinks with the longest word (careerPreMatch.css .pm-name).
@@ -67,7 +66,7 @@ export function BeforeMatch({ match, onClose }: { match: Match; onClose: () => v
   const deck = series?.start.sides.A;
   const ai = series?.start.sides.B;
   const units = deck ? [...deck.hand, ...deck.deck].filter((c) => c.kind === "unit") : [];
-  const lvl = series ? LEVELS.indexOf(series.level) : -1;
+  const lvl = series ? AI_LEVELS.indexOf(series.level) : -1;
 
   return (
     <Dialog.Root open onOpenChange={(o) => !o && onClose()}>
@@ -92,7 +91,7 @@ export function BeforeMatch({ match, onClose }: { match: Match; onClose: () => v
                 <div aria-hidden="true"><dd className="a"><span className="pm-bar" style={{ width: `${(mine?.rating ?? 0) * 2}px`, maxWidth: "100%", background: "linear-gradient(270deg, var(--hot), transparent)" }} /></dd><dt>Tier</dt><dd className="b"><span className="pm-bar" style={{ width: `${(rival?.rating ?? 0) * 2}px`, maxWidth: "100%", background: "linear-gradient(90deg, var(--cool), transparent)" }} /></dd></div>
                 <div><dd className="a">{FACTION_NAMES[faction]}</dd><dt>Faction</dt><dd className="b">{FACTION_NAMES[series.aiFaction]}</dd></div>
                 <div><dd className="a">{deck.leader.name}</dd><dt>Leader</dt><dd className="b">{ai.leader.name}</dd></div>
-                <div><dd className="a">You</dd><dt>Player</dt><dd className="b"><span className="pm-meter" aria-hidden="true">{LEVELS.map((l, i) => <i key={l} className={i <= lvl ? "on" : ""} style={{ height: 10 + i * 6 }} />)}</span>AI {series.level}</dd></div>
+                <div><dd className="a">You</dd><dt>Player</dt><dd className="b"><span className="pm-meter" aria-hidden="true">{AI_LEVELS.map((l, i) => <i key={l} className={i <= lvl ? "on" : ""} style={{ height: 10 + i * 6 }} />)}</span>AI {AI_NAMES[series.level]}</dd></div>
               </dl>
               <div className="pm-floor">
                 <section aria-label="Your deck">
@@ -114,7 +113,7 @@ export function BeforeMatch({ match, onClose }: { match: Match; onClose: () => v
                   </div>
                 </div>
                 <p className="pm-rules"><b>{HAND_SIZE[match.bestOf]} cards</b> to start, <b>1 new card</b> each game.<br />First to <b>{seriesTarget(match.bestOf)}</b> wins the series{match.bestOf === 4 ? "; 2–2 is a draw" : ""}.<br />A tied game goes to SM, else 50:50.
-                  <small>The AI is set by {series.aiName}'s rating{rival ? ` (${rival.rating})` : ""}: a higher rating means a stronger deck and sharper passing. {FACTION_NAMES[series.aiFaction]}: {FACTION_TEXT[series.aiFaction].toLowerCase()}.</small></p>
+                  <small>The AI is set by {series.aiName}'s rating tier{rival ? ` (${rival.rating})` : ""}: a higher tier means fewer mistakes and a stronger deck. {FACTION_NAMES[series.aiFaction]}: {FACTION_TEXT[series.aiFaction].toLowerCase()}.</small></p>
               </div>
             </div>
           )}

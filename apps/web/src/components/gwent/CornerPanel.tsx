@@ -2,7 +2,7 @@
 // or faction, the leader line (card, skill, ready / used / always on; a tap opens its info) and hand / deck / discard (your
 // deck and both discards open the viewer); the series between them; Pass and your Leader.
 import { seriesTarget } from "@sabung/engine";
-import { type Action, type AiLevel, FACTION_NAMES, type GameState, type Side } from "@sabung/gwent";
+import { type Action, AI_NAMES, type AiLevel, FACTION_NAMES, type GameState, type Side } from "@sabung/gwent";
 import { IdolPhoto } from "@sabung/ui";
 import type { CSSProperties } from "react";
 import { leaderFacts } from "../../gwent/cardFacts";
@@ -40,7 +40,7 @@ function Corner({ state, side, name, face, mine, level, thinking, onInfo, onPile
         <div className="flex min-w-0 flex-col gap-1">
           <span className="sd-kick" style={{ color: tone }}>{mine ? "Red corner · You" : `Blue corner${level ? " · AI" : ""}`}</span>
           <span className={`sd-name ${thinking ? "gw-think" : ""}`}>{name}</span>
-          {level ? <span className="sd-chip cool self-start"><span>AI level · {level}</span></span> : <span className="sd-chip hot self-start"><span>{FACTION_NAMES[sd.faction]}</span></span>}
+          {level ? <span className="sd-chip cool self-start"><span>AI level · {AI_NAMES[level]}</span></span> : <span className="sd-chip hot self-start"><span>{FACTION_NAMES[sd.faction]}</span></span>}
         </div>
       </div>
       <LeaderLine state={state} side={side} onInfo={onInfo} />

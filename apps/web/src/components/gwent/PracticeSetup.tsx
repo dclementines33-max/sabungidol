@@ -1,6 +1,6 @@
 // Practice match (spec §7.1, user 2026-12-01): test Sabung Deck without a season or a set match — pick both factions and
 // leaders, the AI level and the series length; decks are built from this world's idols. Nothing is saved.
-import { type AiLevel, type BestOf, buildAiDeck, buildCardPool, createSeries, FACTION_NAMES, FACTIONS, type Faction, type GameState } from "@sabung/gwent";
+import { AI_LEVELS, AI_NAMES, type AiLevel, type BestOf, buildAiDeck, buildCardPool, createSeries, FACTION_NAMES, FACTIONS, type Faction, type GameState } from "@sabung/gwent";
 import { Button } from "@sabung/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -11,7 +11,7 @@ import { useCurrentSeason, useLeagueRosters } from "../../data/seasonQuery";
 import { Choice } from "../Choice";
 import { GwentDialog } from "./GwentDialog";
 
-const LEVELS = (["jelata", "standard", "biniable", "dewi"] as const).map((id) => ({ id, label: id }));
+const LEVELS = AI_LEVELS.map((id) => ({ id, label: AI_NAMES[id] }));
 const BEST_OF = ([3, 4, 5, 7] as const).map((id) => ({ id, label: `Bo${id}` }));
 const SIDES = FACTIONS.map((id) => ({ id, label: FACTION_NAMES[id] }));
 const SELECT = "rounded-control border border-border-subtle bg-bg-base px-2 py-1.5";
