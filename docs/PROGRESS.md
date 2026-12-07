@@ -9,6 +9,9 @@ file only when the task touches it. Keep this file current: update it at the end
 - The user writes Indonesian; answer in Indonesian. Plan a phase, wait for approval, then build step by
   step; the user said "run several steps in a row, efficiently" â€” stop only for real decisions.
 
+## ▶ PART D (2026-12-07) — MOCKUPS waiting for the user's OK
+Part D = cards v2 + deck builder (docx "Update besar Career mode"). Mockups in this worktree, untracked like the old ones: `design/mockups/sabung-deck/CardsD.html` (card v3 = Cards2 torn poster + faction ink HYBE #ffd83d · SM #ff5fa2 · JYP #3d8bff · YG #e4e9ee · The Idols #b07cff, row seals, skill stamps icon+word, sizes L/M/S/XS) and `DeckD.html` (1680×1016: faction as headline, collection washed out with icon filters, info flyout with Put on tour, leader + numbers spine, On tour by row, Save all decks once). Real pool data + photos copied from apps/deck/dist/photos (`deckD.data.js`). launch.json "mockups" :5192. Out of D (Claude's call): hero power above 10 (rules + gates), gacha versions (part H), new terms/names (part E).
+
 ## ▶ HANDOVER (2026-12-07, Career Gwent part C) — MERGED to main (49829e9), PUSHED, DEPLOYED (version 0dd6206a). NEXT: part D (card redesign + skill icons)
 Worktree `.claude/worktrees/career-c-fa65df` (branch `claude/career-c-fa65df` from main 78855d2, last d11652b). Spec
 `docs/superpowers/specs/2026-12-07-career-gwent-part-c-design.md`, plan `docs/superpowers/plans/2026-12-07-career-gwent-part-c.md`.
