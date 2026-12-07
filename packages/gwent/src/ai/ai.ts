@@ -5,20 +5,12 @@ import type { Action, AiLevel, Card, GameState, Side } from "../types";
 import { INCIDENT_ROW } from "../effects/specials";
 import { apply } from "../game/apply";
 import { legalActions } from "../game/legal";
-import { scoreOf } from "../game/score";
 import { other } from "../game/state";
 import { estimateRival } from "./estimate";
 import { PROFILES } from "./profile";
+import { factionNeed, lead, playedThisRound, skillBonus } from "./skills";
 
-
-const lead = (s: GameState, side: Side) => { const sc = scoreOf(s); return sc[side].total - sc[other(side)].total; };
 const cardEdge = (s: GameState, side: Side) => s.sides[side].hand.length - s.sides[other(side)].hand.length;
-// Cards this side has played since the round started.
-function playedThisRound(s: GameState, side: Side): number {
-  let n = 0;
-  for (let i = s.log.length - 1; i >= 0 && s.log[i].kind !== "gameWon"; i--) if (s.log[i].kind === "play" && s.log[i].side === side) n++;
-  return n;
-}
 
 export function aiAction(s: GameState, side: Side, level: AiLevel): Action {
   const rng = matchRng(s.seed, `ai|${side}|${s.log.length}`);
@@ -36,6 +28,7 @@ export function aiAction(s: GameState, side: Side, level: AiLevel): Action {
   if (acts.length === 1) return acts[0];
   if (rng.next() < P.blunder) return acts[Math.floor(rng.next() * acts.length)];
   const onTime = rng.next() >= P.timing; // a timing slip skips the pass/concede rules below
+  const remembers = rng.next() >= P.forget; // a forget slip skips the skill bonuses
 
   const rival = s.sides[other(side)];
   const now = lead(s, side);
@@ -48,9 +41,9 @@ export function aiAction(s: GameState, side: Side, level: AiLevel): Action {
     const next = apply(st, x);
     return { a: x, swing: lead(next, who) - lead(st, who), cards: cardEdge(next, who) - cardEdge(st, who) };
   });
-  const plays = swingsOf(s, side, acts);
+  const plays = swingsOf(s, side, acts).map((p) => ({ ...p, bonus: remembers ? skillBonus(s, side, p) : 0 }));
   const bestSwing = Math.max(...plays.map((p) => p.swing));
-  const cheapestWin = plays.filter((p) => ahead(now + p.swing)).sort((x, y) => y.cards - x.cards || x.swing - y.swing)[0];
+  const cheapestWin = plays.filter((p) => ahead(now + p.swing)).sort((x, y) => +(x.bonus < 0) - +(y.bonus < 0) || y.cards - x.cards || x.swing - y.swing)[0];
 
   if (!onTime) {
     // no pass rules this turn
@@ -62,15 +55,15 @@ export function aiAction(s: GameState, side: Side, level: AiLevel): Action {
   else {
     const threat = estimateRival(s, side); // public information only (part C)
     if (ahead(now) && now > (mustWin ? threat.all : threat.best)) return pass; // they need 2+ cards (or cannot) to take this game
-    if (!ahead(now) && !mustWin && -now > bestSwing - 4 && playedThisRound(s, side) > 0) return pass; // concede, keep cards
-    if (!ahead(now) && cheapestWin) return cheapestWin.a;
+    if (!ahead(now) && !mustWin && -now > bestSwing - 4 + 3 * factionNeed(s, side) && playedThisRound(s, side) > 0) return pass; // concede, keep cards
+    if (!ahead(now) && cheapestWin && !plays.some((p) => p.bonus > 0)) return cheapestWin.a; // a skill play (steal, early Collab) comes first
   }
-  const useful = plays.filter((p) => p.swing > 0 || p.cards > 0);
+  const useful = plays.filter((p) => p.swing > 0 || p.cards > 0 || p.bonus > 0);
   if (!useful.length) return pass;
 
   // Play just enough (capped swing), weakest first, and value card advantage; a slip takes the 2nd or 3rd best.
   const need = Math.max(1, -now + 1);
-  const value = (p: (typeof plays)[number]) => Math.min(p.swing, need + 5) + P.cardWorth * p.cards - 0.05 * p.swing - (p.a.type === "leader" ? 4 : 0);
+  const value = (p: (typeof plays)[number]) => Math.min(p.swing, need + 5) + P.cardWorth * p.cards - 0.05 * p.swing - (p.a.type === "leader" ? 4 : 0) + p.bonus;
   const ranked = useful.map((p) => ({ p, v: value(p) })).sort((x, y) => y.v - x.v);
   const slip = ranked.length > 1 && rng.next() < P.slip ? 1 + Math.floor(rng.next() * Math.min(2, ranked.length - 1)) : 0;
   return ranked[slip].p.a;
