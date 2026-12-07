@@ -1,7 +1,7 @@
 // Idols → the card pool: one unit card per idol (heroes from config), the 18 leaders and the special cards.
 import type { CardFaction, IdolIn, LeaderCard, SpecialCard, SpecialKind, UnitCard } from "../types";
 import { HERO_ABILITIES, HEROES, keyOf, LEADERS, NOT_CARDS } from "../data/sabungConfig";
-import { assignAbilities } from "./abilities";
+import { entryOf, rowsOfCode } from "./table";
 import { rowsOf } from "./rows";
 import { strengthOf } from "./strength";
 
@@ -22,12 +22,13 @@ export function buildCardPool(idols: IdolIn[]): CardPool {
     const k = keyOf(i.name, i.group);
     const hero = heroes.has(k);
     const fixed = heroAbility.get(k);
+    const e = entryOf(i.name, i.group);
     return {
-      kind: "unit", id: i.id, idolId: i.id, name: i.name, group: i.group, faction: factionOfLeague(i.league),
-      strength: fixed?.strength ?? strengthOf(i.rating, hero), rows: fixed?.rows ?? rowsOf(i.role), hero, abilities: fixed?.abilities ?? [],
+      kind: "unit", id: i.id, idolId: i.id, name: i.name, group: i.group, faction: e?.[0] ?? factionOfLeague(i.league),
+      strength: fixed?.strength ?? strengthOf(i.rating, hero) + (e?.[3] ?? 0),
+      rows: fixed?.rows ?? (e ? rowsOfCode(e[1]) : rowsOf(i.role)), hero, abilities: fixed?.abilities ?? (e?.[2] && !hero ? [e[2]] : []),
     };
   });
-  assignAbilities(units, real);
 
   const byKey = new Map(real.map((i) => [keyOf(i.name, i.group), i]));
   const leaders = LEADERS.flatMap(({ key, faction, ability }): LeaderCard[] => {

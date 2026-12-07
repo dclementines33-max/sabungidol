@@ -21,7 +21,7 @@ export const HERO_ABILITIES: Record<string, { abilities: Ability[]; strength: nu
   "Carmen|Hearts2Hearts": { abilities: ["comeback"], strength: 10 },
   "Yeji|ITZY": { abilities: ["leaderAura"], strength: 10 },
   "Ella Gross|MEOVV": { abilities: ["leaderAura"], strength: 10, rows: ["vocal", "dance"] },
-  "Ahn Yujin|IVE": { abilities: ["fullUnit"], strength: 10 },
+  "Ahn Yujin|IVE": { abilities: ["comeback"], strength: 10 }, // part B: IVE has no Full Unit mates to pull
   "Umji|VIVIZ": { abilities: ["collab"], strength: 0 },
   "Chanelle Moon|FIFTY FIFTY": { abilities: ["comeback"], strength: 10 },
 };

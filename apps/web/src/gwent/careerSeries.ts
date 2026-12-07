@@ -1,7 +1,7 @@
 // The Sabung Deck series a career match is played as (spec §6.6): the AI plays her league's faction (West Nation / no
 // league: a seeded random one) at the level her rating gives, with an auto deck; you play the faction you pick with your
 // saved deck when it is legal, else an auto deck at full strength. Same match → same deal (seeded by season + match).
-import { type AiLevel, buildAiDeck, buildCardPool, type Card, createSeries, type Faction, factionOfLeague, type GameState, type LeaderCard, levelForRating, pickRandomFaction, validateDeck } from "@sabung/gwent";
+import { type AiLevel, buildAiDeck, buildCardPool, type Card, createSeries, type Faction, factionOf, type GameState, type LeaderCard, levelForRating, pickRandomFaction, validateDeck } from "@sabung/gwent";
 import { idolsForCards } from "../data/gwentPool";
 
 type IdolLike = { id: string; name: string; groupName: string | null; rating: number; role: string | null };
@@ -21,7 +21,7 @@ export function careerSeries({ idols, rosters, career, match, seasonSeed, player
   const opponentId = match.idolA === career.playerIdolId ? match.idolB : match.idolA;
   const opponent = idols.find((i) => i.id === opponentId);
   const league = Object.entries(rosters).find(([, ids]) => ids.includes(opponentId))?.[0] ?? null;
-  const own = factionOfLeague(league);
+  const own = factionOf({ name: opponent?.name ?? "", group: opponent?.groupName ?? null, league });
   const aiFaction = own === "neutral" ? pickRandomFaction(seed) : own;
   const level = levelForRating(opponent?.rating ?? 75);
   const ai = buildAiDeck(pool, aiFaction, level, `${seed}|ai`);

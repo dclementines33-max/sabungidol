@@ -23,10 +23,12 @@ function Rule({ label, value, ok, fill }: { label: string; value: string; ok: bo
 
 export function DeckBuilder({ pool, saved, onSave }: { pool: CardPool; saved: Record<string, Deck>; onSave: (faction: Faction, deck: Deck) => void }) {
   const [faction, setFaction] = useState<Faction>(FACTIONS.find((f) => saved[f]) ?? "hybe");
-  const [drafts, setDrafts] = useState<Record<string, Deck>>(saved);
+  const byId = useMemo(() => new Map([...pool.units, ...pool.specials].map((c) => [c.id, c])), [pool]);
+  // A saved card that is gone or moved faction (part B: tripleS → YG) is dropped on load, as the online deck does.
+  const fits = (f: string) => (id: string) => { const c = byId.get(id); return !!c && (c.kind === "special" || c.faction === f || c.faction === "neutral"); };
+  const [drafts, setDrafts] = useState<Record<string, Deck>>(() => Object.fromEntries(Object.entries(saved).map(([f, d]) => [f, { ...d, cardIds: d.cardIds.filter(fits(f)) }])));
   const [row, setRow] = useState<"all" | Row>("all");
   const [query, setQuery] = useState("");
-  const byId = useMemo(() => new Map([...pool.units, ...pool.specials].map((c) => [c.id, c])), [pool]);
   const auto = (f: Faction): Deck => { const d = buildAiDeck(pool, f, "expert", "deck-builder"); return { leaderId: d.leader?.id ?? "", cardIds: d.cards.map((c) => c.id) }; };
   const draft = drafts[faction] ?? auto(faction);
   const set = (d: Deck) => setDrafts({ ...drafts, [faction]: d });
