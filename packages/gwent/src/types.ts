@@ -23,7 +23,10 @@ export type LeaderAbility =
 export type LeaderCard = { kind: "leader"; id: string; idolId: string; name: string; faction: Faction; ability: LeaderAbility };
 export type IdolIn = { id: string; name: string; group: string | null; rating: number; role: string | null; league: string | null };
 export type BestOf = 3 | 4 | 5 | 7;
-export type AiLevel = "easy" | "normal" | "hard" | "expert";
+// The 6 AI tiers, easiest → hardest, picked by the opponent idol's rating tier (part C).
+export const AI_LEVELS = ["jelata", "standard", "fineShyt", "biniable", "majestic", "dewi"] as const;
+export type AiLevel = (typeof AI_LEVELS)[number];
+export const AI_NAMES: Record<AiLevel, string> = { jelata: "Jelata", standard: "Standard", fineShyt: "Fine shyt", biniable: "Biniable", majestic: "Majestic asf", dewi: "Dewi Pertiwi" };
 export type Action =
   | { type: "chooseStarter"; side: Side; starter: Side }
   | { type: "mulligan"; side: Side; cardIds: string[] } // 0–2 ids

@@ -5,7 +5,7 @@ import { CardView } from "../board/CardView";
 import { cardOf, deckSummary } from "../client/deckRules";
 import { POOL } from "../shared/pool";
 
-export const autoDeck = (f: Faction) => buildAiDeck(POOL, f, "expert", "preview").cards.map((c) => c.id); // what the editor starts from
+export const autoDeck = (f: Faction) => buildAiDeck(POOL, f, "dewi", "preview").cards.map((c) => c.id); // what the editor starts from
 
 export function DeckLine({ faction, deck, locked, onEdit }: { faction: Faction; deck: string[] | null; locked: boolean; onEdit: () => void }) {
   const ids = deck ?? autoDeck(faction);

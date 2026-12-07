@@ -31,7 +31,7 @@ export function careerSeries({ idols, rosters, career, match, seasonSeed, player
   const cards = (saved?.cardIds ?? []).map((id) => byId.get(id)).filter((c): c is Card => !!c);
   const leader = pool.leaders.find((l) => l.id === saved?.leaderId);
   const legal = saved && leader && cards.length === saved.cardIds.length && validateDeck(cards, leader, playerFaction).ok;
-  const mine = legal ? { cards, leader } : buildAiDeck(pool, playerFaction, "expert", `${seed}|you`);
+  const mine = legal ? { cards, leader } : buildAiDeck(pool, playerFaction, "dewi", `${seed}|you`);
 
   const start = createSeries({
     seed, bestOf: match.bestOf, allowDraw: match.bestOf === 4,

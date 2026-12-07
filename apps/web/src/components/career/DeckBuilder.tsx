@@ -29,7 +29,7 @@ export function DeckBuilder({ pool, saved, onSave }: { pool: CardPool; saved: Re
   const [drafts, setDrafts] = useState<Record<string, Deck>>(() => Object.fromEntries(Object.entries(saved).map(([f, d]) => [f, { ...d, cardIds: d.cardIds.filter(fits(f)) }])));
   const [row, setRow] = useState<"all" | Row>("all");
   const [query, setQuery] = useState("");
-  const auto = (f: Faction): Deck => { const d = buildAiDeck(pool, f, "expert", "deck-builder"); return { leaderId: d.leader?.id ?? "", cardIds: d.cards.map((c) => c.id) }; };
+  const auto = (f: Faction): Deck => { const d = buildAiDeck(pool, f, "dewi", "deck-builder"); return { leaderId: d.leader?.id ?? "", cardIds: d.cards.map((c) => c.id) }; };
   const draft = drafts[faction] ?? auto(faction);
   const set = (d: Deck) => setDrafts({ ...drafts, [faction]: d });
   const inDeck = new Set(draft.cardIds);

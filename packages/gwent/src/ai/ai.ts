@@ -8,9 +8,9 @@ import { legalActions } from "../game/legal";
 import { scoreOf } from "../game/score";
 import { other } from "../game/state";
 
-const MISTAKES: Record<AiLevel, number> = { easy: 0.2, normal: 0.08, hard: 0.02, expert: 0 };
-const CARD_WORTH: Record<AiLevel, number> = { easy: 0, normal: 3, hard: 6, expert: 6 };
-const smart = (level: AiLevel) => level === "hard" || level === "expert";
+const MISTAKES: Record<AiLevel, number> = { jelata: 0.2, standard: 0.08, fineShyt: 0.08, biniable: 0.02, majestic: 0.02, dewi: 0 };
+const CARD_WORTH: Record<AiLevel, number> = { jelata: 0, standard: 3, fineShyt: 3, biniable: 6, majestic: 6, dewi: 6 };
+const smart = (level: AiLevel) => level === "biniable" || level === "majestic" || level === "dewi";
 
 const lead = (s: GameState, side: Side) => { const sc = scoreOf(s); return sc[side].total - sc[other(side)].total; };
 const cardEdge = (s: GameState, side: Side) => s.sides[side].hand.length - s.sides[other(side)].hand.length;
@@ -65,17 +65,17 @@ export function aiAction(s: GameState, side: Side, level: AiLevel): Action {
     if (ahead(now) && now > (mustWin ? rivalAll : rivalBest)) return pass; // they need 2+ cards (or cannot) to take this game
     if (!ahead(now) && !mustWin && -now > bestSwing - 4 && playedThisRound(s, side) > 0) return pass; // concede, keep cards
     if (!ahead(now) && cheapestWin) return cheapestWin.a;
-  } else if (level === "normal") {
+  } else if ((level === "standard" || level === "fineShyt")) {
     const gamesLeft = target - wins(side) + target - wins(other(side)) - 1;
     const played = playedThisRound(s, side);
     if (ahead(now) && !mustWin && played >= Math.max(1, Math.round((me.hand.length + played) / gamesLeft))) return pass;
   }
   const useful = plays.filter((p) => p.swing > 0 || p.cards > 0);
-  if (level !== "easy" && !useful.length) return pass;
+  if (level !== "jelata" && !useful.length) return pass;
 
   // Easy dumps its biggest swing; the others play just enough (capped swing), weakest first, and value card advantage.
   const need = Math.max(1, -now + 1);
   const value = (p: (typeof plays)[number]) =>
-    level === "easy" ? p.swing + rng.normal(2) : Math.min(p.swing, need + 5) + CARD_WORTH[level] * p.cards - 0.05 * p.swing - (p.a.type === "leader" ? 4 : 0);
+    level === "jelata" ? p.swing + rng.normal(2) : Math.min(p.swing, need + 5) + CARD_WORTH[level] * p.cards - 0.05 * p.swing - (p.a.type === "leader" ? 4 : 0);
   return (useful.length ? useful : plays).reduce((best, p) => (value(p) > value(best) ? p : best)).a;
 }

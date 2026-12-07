@@ -4,6 +4,7 @@ import fixture from "../cards/fixtureIdols.json";
 import { buildCardPool } from "../cards/pool";
 import { deck, leaderCard, special, unit } from "../testCards";
 import { levelForRating } from "../ai/level";
+import { AI_LEVELS, AI_NAMES } from "../types";
 import { buildAiDeck, pickRandomFaction } from "./aiDeck";
 import { validateDeck } from "./validate";
 
@@ -28,7 +29,7 @@ test("neutral units count toward 22; a legal deck is ok", () => {
 });
 
 const FACTIONS: Faction[] = ["idols", "hybe", "sm", "jyp", "yg"];
-const LEVELS = ["easy", "normal", "hard", "expert"] as const;
+const LEVELS = AI_LEVELS;
 const total = (cards: { kind: string }[]) => cards.reduce((s, c) => s + ("strength" in c ? (c.strength as number) : 0), 0);
 
 test("AI deck is always valid for all 5 factions × 4 levels; expert ≥ easy; seeded", () => {
@@ -38,13 +39,16 @@ test("AI deck is always valid for all 5 factions × 4 levels; expert ≥ easy; s
       expect(validateDeck(d.cards, d.leader, f).problems).toEqual([]);
       expect(d.leader.faction).toBe(f);
     }
-    expect(total(buildAiDeck(pool, f, "expert", "s1").cards)).toBeGreaterThanOrEqual(total(buildAiDeck(pool, f, "easy", "s1").cards));
-    expect(buildAiDeck(pool, f, "normal", "s2")).toEqual(buildAiDeck(pool, f, "normal", "s2"));
+    expect(total(buildAiDeck(pool, f, "dewi", "s1").cards)).toBeGreaterThanOrEqual(total(buildAiDeck(pool, f, "jelata", "s1").cards));
+    expect(buildAiDeck(pool, f, "standard", "s2")).toEqual(buildAiDeck(pool, f, "standard", "s2"));
   }
 });
 
-test("levelForRating boundaries", () => {
-  expect([74, 75, 84, 85, 91, 92].map(levelForRating)).toEqual(["easy", "normal", "normal", "hard", "hard", "expert"]);
+test("levelForRating follows the idol tier", () => {
+  expect([54, 55, 64, 65, 74, 75, 82, 83, 89, 90, 95, 96].map(levelForRating)).toEqual(
+    ["jelata", "jelata", "jelata", "standard", "standard", "fineShyt", "fineShyt", "biniable", "biniable", "majestic", "majestic", "dewi"]);
+  expect(AI_NAMES.dewi).toBe("Dewi Pertiwi");
+  expect(AI_NAMES.majestic).toBe("Majestic asf");
 });
 
 test("random faction is one of the 5 and seeded", () => {
@@ -54,7 +58,7 @@ test("random faction is one of the 5 and seeded", () => {
 
 test("part B: AI decks are faction-first and keep Full Unit sets whole", () => {
   for (const f of FACTIONS) {
-    for (const level of ["easy", "expert"] as const) {
+    for (const level of ["jelata", "dewi"] as const) {
       const units = buildAiDeck(pool, f, level, "pb").cards.filter((c) => c.kind === "unit");
       expect({ f, level, own: units.filter((u) => u.faction === f).length >= 16 }).toEqual({ f, level, own: true });
       const ids = new Set(units.map((u) => u.id));
@@ -70,7 +74,7 @@ test("part B: AI decks are faction-first and keep Full Unit sets whole", () => {
 
 test("part B: past its 16 own cards an AI deck takes Neutral too", () => {
   for (const f of FACTIONS)
-    for (const level of ["easy", "expert"] as const) {
+    for (const level of ["jelata", "dewi"] as const) {
       const units = buildAiDeck(pool, f, level, "pb").cards.filter((c) => c.kind === "unit");
       expect({ f, level, neutral: units.some((u) => u.faction === "neutral") }).toEqual({ f, level, neutral: true });
     }

@@ -5,10 +5,13 @@ import type { CardPool } from "../cards/pool";
 
 export const FACTIONS: Faction[] = ["idols", "hybe", "sm", "jyp", "yg"];
 
+// Seed keys from the old 4 levels, so the same seed still deals the same decks (part B gate, online auto decks).
+const SEED_KEY: Record<AiLevel, string> = { jelata: "easy", standard: "normal", fineShyt: "normal", biniable: "hard", majestic: "hard", dewi: "expert" };
+
 export function buildAiDeck(pool: CardPool, faction: Faction, level: AiLevel, seed: string): { cards: Card[]; leader: LeaderCard } {
-  const rng = matchRng(seed, `aiDeck|${faction}|${level}`);
+  const rng = matchRng(seed, `aiDeck|${faction}|${SEED_KEY[level]}`);
   const pick = (n: number) => Math.floor(rng.next() * n);
-  const strong = level === "hard" || level === "expert";
+  const strong = level === "biniable" || level === "majestic" || level === "dewi";
   const target = strong ? 22 : 22 + pick(5);
   const byStrength = (cards: UnitCard[]) => (strong ? [...cards].sort((a, b) => b.strength - a.strength) : cards);
   // Part B: synergy sets first and whole (a Full Unit group, a Chemistry group; at most 16 cards), then own singles to 16, then own leftovers + Neutral fill.

@@ -11,7 +11,7 @@ import { useCurrentSeason, useLeagueRosters } from "../../data/seasonQuery";
 import { Choice } from "../Choice";
 import { GwentDialog } from "./GwentDialog";
 
-const LEVELS = (["easy", "normal", "hard", "expert"] as const).map((id) => ({ id, label: id }));
+const LEVELS = (["jelata", "standard", "biniable", "dewi"] as const).map((id) => ({ id, label: id }));
 const BEST_OF = ([3, 4, 5, 7] as const).map((id) => ({ id, label: `Bo${id}` }));
 const SIDES = FACTIONS.map((id) => ({ id, label: FACTION_NAMES[id] }));
 const SELECT = "rounded-control border border-border-subtle bg-bg-base px-2 py-1.5";
@@ -27,7 +27,7 @@ export function PracticeSetup() {
   const [rival, setRival] = useState<Faction>("sm");
   const [myLeader, setMyLeader] = useState("");
   const [rivalLeader, setRivalLeader] = useState("");
-  const [level, setLevel] = useState<AiLevel>("normal");
+  const [level, setLevel] = useState<AiLevel>("standard");
   const [bestOf, setBestOf] = useState<BestOf>(3);
   const [game, setGame] = useState<{ start: GameState; ai: string } | null>(null);
   const [run, setRun] = useState(0);
@@ -40,7 +40,7 @@ export function PracticeSetup() {
       const d = buildAiDeck(pool, f, lv, `${seed}|${tag}`);
       return { faction: f, leader: leaders(f).find((l) => l.id === leaderId) ?? d.leader, deck: d.cards.map((c) => ({ ...c, id: `${tag}:${c.id}` })) }; // both decks may share a card: ids per side
     };
-    const A = side(mine, "expert", myLeader, "you");
+    const A = side(mine, "dewi", myLeader, "you");
     const B = side(rival, level, rivalLeader, "ai");
     setGame({ start: createSeries({ seed, bestOf, allowDraw: bestOf === 4, A, B }), ai: B.leader.name });
     setRun((n) => n + 1);

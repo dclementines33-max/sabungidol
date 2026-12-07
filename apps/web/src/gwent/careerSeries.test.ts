@@ -24,12 +24,12 @@ describe("careerSeries", () => {
   });
   it("the AI plays her league's faction at the level her rating gives", () => {
     const s = careerSeries({ ...base, career: career() });
-    expect([s.start.sides.B.faction, s.level]).toEqual(["sm", "expert"]);
+    expect([s.start.sides.B.faction, s.level]).toEqual(["sm", "majestic"]);
   });
   it("a West Nation / no-league opponent gets a seeded random faction", () => {
     const s = careerSeries({ ...base, match: { ...base.match, idolB: "wn" }, career: career() });
     expect(["idols", "hybe", "sm", "jyp", "yg"]).toContain(s.start.sides.B.faction);
-    expect(s.level).toBe("easy");
+    expect(s.level).toBe("standard");
   });
   it("the custom player idol is never a card", () => {
     const s = careerSeries({ ...base, career: career() });

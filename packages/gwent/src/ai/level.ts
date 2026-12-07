@@ -1,4 +1,6 @@
+import { type Tier, tierOf } from "@sabung/shared";
 import type { AiLevel } from "../types";
 
-// AI level from the opponent idol's rating (spec §6.6).
-export const levelForRating = (rating: number): AiLevel => (rating < 75 ? "easy" : rating < 85 ? "normal" : rating < 92 ? "hard" : "expert");
+// AI tier from the opponent idol's rating tier (part C): F and D → Jelata … S+ → Dewi Pertiwi.
+const BY_TIER: Record<Tier, AiLevel> = { F: "jelata", D: "jelata", C: "standard", B: "fineShyt", A: "biniable", S: "majestic", "S+": "dewi" };
+export const levelForRating = (rating: number): AiLevel => BY_TIER[tierOf(rating)];

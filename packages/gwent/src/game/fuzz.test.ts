@@ -17,7 +17,7 @@ test("real decks: random legal play never breaks a rule and no card is lost or d
   fc.assert(
     fc.property(fc.integer(), fc.nat(4), fc.nat(4), fc.constantFrom<BestOf>(3, 4, 5, 7), (n, fa, fb, bestOf) => {
       const side = (f: number, tag: string) => {
-        const d = buildAiDeck(pool, FACTIONS[f], "normal", `${n}${tag}`);
+        const d = buildAiDeck(pool, FACTIONS[f], "standard", `${n}${tag}`);
         return { faction: FACTIONS[f], leader: d.leader, deck: d.cards.map((c) => ({ ...c, id: `${tag}:${c.id}` })) }; // mirror decks share ids
       };
       const start = createSeries({ seed: String(n), bestOf, allowDraw: bestOf === 4, A: side(fa, "A"), B: side(fb, "B") });

@@ -8,17 +8,17 @@ import { balanceReport, simulateMatchups } from "./simulate";
 const pool = buildCardPool(fixture as IdolIn[]);
 
 test("15 pairings (5 mirrors + 10 cross) and every series ends", () => {
-  const res = simulateMatchups(pool, { series: 10, bestOf: 5, level: "expert", seed: "t" });
+  const res = simulateMatchups(pool, { series: 10, bestOf: 5, level: "dewi", seed: "t" });
   expect(res).toHaveLength(15);
   expect(res.filter((r) => r.pair[0] === r.pair[1])).toHaveLength(5);
   for (const r of res) expect(r.winsA + r.winsB + r.draws).toBe(10);
-  expect(simulateMatchups(pool, { series: 4, bestOf: 4, level: "normal", seed: "d" }).every((r) => r.winsA + r.winsB + r.draws === 4)).toBe(true);
+  expect(simulateMatchups(pool, { series: 4, bestOf: 4, level: "standard", seed: "d" }).every((r) => r.winsA + r.winsB + r.draws === 4)).toBe(true);
 });
 
 // BALANCE=1 pnpm --filter @sabung/gwent test balance → 1,000 expert Bo5 series per pairing + the hand-size check per BoN.
 test.skipIf(!process.env.BALANCE)("balance report", () => {
-  const bo5 = simulateMatchups(pool, { series: 1000, bestOf: 5, level: "expert", seed: "balance" });
-  const hands = ([3, 4, 5, 7] as BestOf[]).map((bestOf) => ({ bestOf, res: simulateMatchups(pool, { series: 200, bestOf, level: "expert", seed: `hand${bestOf}` }) }));
+  const bo5 = simulateMatchups(pool, { series: 1000, bestOf: 5, level: "dewi", seed: "balance" });
+  const hands = ([3, 4, 5, 7] as BestOf[]).map((bestOf) => ({ bestOf, res: simulateMatchups(pool, { series: 200, bestOf, level: "dewi", seed: `hand${bestOf}` }) }));
   const report = balanceReport(bo5, hands);
   console.log(report);
   writeFileSync(new URL("../../../../docs/superpowers/plans/2026-12-01-balance.md", import.meta.url), report);
@@ -27,7 +27,7 @@ test.skipIf(!process.env.BALANCE)("balance report", () => {
 // Part B gate (spec 2026-12-07-career-gwent-part-b): BALANCE=1 [BALANCE_SERIES=800] [BALANCE_SEED=partB] pnpm --filter @sabung/gwent exec vitest run src/balance
 test.skipIf(!process.env.BALANCE)("part B balance gate: cross pairs 40–60%, factions 47–53%, mirrors 45–55%", () => {
   const series = Number(process.env.BALANCE_SERIES ?? 800);
-  const res = simulateMatchups(pool, { series, bestOf: 5, level: "expert", seed: process.env.BALANCE_SEED ?? "partB" });
+  const res = simulateMatchups(pool, { series, bestOf: 5, level: "dewi", seed: process.env.BALANCE_SEED ?? "partB" });
   const share = (m: (typeof res)[number]) => (m.winsA + m.draws / 2) / series;
   const overall = Object.fromEntries((["idols", "hybe", "sm", "jyp", "yg"] as const).map((f) => {
     const cross = res.filter((m) => m.pair[0] !== m.pair[1] && m.pair.includes(f));

@@ -44,7 +44,7 @@ export function pickSide(r: Room, seat: Seat, pick: Pick, seed: string): Room | 
   const room = { ...r, picks: { ...r.picks, [seat]: pick } };
   const { A, B } = room.picks;
   if (!A || !B) return room;
-  const side = (s: Seat, p: Pick) => ({ faction: p.faction, deck: p.cardIds ? (deckOf(p.cardIds, p.faction, null) as Card[]) : buildAiDeck(POOL, p.faction, "expert", `${seed}|${s}`).cards, leader: POOL.leaders.find((l) => l.id === p.leaderId)! });
+  const side = (s: Seat, p: Pick) => ({ faction: p.faction, deck: p.cardIds ? (deckOf(p.cardIds, p.faction, null) as Card[]) : buildAiDeck(POOL, p.faction, "dewi", `${seed}|${s}`).cards, leader: POOL.leaders.find((l) => l.id === p.leaderId)! });
   return { ...room, game: createSeries({ seed, bestOf: r.bestOf, allowDraw: r.bestOf === 4, A: side("A", A), B: side("B", B) }) };
 }
 
