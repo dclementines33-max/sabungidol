@@ -22,6 +22,11 @@ const problems = () => screen.getByRole("list", { name: "Deck problems" }).textC
 afterEach(cleanup);
 
 describe("DeckBuilder", () => {
+  it("a saved card that moved to another faction (part B) is dropped on load, not shown as a problem", () => {
+    show({ hybe: { leaderId: "Lh", cardIds: [...Array.from({ length: 22 }, (_, i) => `h${i}`), "s0", "n0", "gone"] } });
+    expect(problems()).not.toContain("belongs to");
+  });
+
   it("the 22nd unit clears the minimum; Save waits until the deck is legal", () => {
     const onSave = show({ hybe: { leaderId: "Lh", cardIds: Array.from({ length: 21 }, (_, i) => `h${i}`) } });
     expect(problems()).toContain("Need at least 22 unit cards (you have 21)");
