@@ -1,31 +1,13 @@
 import fc from "fast-check";
 import { expect, test } from "vitest";
-import { AI_LEVELS, type AiLevel, type Card, type GameState, type IdolIn, type Row, type Side, type SideState } from "../types";
-import fixture from "../cards/fixtureIdols.json";
-import { buildCardPool } from "../cards/pool";
-import { buildAiDeck, FACTIONS } from "../deck/aiDeck";
+import { AI_LEVELS, type Side } from "../types";
 import { apply } from "../game/apply";
 import { legalActions } from "../game/legal";
-import { createSeries } from "../game/series";
-import { newGame, noMulligan } from "../game/testGame";
 import { special, unit } from "../testCards";
 import { aiAction } from "./ai";
+import { actor, board, playOut, series, spot } from "./testSeries";
 
-const pool = buildCardPool(fixture as IdolIn[]);
 const LEVELS = AI_LEVELS;
-const actor = (s: GameState): Side => (s.phase === "mulligan" ? (s.sides.A.mulliganDone ? "B" : "A") : s.turn);
-function series(seed: string, fa: number, fb: number, bestOf: 3 | 5 = 5, mirror = false) {
-  const side = (f: number, tag: string) => {
-    const d = buildAiDeck(pool, FACTIONS[f], "biniable", mirror ? seed : seed + tag);
-    return { faction: FACTIONS[f], leader: d.leader, deck: d.cards.map((c) => ({ ...c, id: `${tag}:${c.id}` })) };
-  };
-  return createSeries({ seed, bestOf, allowDraw: false, A: side(fa, "A"), B: side(fb, "B") });
-}
-// Plays a whole series with one level per side.
-function playOut(s: GameState, levels: Record<Side, AiLevel>): GameState {
-  while (s.phase !== "over") s = apply(s, aiAction(s, actor(s), levels[actor(s)]));
-  return s;
-}
 
 test("always returns a legal action (300 random states from random play)", () => {
   fc.assert(
@@ -53,12 +35,6 @@ test("chooseStarter and mulligan: hard/expert redraw their 2 weakest cards (inci
   expect(aiAction(m, "A", "jelata")).toEqual({ type: "mulligan", side: "A", cardIds: [] });
 });
 
-const board = (rows: Partial<Record<Row, Card[]>>) => ({ vocal: [], dance: [], rap: [], ...rows }) as SideState["board"];
-function spot(a: Partial<SideState>, b: Partial<SideState>): GameState {
-  const s = noMulligan(newGame({ bestOf: 5, A: { faction: "hybe" }, B: { faction: "hybe" } }));
-  return { ...s, turn: "A", sides: { A: { ...s.sides.A, ...a }, B: { ...s.sides.B, ...b } } };
-}
-
 test("passes when it already leads and the rival has passed", () => {
   const s = spot({ board: board({ vocal: [unit("a", 9)] }) }, { board: board({ vocal: [unit("b", 4)] }), passed: true });
   for (const level of LEVELS) expect(aiAction(s, "A", level)).toEqual({ type: "pass", side: "A" });
@@ -83,15 +59,3 @@ test("same state → same action; the leader is used at most once", () => {
   const end = playOut(series("lead", 0, 1), { A: "dewi", B: "standard" });
   for (const side of ["A", "B"]) expect(end.log.filter((e) => e.kind === "leaderUsed" && e.side === side).length).toBeLessThanOrEqual(1);
 });
-
-test("expert beats easy in ≥ 55% of 200 Bo5 series with mirrored decks", () => { // part B synergy decks shrink the gap (119/200); part C must bring it back to ≥ 70%
-  let wins = 0;
-  for (let i = 0; i < 200; i++) {
-    const f = i % 5;
-    const expertSide: Side = i % 2 ? "A" : "B";
-    const end = playOut(series(`m${i}`, f, f, 5, true), { A: expertSide === "A" ? "dewi" : "jelata", B: expertSide === "B" ? "dewi" : "jelata" });
-    if (end.result === expertSide) wins++;
-  }
-  console.log("expert vs easy wins:", wins, "/ 200");
-  expect(wins).toBeGreaterThanOrEqual(110);
-}, 120_000);

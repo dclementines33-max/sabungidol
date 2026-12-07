@@ -7,6 +7,7 @@ import { apply } from "../game/apply";
 import { legalActions } from "../game/legal";
 import { scoreOf } from "../game/score";
 import { other } from "../game/state";
+import { estimateRival } from "./estimate";
 
 const MISTAKES: Record<AiLevel, number> = { jelata: 0.2, standard: 0.08, fineShyt: 0.08, biniable: 0.02, majestic: 0.02, dewi: 0 };
 const CARD_WORTH: Record<AiLevel, number> = { jelata: 0, standard: 3, fineShyt: 3, biniable: 6, majestic: 6, dewi: 6 };
@@ -57,12 +58,8 @@ export function aiAction(s: GameState, side: Side, level: AiLevel): Action {
     if (smart(level) && !mustWin && -now > bestSwing) return pass; // needs 2+ cards: save them for the next game
   } else if (ahead(now) && rival.hand.length === 0) return pass;
   else if (smart(level)) {
-    // Full information (like W3's AI): the rival's best single answer.
-    const asRival = { ...s, turn: other(side) };
-    const rivalSwings = swingsOf(asRival, other(side), legalActions(asRival, other(side))).map((p) => p.swing);
-    const rivalBest = Math.max(0, ...rivalSwings);
-    const rivalAll = rivalSwings.filter((x) => x > 0).reduce((x, y) => x + y, 0);
-    if (ahead(now) && now > (mustWin ? rivalAll : rivalBest)) return pass; // they need 2+ cards (or cannot) to take this game
+    const threat = estimateRival(s, side); // public information only (part C)
+    if (ahead(now) && now > (mustWin ? threat.all : threat.best)) return pass; // they need 2+ cards (or cannot) to take this game
     if (!ahead(now) && !mustWin && -now > bestSwing - 4 && playedThisRound(s, side) > 0) return pass; // concede, keep cards
     if (!ahead(now) && cheapestWin) return cheapestWin.a;
   } else if ((level === "standard" || level === "fineShyt")) {
